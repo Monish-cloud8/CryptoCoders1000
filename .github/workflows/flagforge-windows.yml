@@ -1,0 +1,45 @@
+name: FlagForge AI Windows reviewer build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/flagforge-windows.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '0baed9b3e4d514735b9de220b126ddfc9d8ce691'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Build Windows x64 NSIS installer
+        shell: pwsh
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+        run: |
+          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content -Encoding utf8NoBOM flagforge-build.json
+          npm run tauri -- build --debug --bundles nsis --config flagforge-build.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundle = @(Get-ChildItem -Path src-tauri/target/debug/bundle/nsis/*-setup.exe)
+          if ($bundle.Count -ne 1) { throw 'Expected exactly one NSIS setup executable' }
+          New-Item -ItemType Directory -Path reviewer | Out-Null
+          Copy-Item -LiteralPath $bundle[0].FullName -Destination reviewer/FlagForge-AI-Windows-x64-setup.exe
+          $hash = Get-FileHash reviewer/FlagForge-AI-Windows-x64-setup.exe -Algorithm SHA256
+          Write-Output ('SHA256: ' + $hash.Hash)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlagForge-AI-Windows-x64
+          path: reviewer/FlagForge-AI-Windows-x64-setup.exe
+          if-no-files-found: error
