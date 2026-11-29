@@ -9,6 +9,8 @@ const PORTRAITS = [
   { color: "violet", fill: "#9860FF", edge: "#653DD0", shape: "M29 6C40 3 50 10 53 21L57 34C59 44 52 53 42 54L24 55C13 55 6 47 7 37L9 24C10 14 18 8 29 6Z" },
   { color: "blue", fill: "#3883FF", edge: "#2257BF", shape: "M19 8H44C52 8 56 13 56 21V40C56 49 50 54 42 54H21C12 54 7 48 7 40V22C7 13 11 8 19 8Z" },
   { color: "coral", fill: "#FF5363", edge: "#C42F45", shape: "M29 6C43 3 55 12 57 26C59 40 50 51 37 54C23 58 10 50 7 37C4 23 14 9 29 6Z" },
+  // Flagsmith persona only: a deep-purple pennant (a flag with a notched fly), distinct from Iris's violet.
+  { color: "purple", fill: "#7B3FE4", edge: "#4E1FAF", shape: "M16 6H49C53 6 56 9 56 13L49 30L56 47C56 51 53 54 49 54H16C10 54 7 51 7 45V15C7 9 10 6 16 6Z" },
 ] as const;
 
 type AgentAvatarProps = {
