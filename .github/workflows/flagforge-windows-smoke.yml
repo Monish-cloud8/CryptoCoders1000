@@ -1,0 +1,48 @@
+name: FlagForge Windows installer smoke test
+on:
+  push:
+    branches: [flagforge/windows-installer-smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Verify and install the public download
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/Monish-cloud8/CryptoCoders1000/releases/download/flagforge-ai-toggle-wars/FlagForge-AI-Windows-x64-setup.exe'
+          $file = Join-Path $env:RUNNER_TEMP 'FlagForge-AI-Windows-x64-setup.exe'
+          Invoke-WebRequest -Uri $url -OutFile $file
+          $hash = (Get-FileHash -Path $file -Algorithm SHA256).Hash
+          if ($hash -ne '2ecc47d2b14eab033db0d866dc3c0ce1aaa47a2d351c9b4f704275601cf2fe8d') { throw "Unexpected setup hash: $hash" }
+          Write-Host "Public installer signature: $((Get-AuthenticodeSignature $file).Status)"
+          $dest = Join-Path $env:LOCALAPPDATA 'FlagForgeWinSmoke'
+          $setup = Start-Process -FilePath $file -ArgumentList @('/S', "/D=$dest") -Wait -PassThru
+          Write-Host "Installer exit: $($setup.ExitCode)"
+          if ($setup.ExitCode -ne 0) { throw 'Nonzero installer exit' }
+          $app = @(Get-ChildItem -LiteralPath $dest -Filter 'proofstack.exe' -Recurse)
+          if ($app.Count -ne 1) { throw "Expected one proofstack.exe, found $($app.Count)" }
+          $stream = [IO.File]::OpenRead($app[0].FullName)
+          try {
+            $reader = [IO.BinaryReader]::new($stream)
+            $stream.Position = 0x3c
+            $stream.Position = $reader.ReadUInt32() + 4
+            if ($reader.ReadUInt16() -ne 0x8664) { throw 'Installed app is not AMD64' }
+          } finally { $stream.Dispose() }
+          Write-Host "Installed x64 app signature: $((Get-AuthenticodeSignature $app[0].FullName).Status)"
+          $proc = Start-Process -FilePath $app[0].FullName -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(45)
+            do {
+              Start-Sleep -Milliseconds 800
+              $proc.Refresh()
+              if ($proc.HasExited) { throw "App exited during launch: $($proc.ExitCode)" }
+            } while ($proc.MainWindowHandle -eq 0 -and (Get-Date) -lt $deadline)
+            if ($proc.MainWindowHandle -eq 0) { throw 'App ran but no window appeared within 45 seconds' }
+            Write-Host "Installed app opened a window: $($proc.MainWindowTitle)"
+          } finally {
+            if (-not $proc.HasExited) { Stop-Process -Id $proc.Id }
+          }
