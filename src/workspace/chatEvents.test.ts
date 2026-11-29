@@ -85,7 +85,7 @@ test("a full exchange becomes user, tools and assistant events in order", () => 
 test("the PTY echo and the replayed user message collapse into one turn", () => {
   const parser = new ChatStreamParser();
   const sent = userMessageLine("hello");
-  parser.feed(sent); // the PTY echoing what ProofStack wrote
+  parser.feed(sent); // the PTY echoing what FlagForge AI wrote
   parser.feed(sent); // --replay-user-messages acknowledging it
   const users = parser.snapshot().events.filter((event) => event.kind === "user");
   assert.equal(users.length, 1);

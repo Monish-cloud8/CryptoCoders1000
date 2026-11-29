@@ -9,7 +9,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// Start background CLI processes without creating a visible console window
-/// when ProofStack is built as a Windows GUI application. Interactive sessions
+/// when FlagForge AI is built as a Windows GUI application. Interactive sessions
 /// use ConPTY separately and keep their output in the app's terminal pane.
 #[allow(unused_mut)] // Windows needs mut for creation_flags; other platforms do not.
 pub(crate) fn command(program: impl AsRef<std::ffi::OsStr>) -> std::process::Command {

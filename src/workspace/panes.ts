@@ -180,7 +180,7 @@ export function plannerPaneModel({
       status: "historyUnavailable",
       statusLabel: PANE_STATUS_LABELS.historyUnavailable,
       message:
-        "This plan was saved before ProofStack recorded planner runs, so there is no activity history for it. Re-run planning to record one.",
+        "This plan was saved before FlagForge AI recorded planner runs, so there is no activity history for it. Re-run planning to record one.",
       workingDirectory,
       actions: plannerActions(true),
     };

@@ -385,7 +385,7 @@ type AgentComposerProps = {
   placeholder: string;
   working: boolean;
   disabledReason: string | null;
-  /** Whether this adapter supports ProofStack's build/plan controls. */
+  /** Whether this adapter supports FlagForge AI's build/plan controls. */
   structured?: boolean;
   providerId: string;
   providerName: string;
@@ -567,7 +567,7 @@ function AgentComposer({
       } else {
         setDragging(false);
         setAttachmentError(
-          "This browser did not expose the image path. Use the ProofStack desktop app to attach it.",
+          "This browser did not expose the image path. Use the FlagForge AI desktop app to attach it.",
         );
       }
     };
@@ -1391,7 +1391,7 @@ function SettingsSection({
           <div className="agentpg-set__intro">
             <h3 id="agent-provider-title">Provider</h3>
             <p className="agentpg-set__note">
-              Runs through the CLI's own sign-in. ProofStack never stores provider credentials.
+              Runs through the CLI's own sign-in. FlagForge AI never stores provider credentials.
             </p>
           </div>
           <button
@@ -1607,7 +1607,7 @@ export function AgentChat({
     [agent, chats],
   );
 
-  // Agent Mode is always ProofStack's chat UI. Providers appear only after a
+  // Agent Mode is always FlagForge AI's chat UI. Providers appear only after a
   // native structured adapter exists; terminal-only CLIs stay in Terminal.
   const providers = useMemo(() => {
     const detected = runtimes ?? [];

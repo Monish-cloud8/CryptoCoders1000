@@ -136,7 +136,7 @@ test("plugin context names only servers prepared for this Agent", () => {
     ]),
     ["x"],
   );
-  assert.match(context, /Connected ProofStack plugins provisioned for this Agent: X \(@x\)\./);
+  assert.match(context, /Connected FlagForge AI plugins provisioned for this Agent: X \(@x\)\./);
   assert.doesNotMatch(context, /APOLLO/);
 });
 
@@ -145,7 +145,7 @@ test("plugin context reports when no server was prepared", () => {
     pluginsView([{ pluginId: "x", status: "connected" }]),
     [],
   );
-  assert.match(context, /No connected ProofStack plugins are currently provisioned/);
+  assert.match(context, /No connected FlagForge AI plugins are currently provisioned/);
 });
 
 test("tool counts read naturally", () => {

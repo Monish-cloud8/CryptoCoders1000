@@ -115,14 +115,14 @@ export function StartSessionDialog({
           ) : null}
 
           <div className="dialog__notice">
-            {/* A custom agent is the one case where ProofStack does pass
+            {/* A custom agent is the one case where FlagForge AI does pass
                 something through, because naming the variables it needs is the
                 only way to run somebody's own program. Saying "no key is ever
                 forwarded" on that screen would be a lie, so it is not said. */}
             {runtime !== null && runtime.forwardedEnvironmentNames.length > 0 ? (
               <p className="pane-note">
                 {runtime.displayName} runs with this project folder as its
-                working directory. ProofStack forwards the variables you named —{" "}
+                working directory. FlagForge AI forwards the variables you named —{" "}
                 <code>{runtime.forwardedEnvironmentNames.join(", ")}</code> — by
                 reading them from your own shell as it starts. It stores no
                 value, logs no value and shows no value.
@@ -131,7 +131,7 @@ export function StartSessionDialog({
               <p className="pane-note">
                 {runtime?.displayName ?? "The agent"} runs with this project
                 folder as its working directory and signs in the way it always
-                does. ProofStack forwards no API key or token — not its own, and
+                does. FlagForge AI forwards no API key or token — not its own, and
                 not one from your shell — and never reads the CLI&apos;s
                 credentials.
               </p>
@@ -139,7 +139,7 @@ export function StartSessionDialog({
             <p className="pane-note">
               It may ask permission to read files, edit files or run commands.
               Those prompts appear in the terminal below and are yours to answer
-              — <strong>ProofStack never approves them for you</strong> and adds
+              — <strong>FlagForge AI never approves them for you</strong> and adds
               no flag that would skip them.
             </p>
             <p className="pane-hint">

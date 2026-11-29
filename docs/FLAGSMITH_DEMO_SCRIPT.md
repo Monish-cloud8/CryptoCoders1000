@@ -1,4 +1,4 @@
-# ProofStack Release Guard — demo walkthrough
+# FlagForge AI Release Guard — demo walkthrough
 
 **Working title:** Ship with proof. Roll back with evidence.
 
@@ -16,7 +16,7 @@
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00–0:20 | ProofStack and Flagsmith Development | “A coding agent can ship a change quickly. The dangerous part is exposing an unverified change to everyone.” |
+| 0:00–0:20 | FlagForge AI and Flagsmith Development | “A coding agent can ship a change quickly. The dangerous part is exposing an unverified change to everyone.” |
 | 0:20–0:45 | Connect environment, choose **Draft with Codex**, and open **Codex response and usage** | “Release Guard reads Flagsmith, asks Codex for one structured proposal, and shows the exact operation. A person decides whether to apply it.” |
 | 0:45–1:10 | Queue and personally approve the 10% rollout; show Flagsmith read-back | “Only this exact approved operation can change the flag. The native backend checks the before-state and verifies the after-state.” |
 | 1:10–1:40 | Enable intentional treatment-only fault and run canary checks | “These are synthetic checkout contract checks using actual Flagsmith assignments. The treatment applies a coupon twice. Control is healthy; the treatment has measurable assertion failures.” |

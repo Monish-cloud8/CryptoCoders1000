@@ -23,7 +23,7 @@ export interface ProductSwitcherProps {
  *
  * Four words in one track, one per product. This replaced the Agent / Code /
  * Chat view switcher: those three described *views of one grid*. The switcher
- * now moves between ProofStack's four products and is always on screen —
+ * now moves between FlagForge AI's four products and is always on screen —
  * it is the app's top-level navigation, not a control that only exists inside
  * a workspace.
  *

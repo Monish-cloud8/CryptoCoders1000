@@ -76,7 +76,7 @@ export function providerAvailability(
       reason:
         status?.reason ??
         (status === undefined
-          ? "This provider has no endpoint ProofStack can reach yet."
+          ? "This provider has no endpoint FlagForge AI can reach yet."
           : null),
     };
   });
@@ -101,11 +101,11 @@ export function pluginContextPrompt(
     return `${displayName} (@${id})`;
   });
   const summary = connected.length > 0
-    ? `Connected ProofStack plugins provisioned for this Agent: ${connected.join(", ")}.`
-    : "No connected ProofStack plugins are currently provisioned for this Agent.";
+    ? `Connected FlagForge AI plugins provisioned for this Agent: ${connected.join(", ")}.`
+    : "No connected FlagForge AI plugins are currently provisioned for this Agent.";
 
   return [
-    "ProofStack plugin context (authoritative for this chat):",
+    "FlagForge AI plugin context (authoritative for this chat):",
     summary,
     "These services are available through MCP when their tools are relevant. If the user asks about connection status, answer from this context. Do not claim a plugin is disconnected merely because it is not configured inside the provider CLI.",
   ].join("\n");

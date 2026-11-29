@@ -1,4 +1,4 @@
-//! The ProofStack task engine: one prompt, one Git worktree, one branch.
+//! The FlagForge AI task engine: one prompt, one Git worktree, one branch.
 //!
 //! A stack task checks out `agent/<task-id>` at `.proofstack/wt/<task-id>`
 //! inside the project's own repository, prepares the gitignored files the
@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 const WORKTREE_DIR: &str = ".proofstack/wt";
 /// The line kept in `.git/info/exclude` so task worktrees never show up as
 /// untracked changes in the primary checkout. `info/exclude` rather than the
-/// project's `.gitignore`: ProofStack must not dirty the user's tree.
+/// project's `.gitignore`: FlagForge AI must not dirty the user's tree.
 const EXCLUDE_LINE: &str = "/.proofstack/";
 const DEFAULT_PORT_RANGE: (u16, u16) = (4000, 4100);
 
@@ -269,7 +269,7 @@ pub fn worktree_path(repo_root: &Path, task_id: &str) -> PathBuf {
 /// Finds the repository root and explains uncooperative repos in plain words.
 pub fn repository(project_path: &Path) -> Result<PathBuf, String> {
     repository_root(project_path).map_err(|_| {
-        "This project is not a Git repository, so ProofStack cannot isolate a task for it. Run `git init` and make one commit first.".to_string()
+        "This project is not a Git repository, so FlagForge AI cannot isolate a task for it. Run `git init` and make one commit first.".to_string()
     })
 }
 
@@ -717,7 +717,7 @@ const CHECKPOINT_LABEL_CHARS: usize = 60;
 #[serde(rename_all = "camelCase")]
 pub struct StackCheckpoint {
     pub commit: String,
-    /// The commit subject: a ProofStack checkpoint label, an agent's own
+    /// The commit subject: a FlagForge AI checkpoint label, an agent's own
     /// commit message, or "Where the task began" for the base.
     pub subject: String,
     /// Unix seconds.
@@ -748,7 +748,7 @@ pub fn checkpoint_label(prompt: &str) -> String {
 }
 
 /// The attempt's history, derived from the branch itself: every commit between
-/// the base and HEAD is a state the task can return to, whether ProofStack
+/// the base and HEAD is a state the task can return to, whether FlagForge AI
 /// stamped it or the agent committed it on its own.
 pub fn history(record: &StackTaskRecord) -> Result<StackHistory, String> {
     let worktree = PathBuf::from(&record.worktree_path);
@@ -812,7 +812,7 @@ pub fn checkpoint(record: &StackTaskRecord, label: &str) -> Result<StackHistory,
 /// The current state — however broken — is committed first, so the rewind is
 /// itself in the history and can be rewound. Then the branch moves with
 /// `reset --hard`, the one place this crate resets anything: scoped to a task
-/// worktree ProofStack created, aimed only at a commit already on this task's
+/// worktree FlagForge AI created, aimed only at a commit already on this task's
 /// branch, and running against a tree whose every file was just committed.
 /// Gitignored files (the linked node_modules, the copied .env) are untouched.
 pub fn rewind(
@@ -839,7 +839,7 @@ pub fn rewind(
         && crate::worktrees::is_ancestor(&worktree, &record.base_commit, commit)?;
     if !on_branch {
         return Err(
-            "That commit is not part of this task's history, so ProofStack will not rewind to it."
+            "That commit is not part of this task's history, so FlagForge AI will not rewind to it."
                 .to_string(),
         );
     }
@@ -924,7 +924,7 @@ fn run_gate_check(
     let Some(parts) = verify::runnable(command) else {
         check.status = "refused".to_string();
         check.summary =
-            format!("`{command}` is not a plain command, so ProofStack refused to run it.");
+            format!("`{command}` is not a plain command, so FlagForge AI refused to run it.");
         return check;
     };
     let started = std::time::Instant::now();
@@ -1029,7 +1029,7 @@ fn run_gate_check(
         None => {
             check.status = "failed".to_string();
             check.summary = format!(
-                "`{command}` did not finish within the time ProofStack allows, so it was stopped."
+                "`{command}` did not finish within the time FlagForge AI allows, so it was stopped."
             );
         }
     }
@@ -1151,7 +1151,7 @@ pub fn rebase_onto(record: &mut StackTaskRecord, target_commit: &str) -> Result<
     if target_commit.chars().any(char::is_control) || target_commit.is_empty() {
         return Err("That commit name is not usable.".to_string());
     }
-    commit_all(&worktree, "ProofStack: work in progress before rebase")?;
+    commit_all(&worktree, "FlagForge AI: work in progress before rebase")?;
     let head = git_ok(&worktree, &["rev-parse", "HEAD"], "read the attempt")?;
     // Already on top of it: nothing to replay, but the base still moves.
     if crate::worktrees::is_ancestor(&worktree, target_commit, &head)? {
@@ -1222,7 +1222,7 @@ pub fn accept(
     if !worktree.is_dir() {
         return Err("This task's checkout is no longer on disk.".to_string());
     }
-    commit_all(&worktree, "ProofStack: accepted work")?;
+    commit_all(&worktree, "FlagForge AI: accepted work")?;
     let mut head = git_ok(&worktree, &["rev-parse", "HEAD"], "read the attempt")?;
     if head == record.base_commit {
         return Err(
@@ -1263,7 +1263,7 @@ pub fn accept(
                 "commit",
                 "--allow-empty",
                 "-m",
-                "ProofStack: accepted with the gate overridden",
+                "FlagForge AI: accepted with the gate overridden",
             ],
             "record the override",
         )?;
@@ -1341,7 +1341,7 @@ pub fn discard(repo_root: &Path, record: &StackTaskRecord) -> Result<Option<Stri
     let path = PathBuf::from(&record.worktree_path);
     let mut snapshot = record.snapshot_commit.clone();
     if path.is_dir() {
-        commit_all(&path, "ProofStack: snapshot before discard")?;
+        commit_all(&path, "FlagForge AI: snapshot before discard")?;
         snapshot = Some(git_ok(
             &path,
             &["rev-parse", "HEAD"],

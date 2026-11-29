@@ -8,7 +8,7 @@
 //!
 //! Every check either measures the live page or drives a real interaction
 //! and observes what happened. There is no model in this loop and nothing is
-//! recorded that was not captured. The page is never granted ProofStack's
+//! recorded that was not captured. The page is never granted FlagForge AI's
 //! IPC; everything it answers is parsed defensively and bounded, exactly as
 //! `browser.rs` treats the design picker.
 //!

@@ -1,6 +1,6 @@
 //! PTY-backed runtime sessions: one real interactive CLI running inside a pane.
 //!
-//! This is the only place in ProofStack that starts a process, and the boundary
+//! This is the only place in FlagForge AI that starts a process, and the boundary
 //! is deliberately narrow:
 //!
 //! * The renderer sends a **runtime id and a project id**. Never an executable
@@ -10,16 +10,16 @@
 //! * Native executables are spawned **directly**. Windows `.cmd` and `.bat`
 //!   shims use the OS command interpreter with a fixed argv prefix because
 //!   `CreateProcess` cannot execute batch files itself; no command string is
-//!   assembled by ProofStack.
+//!   assembled by FlagForge AI.
 //! * The argument list comes only from the trusted provider manifest and stored
 //!   settings. Each CLI still runs its own interactive interface; Auto mode is
 //!   selected with that provider's documented arguments.
-//! * The environment is an exhaustive allowlist of named variables. ProofStack
+//! * The environment is an exhaustive allowlist of named variables. FlagForge AI
 //!   adds the terminal identity the embedded xterm actually provides (`TERM`,
 //!   `COLORTERM`, `TERM_PROGRAM`) so TUIs such as OpenCode can detect a capable
 //!   terminal, and forwards no API key or token — neither its own nor one
 //!   sitting in the surrounding shell. Each CLI authenticates through its own
-//!   stored subscription login, which ProofStack never reads.
+//!   stored subscription login, which FlagForge AI never reads.
 //! * Terminal bytes are streamed to the pane that owns the session and are
 //!   never stored, logged, or written into the workspace.
 
@@ -84,7 +84,7 @@ const OUTPUT_COALESCE_MS: u64 = 8;
 const OUTPUT_STREAM_COALESCE_MS: u64 = 25;
 /// A publish this recent means the session is streaming rather than echoing.
 const OUTPUT_STREAMING_WINDOW_MS: u64 = 120;
-/// The most output ProofStack will hold for a session that asked to be captured.
+/// The most output FlagForge AI will hold for a session that asked to be captured.
 /// Only the Manager Brain asks; a worker's bytes are handed to its terminal and
 /// forgotten, exactly as before.
 /// Per-session bound shared by parser capture and terminal replay. At the hard
@@ -168,9 +168,9 @@ const FORCED_STOP_WAIT: Duration = Duration::from_millis(1_000);
 ///
 /// Deliberately absent: every credential-shaped variable, including
 /// `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`.
-/// ProofStack forwards no key of its own and no key from the surrounding shell.
+/// FlagForge AI forwards no key of its own and no key from the surrounding shell.
 /// Each CLI authenticates the way it always does, through its own stored
-/// subscription login under `HOME`, which ProofStack never reads or copies.
+/// subscription login under `HOME`, which FlagForge AI never reads or copies.
 const INHERITED_ENV: &[&str] = &[
     // Process execution and the terminal.
     "PATH",
@@ -359,7 +359,7 @@ pub struct RuntimeExitEvent {
     pub timestamp: u64,
 }
 
-/// How a session's process is wired to ProofStack.
+/// How a session's process is wired to FlagForge AI.
 ///
 /// `Pty` is every interactive terminal. `Pipes` exists for the chat view's
 /// streaming-JSON sessions: Claude Code's `--print` mode refuses to wait for
@@ -406,10 +406,10 @@ pub struct SessionRequest {
     /// Agent Mode needs a private process cwd but must not expose it as a user
     /// workspace. Terminal and project sessions leave this true.
     pub expose_working_directory: bool,
-    /// Variables added on top of the inherited allowlist. Only ProofStack's
+    /// Variables added on top of the inherited allowlist. Only FlagForge AI's
     /// own namespace is accepted — `PROOFSTACK_*` keys, checked before the
     /// slot is reserved — so this cannot widen what a child inherits from the
-    /// user's shell, only add what ProofStack itself allocated (a task's
+    /// user's shell, only add what FlagForge AI itself allocated (a task's
     /// dev-server port).
     pub extra_environment: Vec<(String, String)>,
 }
@@ -629,7 +629,7 @@ fn plan_launch_inner(
         .chain(extra_args.iter().cloned())
         .collect();
 
-    // Authentication lives outside ProofStack and may change while the app is
+    // Authentication lives outside FlagForge AI and may change while the app is
     // open (for example, the user signs out in the provider CLI). The normal
     // detection list is cached for UI responsiveness, but a launch must never
     // trust that stale snapshot or let the CLI open on its own login error.
@@ -639,7 +639,7 @@ fn plan_launch_inner(
     };
 
     // `Unverified` launches. It means the executable is there and runnable but
-    // ProofStack could not confirm a sign-in state — usually because the CLI
+    // FlagForge AI could not confirm a sign-in state — usually because the CLI
     // documents no status command. Refusing would make ten of the twelve agents
     // unlaunchable over a question their own first screen answers.
     if !matches!(
@@ -753,7 +753,7 @@ fn plan_agent_launch_with_plugins(
         });
         if !capable {
             return Err(
-                "That runtime cannot provide ProofStack's native Agent chat. Choose a provider with a native chat adapter."
+                "That runtime cannot provide FlagForge AI's native Agent chat. Choose a provider with a native chat adapter."
                     .to_string(),
             );
         }
@@ -887,7 +887,7 @@ fn pane_directory_inside(claimed: &Path, project: &Path) -> Result<PathBuf, Stri
 /// The variable *names* a custom agent forwards from the user's own shell.
 ///
 /// Only a custom agent has any: a built-in CLI authenticates through its own
-/// stored login and ProofStack puts no key near it, which is the invariant
+/// stored login and FlagForge AI puts no key near it, which is the invariant
 /// [`INHERITED_ENV`] exists to hold. `agents::validate_override` is what makes
 /// the list safe to read back; this only asks for it.
 fn forwarded_environment_for(runtime_id: &str) -> Vec<String> {
@@ -906,7 +906,7 @@ fn forwarded_environment_for(runtime_id: &str) -> Vec<String> {
 /// agent's owner asked for by name.
 ///
 /// `forward` is empty for every built-in CLI, so the invariant above is
-/// unchanged for them: no key of ProofStack's and none from the surrounding
+/// unchanged for them: no key of FlagForge AI's and none from the surrounding
 /// shell. A custom agent is the user's own program, and naming the variables it
 /// needs is the only way to run one — so the names are honoured, the values are
 /// read here and nowhere else, and neither is ever written down.
@@ -1017,7 +1017,7 @@ pub fn sanitized_environment() -> Vec<(String, String)> {
     child_environment(&parent, &[])
 }
 
-/// Refuses any extra variable outside ProofStack's own namespace. Only Rust
+/// Refuses any extra variable outside FlagForge AI's own namespace. Only Rust
 /// builds these values,
 /// so a rejection is a bug being caught, not input being negotiated with.
 fn validated_extra_environment(extra: &[(String, String)]) -> Result<(), String> {
@@ -1027,7 +1027,7 @@ fn validated_extra_environment(extra: &[(String, String)]) -> Result<(), String>
                 .chars()
                 .all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || ch == '_');
         if !named_ours || value.len() > 4096 || value.chars().any(char::is_control) {
-            return Err(format!("`{key}` is not a variable ProofStack may set."));
+            return Err(format!("`{key}` is not a variable FlagForge AI may set."));
         }
     }
     Ok(())
@@ -1333,7 +1333,7 @@ impl LiveSession {
     }
 }
 
-/// Every session ProofStack owns, keyed by session id.
+/// Every session FlagForge AI owns, keyed by session id.
 ///
 /// There is no "active session" anywhere in this type: each pane addresses its
 /// own session by id, and the only shared state is the table itself — held
@@ -2187,7 +2187,7 @@ impl SessionManager {
 
             if session.record.status == RuntimeSessionStatus::Stopping {
                 status = RuntimeSessionStatus::Stopped;
-                termination_reason = "Stopped from ProofStack.".to_string();
+                termination_reason = "Stopped from FlagForge AI.".to_string();
             } else if exit_code.unwrap_or(0) != 0 {
                 status = RuntimeSessionStatus::Failed;
                 termination_reason = "The process exited with a failure code.".to_string();
@@ -2490,7 +2490,7 @@ impl SessionManager {
         };
         if Self::await_exit(std::slice::from_ref(&pending)).is_empty() {
             return Err(
-                "The process did not stop, so ProofStack kept its session attached.".to_string(),
+                "The process did not stop, so FlagForge AI kept its session attached.".to_string(),
             );
         }
         Ok(())
@@ -2602,7 +2602,7 @@ impl SessionManager {
         self.stop_sessions(&ids, events);
     }
 
-    /// Last-resort cleanup on app exit: no child ProofStack started outlives it.
+    /// Last-resort cleanup on app exit: no child FlagForge AI started outlives it.
     ///
     /// Only sessions in this table are touched, so an unrelated CLI the user
     /// started in their own terminal is never signalled. Every child is asked
@@ -2669,7 +2669,7 @@ const SIGNAL_TERMINATE: i32 = 15;
 #[cfg(not(unix))]
 const SIGNAL_INTERRUPT: i32 = 2;
 
-/// Signals a session's whole process tree, not just the process ProofStack
+/// Signals a session's whole process tree, not just the process FlagForge AI
 /// spawned.
 ///
 /// A coding CLI is a supervisor: it runs `npm test`, a language server, a
@@ -2681,7 +2681,7 @@ const SIGNAL_INTERRUPT: i32 = 2;
 ///
 /// The group is verified to *be* this child before anything is sent: if the
 /// child is not its own group leader the group is somebody else's, quite
-/// possibly ProofStack's own, and only the child itself is signalled.
+/// possibly FlagForge AI's own, and only the child itself is signalled.
 fn signal_tree(process_id: Option<u32>, signal: i32) {
     let Some(process_id) = process_id else {
         return;
@@ -2764,7 +2764,7 @@ fn spawn_pty(
             if detail.contains("not executable") || detail.contains("EACCES") {
                 "That runtime's executable cannot be run. Check its permissions, then refresh detection in Settings.".to_string()
             } else if detail.contains("doesn't exist") || detail.contains("ENOENT") {
-                "That runtime's executable is no longer where ProofStack found it. Refresh detection in Settings.".to_string()
+                "That runtime's executable is no longer where FlagForge AI found it. Refresh detection in Settings.".to_string()
             } else {
                 "The runtime could not be started.".to_string()
             }
@@ -3006,7 +3006,7 @@ fn spawn_pipes(
 
     // Its own session, so the child leads its own process group and stopping it
     // reaches everything it started. A PTY child gets this for free; a piped one
-    // would otherwise stay in ProofStack's group, where `signal_tree` correctly
+    // would otherwise stay in FlagForge AI's group, where `signal_tree` correctly
     // refuses to signal the group and only the leader would be reached.
     #[cfg(unix)]
     {
@@ -3025,7 +3025,7 @@ fn spawn_pipes(
 
     let mut child = command.spawn().map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {
-            "That runtime's executable is no longer where ProofStack found it. Refresh detection in Settings.".to_string()
+            "That runtime's executable is no longer where FlagForge AI found it. Refresh detection in Settings.".to_string()
         } else if error.kind() == std::io::ErrorKind::PermissionDenied {
             "That runtime's executable cannot be run. Check its permissions, then refresh detection in Settings.".to_string()
         } else {

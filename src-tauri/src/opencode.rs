@@ -41,7 +41,7 @@ fn resolve_executable() -> Result<PathBuf, String> {
 }
 
 /// Lists the models OpenCode itself reports — the user's configured providers,
-/// never a catalog ProofStack maintains.
+/// never a catalog FlagForge AI maintains.
 #[tauri::command]
 pub async fn list_opencode_models() -> Result<Vec<OpencodeModel>, String> {
     tauri::async_runtime::spawn_blocking(list_opencode_models_blocking)
@@ -50,7 +50,7 @@ pub async fn list_opencode_models() -> Result<Vec<OpencodeModel>, String> {
 }
 
 pub(crate) fn list_opencode_models_blocking() -> Result<Vec<OpencodeModel>, String> {
-    // OpenCode can be upgraded while ProofStack remains open. Refresh the
+    // OpenCode can be upgraded while FlagForge AI remains open. Refresh the
     // runtime path before reading the model list so a cached Homebrew Cellar
     // path cannot keep pointing at an older OpenCode process.
     crate::runtime::invalidate_cache();

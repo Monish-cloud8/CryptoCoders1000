@@ -292,7 +292,7 @@ export function AgentsPanel({
           <div>
             <h2 className="agents__heading">Default Coding Agent</h2>
             <p className="agents__note">
-              Select which CLI runtime ProofStack suggests first when spawning new panes and missions.
+              Select which CLI runtime FlagForge AI suggests first when spawning new panes and missions.
             </p>
           </div>
         </div>
@@ -441,7 +441,7 @@ export function AgentsPanel({
               </span>
             </h2>
             <p className="agents__note">
-              CLIs discovered on your system PATH. ProofStack launches them directly with isolated project context.
+              CLIs discovered on your system PATH. FlagForge AI launches them directly with isolated project context.
             </p>
           </div>
           <Button

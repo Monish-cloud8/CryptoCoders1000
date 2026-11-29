@@ -79,7 +79,7 @@ test("a refused save can be escaped by reloading rather than closing the tab", (
   const refusal =
     "That file changed on disk since you opened it. Reopen it to see the new version before saving.";
   assert.equal(isStaleFileError(refusal), true);
-  assert.equal(isStaleFileError("ProofStack does not have permission to write that file."), false);
+  assert.equal(isStaleFileError("FlagForge AI does not have permission to write that file."), false);
 
   // Reopening deliberately keeps the edit, which is why it is no way out.
   const reopened = openFile(state, content("a.ts", "the agent's version", 2_000));

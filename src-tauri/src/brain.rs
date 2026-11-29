@@ -1,5 +1,5 @@
 //! The CLI Manager Brain: a dedicated Claude Code or Codex CLI session that
-//! plans a team, and everything ProofStack does to keep its answer honest.
+//! plans a team, and everything FlagForge AI does to keep its answer honest.
 //!
 //! Three ideas hold this module together.
 //!
@@ -38,11 +38,11 @@ pub const PROPOSAL_SCHEMA_VERSION: u32 = 1;
 /// written a team plan.
 pub const MAX_PROPOSAL_BYTES: u64 = 512 * 1024;
 
-/// How many times a Manager may be re-run for one request before ProofStack
+/// How many times a Manager may be re-run for one request before FlagForge AI
 /// stops and asks the user what to do. Bounded, so a failing CLI cannot loop.
 pub const MAX_BRAIN_ATTEMPTS: u32 = 3;
 
-/// How many rounds of clarifying questions are allowed before ProofStack
+/// How many rounds of clarifying questions are allowed before FlagForge AI
 /// insists on either proceeding with stated assumptions or falling back.
 pub const MAX_QUESTION_ROUNDS: u32 = 2;
 
@@ -88,7 +88,7 @@ pub enum ManagerModelPreference {
 pub enum ManagerBrainSessionStatus {
     Planned,
     Starting,
-    /// The CLI wants a login. ProofStack shows this and does nothing about it.
+    /// The CLI wants a login. FlagForge AI shows this and does nothing about it.
     AuthenticationRequired,
     WaitingForCli,
     Ready,
@@ -235,7 +235,7 @@ pub fn select_brain_runtime(
     match intelligence {
         ManagerIntelligence::DeterministicOnly => BrainRuntimeChoice {
             runtime_id: None,
-            reason: "You chose ProofStack's own planner. No CLI session is started.".to_string(),
+            reason: "You chose FlagForge AI's own planner. No CLI session is started.".to_string(),
             alternative_runtime_id: None,
             authentication_may_be_required: false,
         },
@@ -253,11 +253,11 @@ pub fn select_brain_runtime(
                 match ready.first() {
                     Some(other) => choose(
                         other,
-                        "The CLI you chose could not plan this request, so ProofStack is offering the other one.",
+                        "The CLI you chose could not plan this request, so FlagForge AI is offering the other one.",
                     ),
                     None => BrainRuntimeChoice {
                         runtime_id: None,
-                        reason: "The CLI you chose could not plan this request and no other is ready. ProofStack's own planner will be used."
+                        reason: "The CLI you chose could not plan this request and no other is ready. FlagForge AI's own planner will be used."
                             .to_string(),
                         alternative_runtime_id: None,
                         authentication_may_be_required,
@@ -266,7 +266,7 @@ pub fn select_brain_runtime(
             } else {
                 BrainRuntimeChoice {
                     runtime_id: None,
-                    reason: "The CLI you chose is not ready. Check it in Settings, or use ProofStack's own planner."
+                    reason: "The CLI you chose is not ready. Check it in Settings, or use FlagForge AI's own planner."
                         .to_string(),
                     alternative_runtime_id: ready.first().cloned(),
                     authentication_may_be_required,
@@ -275,11 +275,11 @@ pub fn select_brain_runtime(
         }
         ManagerIntelligence::Automatic => {
             // Claude Code first: it is the runtime whose reasoning control
-            // ProofStack can actually set, which matters most for planning.
+            // FlagForge AI can actually set, which matters most for planning.
             if ready.iter().any(|id| id == RUNTIME_CLAUDE_CODE) {
                 choose(
                     RUNTIME_CLAUDE_CODE,
-                    "Ready, and ProofStack can ask it to think harder for planning.",
+                    "Ready, and FlagForge AI can ask it to think harder for planning.",
                 )
             } else if ready.iter().any(|id| id == RUNTIME_CODEX_CLI) {
                 choose(RUNTIME_CODEX_CLI, "The ready CLI on this machine.")
@@ -287,10 +287,10 @@ pub fn select_brain_runtime(
                 BrainRuntimeChoice {
                     runtime_id: None,
                     reason: if excluded.is_empty() {
-                        "No coding-agent CLI is ready, so ProofStack's own planner is used. No API key is needed either way."
+                        "No coding-agent CLI is ready, so FlagForge AI's own planner is used. No API key is needed either way."
                             .to_string()
                     } else {
-                        "Every ready CLI has already failed on this request, so ProofStack's own planner is used."
+                        "Every ready CLI has already failed on this request, so FlagForge AI's own planner is used."
                             .to_string()
                     },
                     alternative_runtime_id: None,
@@ -513,7 +513,7 @@ pub struct RuntimeSummary {
     pub display_name: String,
     pub ready: bool,
     pub version: Option<String>,
-    /// What ProofStack may actually name to this CLI. Empty means "its default".
+    /// What FlagForge AI may actually name to this CLI. Empty means "its default".
     pub selectable_model_ids: Vec<String>,
     pub supports_reasoning_level: bool,
 }
@@ -675,7 +675,7 @@ pub fn build_context_package(
         || context.is_large_project;
     if partial {
         warnings.push(
-            "ProofStack sent a summary rather than the whole project, so this plan is a starting point."
+            "FlagForge AI sent a summary rather than the whole project, so this plan is a starting point."
                 .to_string(),
         );
     }
@@ -744,7 +744,7 @@ pub fn build_context_package(
     }
     if package.context_is_partial && !partial {
         package.context_warnings.push(
-            "The project did not fit in one planning request, so ProofStack sent a summary."
+            "The project did not fit in one planning request, so FlagForge AI sent a summary."
                 .to_string(),
         );
         warnings = package.context_warnings.clone();
@@ -806,13 +806,13 @@ pub fn render_planning_prompt(
 
     format!(
         "ROLE\n\
-         You are the planning Manager for a ProofStack workspace. You are not an implementation agent.\n\n\
+         You are the planning Manager for a FlagForge AI workspace. You are not an implementation agent.\n\n\
          Analyse the request and project context below, choose the smallest useful team, create a\n\
          dependency-safe task graph, and write one focused prompt for each selected agent.\n\n\
          RULES\n\
          - Do not edit, create or delete any project file.\n\
          - Do not run destructive commands. Do not run builds, tests or installs.\n\
-         - Do not launch other agents. You cannot start sessions; ProofStack does that after the user approves.\n\
+         - Do not launch other agents. You cannot start sessions; FlagForge AI does that after the user approves.\n\
          - Do not approve or request any permission.\n\
          - Do not use more agents merely because terminals are free. Unused terminals are the normal outcome.\n\
          - Prefer ONE stronger agent for a hard but tightly scoped task.\n\
@@ -1129,7 +1129,7 @@ pub fn normalize_role(raw: &str) -> Option<ManagerRole> {
         "tester" | "test" | "qa" => ManagerRole::Tester,
         "reviewer" | "review" | "codereviewer" => ManagerRole::Reviewer,
         "securityreviewer" | "security" | "securityauditor" => ManagerRole::SecurityReviewer,
-        // ProofStack has no migration role of its own; a migration is a backend
+        // FlagForge AI has no migration role of its own; a migration is a backend
         // build with stronger proof requirements, which reconciliation adds.
         "migrationspecialist" | "migration" => ManagerRole::BackendBuilder,
         _ => return None,
@@ -1156,7 +1156,7 @@ pub fn normalize_reasoning(raw: Option<&str>) -> Option<ReasoningLevel> {
 
 /// Whether a Manager session left the project different from how it found it.
 ///
-/// ProofStack asks the CLI not to edit and uses each CLI's own read-only
+/// FlagForge AI asks the CLI not to edit and uses each CLI's own read-only
 /// setting, but it does not claim those are airtight — so the working tree is
 /// compared against the baseline and the user is told, rather than trusted to
 /// have been protected.
@@ -1182,7 +1182,7 @@ pub fn project_changed_during_planning(
         return None;
     }
     Some(format!(
-        "The project changed while the Manager was planning: {}. ProofStack has not touched these and will not revert anything without you.",
+        "The project changed while the Manager was planning: {}. FlagForge AI has not touched these and will not revert anything without you.",
         new_paths
             .iter()
             .take(6)
@@ -1192,7 +1192,7 @@ pub fn project_changed_during_planning(
     ))
 }
 
-/// Where one request's files live, under ProofStack's own app-data folder.
+/// Where one request's files live, under FlagForge AI's own app-data folder.
 pub fn manager_root(app_data_dir: &Path) -> PathBuf {
     app_data_dir.join("manager")
 }

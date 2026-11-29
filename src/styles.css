@@ -579,7 +579,7 @@
   --focus-ring: var(--violet);
 }
 
-/* Updates — a quiet software panel, led by the actual ProofStack mark. */
+/* Updates — a quiet software panel, led by the actual FlagForge AI mark. */
 .updates {
   width: min(880px, 100%);
   min-width: 0;
@@ -4023,7 +4023,7 @@ body.is-resizing {
   background: var(--warn-soft);
 }
 
-/* The command the user runs themselves. ProofStack never runs it. */
+/* The command the user runs themselves. FlagForge AI never runs it. */
 .runtime__command {
   display: block;
   padding: var(--s-2) var(--s-3);
@@ -13055,7 +13055,7 @@ body.is-dragging-terminal * {
   color: var(--text-tertiary-mark);
 }
 
-/* Divider label between the agents ProofStack knows and the ones it merely
+/* Divider label between the agents FlagForge AI knows and the ones it merely
    found on this machine. */
 .sqagent__option-subhead {
   margin-top: var(--s-2);
@@ -16436,7 +16436,7 @@ body.is-dragging-terminal * {
    Nothing here changes a pixel of ProofSpace.
 
    The shape: identity and progress on one quiet rail across the top — the
-   ProofStack mark at one end, five numbered steps in the middle, close at the
+   FlagForge AI mark at one end, five numbered steps in the middle, close at the
    other — then the step's question asked in type alone, no badge and no glow,
    over its content in a 720px column. Back / where-you-are / the primary
    action stay pinned to the floor. Colour discipline is unchanged: grey

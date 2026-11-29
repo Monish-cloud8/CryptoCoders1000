@@ -1,17 +1,17 @@
-//! What an agent *claims*, and what ProofStack can actually *check* — kept
+//! What an agent *claims*, and what FlagForge AI can actually *check* — kept
 //! deliberately far apart.
 //!
 //! Three things live here.
 //!
 //! The first is the completion report. An agent finishes by writing a summary
-//! into its own terminal, and ProofStack reads it. That reading is a claim and
+//! into its own terminal, and FlagForge AI reads it. That reading is a claim and
 //! is stored as one: `AgentCompletionReport` has a status of `Claimed`, never
 //! `Verified`, and nothing downstream may treat it as proof. A CLI going quiet,
 //! a process exiting, and an agent writing "done" are all the same amount of
 //! evidence, which is none.
 //!
 //! The second is verification. The checks come from the assignment's own proof
-//! requirements and from commands ProofStack detected in the project itself —
+//! requirements and from commands FlagForge AI detected in the project itself —
 //! never from the agent, never from the model, and never from the renderer.
 //! [`runnable`] is the gate: a command that is not a plain argument vector is
 //! refused rather than handed to a shell, so "run the project's tests" can never
@@ -19,7 +19,7 @@
 //!
 //! The third is the run instructions. They are derived from files that are
 //! really on disk, and when nothing identifies the project the honest answer is
-//! that ProofStack could not confirm one — not a guess that wastes the user's
+//! that FlagForge AI could not confirm one — not a guess that wastes the user's
 //! afternoon.
 
 use crate::context::ProjectContext;
@@ -249,7 +249,7 @@ pub fn parse_completion_report(
 
     report.status = match (found_any, anything) {
         (_, true) => ReportStatus::Claimed,
-        // Headings but nothing under them is a report ProofStack cannot use.
+        // Headings but nothing under them is a report FlagForge AI cannot use.
         (true, false) => ReportStatus::Malformed,
         (false, false) => ReportStatus::NotProvided,
     };
@@ -274,7 +274,7 @@ pub enum VerificationType {
 }
 
 impl VerificationType {
-    /// Whether ProofStack can run this itself, or must ask a person.
+    /// Whether FlagForge AI can run this itself, or must ask a person.
     pub fn is_automatic(self) -> bool {
         matches!(
             self,
@@ -329,8 +329,8 @@ impl VerificationStatus {
 /// Who decided a check's outcome.
 ///
 /// A person confirming what they can see is real evidence, and the only kind
-/// ProofStack can get for "does the button look right". It is kept apart from
-/// what ProofStack ran so a report can never present one as the other.
+/// FlagForge AI can get for "does the button look right". It is kept apart from
+/// what FlagForge AI ran so a report can never present one as the other.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum VerificationSource {
@@ -354,7 +354,7 @@ pub struct VerificationResult {
     /// Where the evidence is: the terminal, the exit code, the check's output.
     pub evidence_reference: String,
     /// Absent on rows written before a person could confirm anything, which
-    /// load as ProofStack's own rather than as somebody's confirmation.
+    /// load as FlagForge AI's own rather than as somebody's confirmation.
     #[serde(default)]
     pub source: VerificationSource,
     /// What the person said when they confirmed or rejected it.
@@ -398,7 +398,7 @@ fn proof_type(requirement: &str) -> VerificationType {
 /// What will be checked after an assignment finishes.
 ///
 /// Derived from the assignment's own proof requirements plus commands
-/// ProofStack detected in the project. A requirement whose command the project
+/// FlagForge AI detected in the project. A requirement whose command the project
 /// does not document still produces a check — one that says so, rather than one
 /// that quietly disappears and lets the work be called done.
 pub fn plan_checks(
@@ -478,7 +478,7 @@ pub fn pending_result(
         (
             VerificationStatus::RequiresUserCheck,
             format!(
-                "{} — ProofStack cannot judge this one. Confirm it yourself.",
+                "{} — FlagForge AI cannot judge this one. Confirm it yourself.",
                 check.description
             ),
         )
@@ -486,7 +486,7 @@ pub fn pending_result(
         (
             VerificationStatus::NotAvailable,
             format!(
-                "This project documents no {} command, so ProofStack has nothing to run.",
+                "This project documents no {} command, so FlagForge AI has nothing to run.",
                 check.verification_type.label().to_lowercase()
             ),
         )
@@ -533,7 +533,7 @@ const SHELL_METACHARACTERS: &[char] = &[
 /// Turns a detected command into an argument vector, or refuses it.
 ///
 /// The whole security story of verification is this function. Commands reach it
-/// from ProofStack's own project detection, but they are still split here rather
+/// from FlagForge AI's own project detection, but they are still split here rather
 /// than handed to a shell, and anything a shell would treat as more than an
 /// argument is refused outright. There is no path by which the renderer, a
 /// model, or an agent's output supplies one of these.
@@ -585,7 +585,7 @@ pub fn run_check(
     let Some(parts) = runnable(command) else {
         return (
             VerificationStatus::Blocked,
-            format!("`{command}` is not a plain command, so ProofStack refused to run it."),
+            format!("`{command}` is not a plain command, so FlagForge AI refused to run it."),
             String::new(),
         );
     };
@@ -603,14 +603,14 @@ pub fn run_check(
     let Ok(file) = std::fs::File::create(&log) else {
         return (
             VerificationStatus::Blocked,
-            "ProofStack could not open a place to record the check's output.".to_string(),
+            "FlagForge AI could not open a place to record the check's output.".to_string(),
             String::new(),
         );
     };
     let Ok(errors) = file.try_clone() else {
         return (
             VerificationStatus::Blocked,
-            "ProofStack could not record the check's output.".to_string(),
+            "FlagForge AI could not record the check's output.".to_string(),
             String::new(),
         );
     };
@@ -676,7 +676,7 @@ pub fn run_check(
         None => (
             VerificationStatus::Failed,
             format!(
-                "`{command}` did not finish within the time ProofStack allows, so it was stopped."
+                "`{command}` did not finish within the time FlagForge AI allows, so it was stopped."
             ),
             evidence,
         ),
@@ -721,7 +721,7 @@ pub struct ConfirmationContext<'a> {
     pub row: Option<&'a VerificationResult>,
     /// The request this conversation is really working on.
     pub active_request_id: Option<&'a str>,
-    /// The workspace the caller reached ProofStack through.
+    /// The workspace the caller reached FlagForge AI through.
     pub workspace_configuration_id: &'a str,
     /// The workspace the row's own request belongs to.
     pub request_workspace_configuration_id: Option<&'a str>,
@@ -733,11 +733,11 @@ pub struct ConfirmationContext<'a> {
 ///
 /// The renderer names a criterion id it was shown; every reason that id might
 /// not be its to answer is checked here. Ownership is by identity, not by what
-/// the renderer claimed, and a check ProofStack *ran* can never be overruled
+/// the renderer claimed, and a check FlagForge AI *ran* can never be overruled
 /// from the screen — otherwise a button would beat a failing build.
 pub fn confirmation_block(context: &ConfirmationContext<'_>) -> Option<String> {
     let Some(row) = context.row else {
-        return Some("That is not a check ProofStack is waiting on.".to_string());
+        return Some("That is not a check FlagForge AI is waiting on.".to_string());
     };
     let Some(active) = context.active_request_id else {
         return Some("There is no live plan to confirm anything against.".to_string());
@@ -753,7 +753,7 @@ pub fn confirmation_block(context: &ConfirmationContext<'_>) -> Option<String> {
     }
     if row.status != VerificationStatus::RequiresUserCheck {
         return Some(
-            "That check is not waiting on you — ProofStack ran it, and its result stands."
+            "That check is not waiting on you — FlagForge AI ran it, and its result stands."
                 .to_string(),
         );
     }
@@ -774,7 +774,7 @@ pub enum CompletionVerdict {
     /// Everything that could be checked passed, and nothing is left for a
     /// person. The only verdict that may be called "completed".
     Completed,
-    /// A check ProofStack ran said no.
+    /// A check FlagForge AI ran said no.
     VerificationFailed,
     /// Checks finished, but something needs a person to look at it.
     AwaitingUserConfirmation,
@@ -850,7 +850,7 @@ pub fn verification_settled(results: &[VerificationResult]) -> bool {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunInstructions {
-    /// What ProofStack recognised the project as.
+    /// What FlagForge AI recognised the project as.
     pub project_kind: String,
     pub steps: Vec<String>,
     /// False when nothing on disk identified a way to run it.
@@ -872,7 +872,7 @@ fn has(context: &ProjectContext, name: &str) -> bool {
 
 /// How to run and check what was built, from what is really in the project.
 ///
-/// Every step traces to a file that exists or a command ProofStack detected.
+/// Every step traces to a file that exists or a command FlagForge AI detected.
 /// When nothing does, it says so — a fabricated `npm run dev` in a project with
 /// no package.json is worse than admitting ignorance.
 pub fn run_instructions(context: &ProjectContext, commands_verified: &[String]) -> RunInstructions {

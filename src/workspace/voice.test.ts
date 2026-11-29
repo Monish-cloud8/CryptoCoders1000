@@ -60,7 +60,7 @@ test("every error code has wording a person can act on", () => {
   // holds that line.
   assert.equal(
     voiceErrorMessage("not-allowed"),
-    "Microphone access is off for ProofStack. Turn it on in System Settings › Privacy & Security › Microphone.",
+    "Microphone access is off for FlagForge AI. Turn it on in System Settings › Privacy & Security › Microphone.",
   );
   assert.equal(voiceErrorMessage("audio-capture"), "No microphone was found.");
   assert.equal(voiceErrorMessage("no-speech"), "Nothing was heard.");

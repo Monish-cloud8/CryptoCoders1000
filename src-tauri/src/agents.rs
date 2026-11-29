@@ -11,9 +11,9 @@
 //! * A manifest states only what was **documented by the vendor** or verified
 //!   against a real install. An agent whose executable name could not be
 //!   confirmed carries [`InvocationConfidence::Unverified`] and, where the name
-//!   is unknown entirely, no candidate at all. ProofStack then reports it as
+//!   is unknown entirely, no candidate at all. FlagForge AI then reports it as
 //!   unverified and offers to be told the executable rather than guessing one.
-//! * A capability flag describes what **ProofStack actually does** with that
+//! * A capability flag describes what **FlagForge AI actually does** with that
 //!   agent, not what the vendor advertises. `structured_output` is true only
 //!   when the Agent surface parses the CLI's documented JSON stream.
 //! * No install command, API endpoint or model name is invented here. An agent
@@ -42,30 +42,30 @@ pub enum AgentKind {
     Shell,
 }
 
-/// What ProofStack will actually do with an agent.
+/// What FlagForge AI will actually do with an agent.
 ///
 /// Every flag is a promise this app can keep, not a feature list copied from a
-/// vendor page. A flag is false when ProofStack does not exercise it, even if
+/// vendor page. A flag is false when FlagForge AI does not exercise it, even if
 /// the CLI supports it — an unfulfilled promise on this screen is worse than a
 /// missing badge.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentCapabilities {
-    /// Runs in ProofStack's interactive PTY panes.
+    /// Runs in FlagForge AI's interactive PTY panes.
     pub interactive_pty: bool,
-    /// Has a documented non-interactive mode ProofStack drives.
+    /// Has a documented non-interactive mode FlagForge AI drives.
     pub headless: bool,
-    /// Emits a stream ProofStack parses into structured chat events.
+    /// Emits a stream FlagForge AI parses into structured chat events.
     pub structured_output: bool,
-    /// ProofStack can resume one of its earlier sessions.
+    /// FlagForge AI can resume one of its earlier sessions.
     pub session_resume: bool,
-    /// ProofStack can name a model from its catalog on the command line.
+    /// FlagForge AI can name a model from its catalog on the command line.
     pub model_selection: bool,
-    /// ProofStack configures MCP servers for it.
+    /// FlagForge AI configures MCP servers for it.
     pub mcp: bool,
-    /// ProofStack renders and answers its approval prompts.
+    /// FlagForge AI renders and answers its approval prompts.
     pub approval_handling: bool,
-    /// ProofStack reads token or cost usage back out of it.
+    /// FlagForge AI reads token or cost usage back out of it.
     pub usage_reporting: bool,
 }
 
@@ -99,13 +99,13 @@ impl AgentCapabilities {
     }
 }
 
-/// How an agent proves who it is. ProofStack never performs any of these — it
+/// How an agent proves who it is. FlagForge AI never performs any of these — it
 /// reports which one applies so the user knows where their credentials live.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum AuthenticationMethod {
     /// The CLI holds its own subscription or OAuth login under `HOME`.
-    /// ProofStack never reads, copies or forwards it.
+    /// FlagForge AI never reads, copies or forwards it.
     CliManaged,
     /// Whatever the user's own shell already provides, by variable *name*.
     /// Only a custom agent may use this, and only names are ever stored.
@@ -116,7 +116,7 @@ pub enum AuthenticationMethod {
     Unknown,
 }
 
-/// What ProofStack can read back out of an agent.
+/// What FlagForge AI can read back out of an agent.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum OutputFormat {
@@ -126,7 +126,7 @@ pub enum OutputFormat {
     StreamJson,
 }
 
-/// How sure ProofStack is that it is invoking the right thing.
+/// How sure FlagForge AI is that it is invoking the right thing.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub enum InvocationConfidence {
@@ -134,12 +134,12 @@ pub enum InvocationConfidence {
     /// Codex it is additionally exercised against real installs by this crate's
     /// own tests.
     Documented,
-    /// ProofStack could not confirm the executable name or how it is invoked.
+    /// FlagForge AI could not confirm the executable name or how it is invoked.
     /// Nothing is claimed about it and the user is asked to supply the command.
     Unverified,
 }
 
-/// How a provider exposes Agent Skills to a process ProofStack controls.
+/// How a provider exposes Agent Skills to a process FlagForge AI controls.
 ///
 /// This is deliberately narrower than a provider's marketing feature list:
 /// the directory must be documented before it can be used as a native target.
@@ -166,7 +166,7 @@ pub enum SkillReloadBehavior {
     Unsupported,
 }
 
-/// The syntax ProofStack may use when a provider documents a direct skill
+/// The syntax FlagForge AI may use when a provider documents a direct skill
 /// invocation. A tool-only provider is never sent a guessed slash command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillInvocationSyntax {
@@ -271,7 +271,7 @@ impl AuthReading {
 
 /// The documented environment variables that point one CLI at a third-party
 /// Anthropic-compatible gateway instead of its vendor's own API and login.
-/// Names only, and only names the vendor documents — ProofStack invents none.
+/// Names only, and only names the vendor documents — FlagForge AI invents none.
 #[derive(Debug, Clone, Copy)]
 pub struct GatewayEnv {
     pub base_url_var: &'static str,
@@ -279,7 +279,7 @@ pub struct GatewayEnv {
     pub model_var: &'static str,
 }
 
-/// Everything ProofStack knows about one agent, fixed at compile time.
+/// Everything FlagForge AI knows about one agent, fixed at compile time.
 ///
 /// The renderer never supplies any of this. A user override may replace the
 /// executable and add arguments, and that override is validated in Rust before
@@ -305,7 +305,7 @@ pub struct AgentManifest {
     /// The documented environment variables by which this CLI is pointed at a
     /// third-party Anthropic-compatible gateway. `None` for every agent whose
     /// vendor documents no such variables — the gateway opt-in stays off for
-    /// it, and ProofStack invents no variable names.
+    /// it, and FlagForge AI invents no variable names.
     pub gateway_env: Option<GatewayEnv>,
     pub version_args: &'static [&'static str],
     /// Only ever a command the vendor documents for reporting sign-in state.
@@ -314,7 +314,7 @@ pub struct AgentManifest {
     pub output_formats: &'static [OutputFormat],
     pub capabilities: AgentCapabilities,
     pub confidence: InvocationConfidence,
-    /// The official command the user runs themselves. ProofStack shows it and
+    /// The official command the user runs themselves. FlagForge AI shows it and
     /// never runs it. `None` when no sign-in command is documented.
     pub login_command: Option<&'static str>,
     pub documentation_url: &'static str,
@@ -764,7 +764,7 @@ const PROOFSTACK_PROMPT_SKILL_ADAPTER: AgentSkillAdapter = AgentSkillAdapter {
     evidence: SkillEvidence {
         documentation_url: "https://github.com/",
         checked_at: SKILLS_CHECKED_AT,
-        format: "ProofStack prompt envelope",
+        format: "FlagForge AI prompt envelope",
     },
 };
 const NONE_SKILL_ADAPTER: AgentSkillAdapter = AgentSkillAdapter {
@@ -787,7 +787,7 @@ const NONE_SKILL_ADAPTER: AgentSkillAdapter = AgentSkillAdapter {
 /// alone can drive an unattended ProofCheck scan.
 ///
 /// The rest are launched as their bare interactive interface, which is all
-/// ProofStack does with them, so they claim `interactive_pty` and nothing more.
+/// FlagForge AI does with them, so they claim `interactive_pty` and nothing more.
 pub const MANIFESTS: &[AgentManifest] = &[
     AgentManifest {
         id: AGENT_CLAUDE_CODE,
@@ -851,7 +851,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
             structured_output: true,
             session_resume: true,
             model_selection: true,
-            // ProofStack supplies connected plugins as per-launch Codex
+            // FlagForge AI supplies connected plugins as per-launch Codex
             // `mcp_servers.*` overrides, leaving the user's config untouched.
             mcp: true,
             approval_handling: true,
@@ -884,8 +884,8 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://github.com/google-gemini/gemini-cli",
         note: Some(
-            "ProofStack runs Gemini CLI's own interactive interface. It has no sign-in check \
-             ProofStack can run without starting a session, so sign-in is reported as \
+            "FlagForge AI runs Gemini CLI's own interactive interface. It has no sign-in check \
+             FlagForge AI can run without starting a session, so sign-in is reported as \
              unverified until you launch it.",
         ),
         skill_adapter: GEMINI_SKILL_ADAPTER,
@@ -920,9 +920,9 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://opencode.ai/docs/",
         note: Some(
-            "ProofStack uses OpenCode's documented JSON run mode for native Agent chat. \
+            "FlagForge AI uses OpenCode's documented JSON run mode for native Agent chat. \
              Its sign-in state is not checked, because it has no status command \
-             ProofStack can run without starting a session.",
+             FlagForge AI can run without starting a session.",
         ),
         skill_adapter: OPENCODE_SKILL_ADAPTER,
     },
@@ -946,7 +946,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://cursor.com/docs/cli/overview",
         note: Some(
-            "ProofStack looks for `cursor-agent`, Cursor's agent CLI — not the `cursor` \
+            "FlagForge AI looks for `cursor-agent`, Cursor's agent CLI — not the `cursor` \
              editor launcher. Its sign-in state is not checked.",
         ),
         skill_adapter: CURSOR_SKILL_ADAPTER,
@@ -975,7 +975,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://moonshotai.github.io/kimi-code/",
         note: Some(
-            "Kimi Code CLI has no sign-in status command ProofStack can run without \
+            "Kimi Code CLI has no sign-in status command FlagForge AI can run without \
              starting a session, so sign-in remains unverified until you launch it.",
         ),
         skill_adapter: KIMI_SKILL_ADAPTER,
@@ -1000,7 +1000,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://docs.x.ai/build/overview",
         note: Some(
-            "ProofStack looks for `grok`, xAI's Grok Build CLI. An unrelated community \
+            "FlagForge AI looks for `grok`, xAI's Grok Build CLI. An unrelated community \
              project also installs a command named `grok`; if both are installed, check \
              which one your PATH resolves to. Sign-in is not checked.",
         ),
@@ -1024,7 +1024,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://antigravity.google/",
         note: Some(
-            "ProofStack could not confirm a command-line executable for Antigravity, so \
+            "FlagForge AI could not confirm a command-line executable for Antigravity, so \
              it does not look for one. Set the executable and arguments below and it will \
              launch exactly what you name.",
         ),
@@ -1048,7 +1048,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://docs.factory.ai/cli/getting-started/overview",
         note: Some(
-            "ProofStack runs Factory's `droid` CLI as its own interactive interface. Its \
+            "FlagForge AI runs Factory's `droid` CLI as its own interactive interface. Its \
              sign-in state is not checked.",
         ),
         skill_adapter: FACTORY_SKILL_ADAPTER,
@@ -1071,7 +1071,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli",
         note: Some(
-            "ProofStack looks for the standalone `copilot` CLI, not the `gh copilot` \
+            "FlagForge AI looks for the standalone `copilot` CLI, not the `gh copilot` \
              extension. Its sign-in state is not checked.",
         ),
         skill_adapter: COPILOT_SKILL_ADAPTER,
@@ -1096,8 +1096,8 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://github.com/QwenLM/qwen-code",
         note: Some(
-            "ProofStack runs Qwen Code's own interactive interface. It has no sign-in \
-             check ProofStack can run without starting a session, so sign-in is reported \
+            "FlagForge AI runs Qwen Code's own interactive interface. It has no sign-in \
+             check FlagForge AI can run without starting a session, so sign-in is reported \
              as unverified until you launch it.",
         ),
         skill_adapter: QWEN_SKILL_ADAPTER,
@@ -1109,7 +1109,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         kind: AgentKind::Cli,
         // Deliberately empty: Windsurf's Cascade agent runs inside the editor
         // and its vendor documents no command-line interface, so there is no
-        // executable name ProofStack could honestly look for.
+        // executable name FlagForge AI could honestly look for.
         executables: &[],
         launch_args: &[],
         auto_args: &[],
@@ -1124,7 +1124,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         documentation_url: "https://docs.windsurf.com/",
         note: Some(
             "Cascade, Windsurf's coding agent, lives inside the Windsurf editor, and its \
-             vendor documents no command-line interface for it. ProofStack therefore does \
+             vendor documents no command-line interface for it. FlagForge AI therefore does \
              not look for an executable. Set one below if you have a way in, and it will \
              launch exactly what you name.",
         ),
@@ -1136,7 +1136,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         icon_key: "amazonq",
         kind: AgentKind::Cli,
         // `q` is the command AWS documents for the interactive chat session;
-        // ProofStack launches it bare, like every other CLI here.
+        // FlagForge AI launches it bare, like every other CLI here.
         executables: &["q"],
         launch_args: &[],
         auto_args: &["--trust-all-tools"],
@@ -1151,7 +1151,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         documentation_url:
             "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line.html",
         note: Some(
-            "ProofStack looks for `q`, Amazon Q Developer's CLI, whose bare command is \
+            "FlagForge AI looks for `q`, Amazon Q Developer's CLI, whose bare command is \
              the documented interactive chat. Its sign-in state is not checked.",
         ),
         skill_adapter: PROOFSTACK_PROMPT_SKILL_ADAPTER,
@@ -1174,8 +1174,8 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://aider.chat/docs/",
         note: Some(
-            "ProofStack runs Aider's own interactive interface. It is keyed by API keys \
-             in your own environment; ProofStack does not check or change them.",
+            "FlagForge AI runs Aider's own interactive interface. It is keyed by API keys \
+             in your own environment; FlagForge AI does not check or change them.",
         ),
         skill_adapter: PROOFSTACK_PROMPT_SKILL_ADAPTER,
     },
@@ -1197,7 +1197,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://github.com/charmbracelet/crush",
         note: Some(
-            "ProofStack runs Crush's own interactive interface. Its sign-in state is not \
+            "FlagForge AI runs Crush's own interactive interface. Its sign-in state is not \
              checked.",
         ),
         skill_adapter: CRUSH_SKILL_ADAPTER,
@@ -1220,7 +1220,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://ampcode.com/manual",
         note: Some(
-            "ProofStack runs Amp's own interactive interface. Its sign-in state is not \
+            "FlagForge AI runs Amp's own interactive interface. Its sign-in state is not \
              checked.",
         ),
         skill_adapter: AMP_SKILL_ADAPTER,
@@ -1245,7 +1245,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         login_command: None,
         documentation_url: "https://block.github.io/goose/docs",
         note: Some(
-            "ProofStack runs Goose's own interactive interface. Its sign-in state is not \
+            "FlagForge AI runs Goose's own interactive interface. Its sign-in state is not \
              checked.",
         ),
         skill_adapter: PROOFSTACK_PROMPT_SKILL_ADAPTER,
@@ -1257,7 +1257,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         kind: AgentKind::Custom,
         executables: &[],
         launch_args: &[],
-        // ProofStack does not know what a custom CLI's approval flag is called,
+        // FlagForge AI does not know what a custom CLI's approval flag is called,
         // so it invents none. Add it to the agent's own arguments instead.
         auto_args: &[],
         gateway_env: None,
@@ -1272,7 +1272,7 @@ pub const MANIFESTS: &[AgentManifest] = &[
         note: Some(
             "Runs exactly the executable and arguments you configure, in the selected \
              project directory. Variables are forwarded by name from your own shell — \
-             ProofStack stores the names and never the values.",
+             FlagForge AI stores the names and never the values.",
         ),
         skill_adapter: PROOFSTACK_PROMPT_SKILL_ADAPTER,
     },
@@ -1436,7 +1436,7 @@ pub fn validate_override(candidate: &AgentOverride) -> Result<AgentOverride, Str
             .any(|flag| lowered == flag.to_ascii_lowercase())
         {
             return Err(format!(
-                "`{argument}` removes the agent's own permission prompts. ProofStack does not pass it."
+                "`{argument}` removes the agent's own permission prompts. FlagForge AI does not pass it."
             ));
         }
         args.push(argument.to_string());
@@ -1456,7 +1456,7 @@ pub fn validate_override(candidate: &AgentOverride) -> Result<AgentOverride, Str
         if manifest.kind != AgentKind::Custom {
             return Err(
                 "Only a custom agent forwards environment variables. A built-in CLI signs in \
-                 its own way, and ProofStack does not change that."
+                 its own way, and FlagForge AI does not change that."
                     .to_string(),
             );
         }
@@ -1471,7 +1471,7 @@ pub fn validate_override(candidate: &AgentOverride) -> Result<AgentOverride, Str
             ));
         }
         if name.starts_with("PROOFSTACK_") {
-            return Err("`PROOFSTACK_` names are reserved for ProofStack's own use.".to_string());
+            return Err("`PROOFSTACK_` names are reserved for FlagForge AI's own use.".to_string());
         }
         environment_names.push(name.to_string());
     }
@@ -1485,7 +1485,7 @@ pub fn validate_override(candidate: &AgentOverride) -> Result<AgentOverride, Str
             return Err("That name is too long.".to_string());
         }
         Some(name) if name.chars().any(char::is_control) => {
-            return Err("That name contains characters ProofStack will not display.".to_string());
+            return Err("That name contains characters FlagForge AI will not display.".to_string());
         }
         Some(name) => Some(name.to_string()),
     };
@@ -1493,7 +1493,7 @@ pub fn validate_override(candidate: &AgentOverride) -> Result<AgentOverride, Str
     let icon_key = match candidate.icon_key.as_deref().map(str::trim) {
         None | Some("") => None,
         Some(key) if !ICON_KEYS.contains(&key) => {
-            return Err(format!("`{key}` is not an icon ProofStack can draw."));
+            return Err(format!("`{key}` is not an icon FlagForge AI can draw."));
         }
         Some(key) => Some(key.to_string()),
     };
@@ -1900,7 +1900,7 @@ const VERSIONED_BIN_ROOTS: &[&str] = &[
 const MAX_VERSION_DIRS: usize = 24;
 
 /// Coding-agent CLIs whose executable names are documented by their vendors but
-/// that ProofStack does not integrate with beyond launching them. When the
+/// that FlagForge AI does not integrate with beyond launching them. When the
 /// machine scan finds one, it is reported under its real name and a
 /// documentation link rather than as a bare file name. Nothing here is
 /// claimed about what the CLI can do — discovery reports it, that is all.
@@ -2009,7 +2009,7 @@ pub fn find_on_path(executable: &str) -> Option<PathBuf> {
 }
 
 /// Auxiliary coding-agent CLIs installed on this machine that are known to
-/// ProofStack but do not yet have a full manifest integration.
+/// FlagForge AI but do not yet have a full manifest integration.
 ///
 /// This deliberately resolves only the vendor-recognized names above. Walking
 /// every executable on `PATH` turns system tools (for example `2to3`, `alias`,
@@ -2129,7 +2129,7 @@ impl AgentRuntimeAdapter for ClaudeAdapter {
     fn read_authentication(&self, output: &CommandOutput) -> AuthReading {
         // Older Claude Code releases could not emit the JSON status payload
         // and instead returned this exact sign-in hint. Treat it as signed out
-        // so a launch is refused in ProofStack rather than opening a terminal
+        // so a launch is refused in FlagForge AI rather than opening a terminal
         // on the provider's raw "run /login or /provider" screen.
         let legacy_hint = format!("{} {}", output.stdout, output.stderr)
             .to_ascii_lowercase()

@@ -19,7 +19,7 @@ use crate::runtime::{RUNTIME_CLAUDE_CODE, RUNTIME_CODEX_CLI};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-/// How sure ProofStack is that the account behind a CLI can use a model.
+/// How sure FlagForge AI is that the account behind a CLI can use a model.
 ///
 /// Nothing here inspects a subscription, so `Confirmed` is only ever reached by
 /// a CLI telling us so. Today nothing does, and that is reported rather than
@@ -81,7 +81,7 @@ pub struct ModelCapabilityRecord {
     pub tier: ModelTier,
     /// The installed CLI documents a model-selection control.
     pub supported: bool,
-    /// ProofStack enumerated this model from the CLI itself. Never true yet.
+    /// FlagForge AI enumerated this model from the CLI itself. Never true yet.
     pub detected: bool,
     pub user_accessible: ModelAccess,
     pub maximum_context_estimate: usize,
@@ -99,19 +99,19 @@ pub struct ModelCapabilityRecord {
 const CLAUDE_CONTEXT: usize = 200_000;
 const CODEX_CONTEXT: usize = 200_000;
 
-/// What ProofStack tells the user it asked for, and what it may claim it got.
+/// What FlagForge AI tells the user it asked for, and what it may claim it got.
 ///
 /// The installed Claude Code documents `--model` as taking "an alias for the
 /// latest model (e.g. 'fable', 'opus', or 'sonnet')". So the alias is a
 /// documented control and may be sent — but the CLI does not report back which
-/// model the alias resolved to, so what ProofStack *confirms* is only ever "the
+/// model the alias resolved to, so what FlagForge AI *confirms* is only ever "the
 /// alias was placed on the command line", never "Claude Sonnet 5 ran".
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelConfirmation {
     /// The name the user chose, in the user's terms.
     pub recommended_label: String,
-    /// The value ProofStack put on the command line, if any.
+    /// The value FlagForge AI put on the command line, if any.
     pub requested_model_id: Option<String>,
     /// The exact model the CLI reported running. Always `None`: neither CLI
     /// reports one, and inventing it is the one thing this type exists to stop.
@@ -119,7 +119,7 @@ pub struct ModelConfirmation {
     pub note: String,
 }
 
-/// The user-facing name of the model ProofStack prefers for the Manager
+/// The user-facing name of the model FlagForge AI prefers for the Manager
 /// conversation, resolved through the catalog rather than written in the UI.
 pub const MANAGER_PREFERRED_MODEL_LABEL: &str = "Claude Sonnet 5";
 
@@ -145,21 +145,21 @@ pub fn model_confirmation(
 
     let note = match (runtime_id, launched) {
         (RUNTIME_CLAUDE_CODE, Some(alias)) => format!(
-            "ProofStack asked for {label} by sending Claude Code its documented `{alias}` alias, which selects the latest {alias}. Claude Code does not report which exact model that resolved to, so the launched model is not confirmed."
+            "FlagForge AI asked for {label} by sending Claude Code its documented `{alias}` alias, which selects the latest {alias}. Claude Code does not report which exact model that resolved to, so the launched model is not confirmed."
         ),
         // Present tense on purpose: this is read before anything starts as well
         // as after, and "launched" would claim a session that may not exist.
         (RUNTIME_CLAUDE_CODE, None) => {
-            "ProofStack names no model here, so Claude Code uses its own default.".to_string()
+            "FlagForge AI names no model here, so Claude Code uses its own default.".to_string()
         }
-        _ => "The installed Codex CLI documents no model names, so ProofStack names none and Codex uses its configured default."
+        _ => "The installed Codex CLI documents no model names, so FlagForge AI names none and Codex uses its configured default."
             .to_string(),
     };
 
     ModelConfirmation {
         recommended_label: label,
         requested_model_id: launched.map(str::to_string),
-        // Never filled in. No CLI ProofStack drives reports its resolved model.
+        // Never filled in. No CLI FlagForge AI drives reports its resolved model.
         confirmed_model_id: None,
         note,
     }
@@ -194,10 +194,10 @@ fn claude(
         speed_class: speed,
         cost_class: cost,
         warnings: vec![
-            "ProofStack cannot check which models this account may use. If the CLI refuses the model it falls back to its own default."
+            "FlagForge AI cannot check which models this account may use. If the CLI refuses the model it falls back to its own default."
                 .to_string(),
             format!(
-                "`{id}` is the alias Claude Code documents for the latest {id}. The CLI does not report which exact model it resolved to, so ProofStack shows this as a recommendation, never as a confirmed launch."
+                "`{id}` is the alias Claude Code documents for the latest {id}. The CLI does not report which exact model it resolved to, so FlagForge AI shows this as a recommendation, never as a confirmed launch."
             ),
         ],
     }
@@ -228,12 +228,12 @@ fn codex(
         speed_class: speed,
         cost_class: cost,
         warnings: vec![
-            "Codex CLI validates model access when the session starts; ProofStack cannot inspect account entitlements ahead of time.".to_string(),
+            "Codex CLI validates model access when the session starts; FlagForge AI cannot inspect account entitlements ahead of time.".to_string(),
         ],
     }
 }
 
-/// Every model ProofStack will name to a CLI.
+/// Every model FlagForge AI will name to a CLI.
 ///
 /// Claude Code documents `--model` with the aliases below and `--effort` with
 /// its levels, so both can be sent. Codex CLI documents `--model` but not a
@@ -325,7 +325,7 @@ pub fn catalog() -> Vec<ModelCapabilityRecord> {
 }
 
 /// The model a tier maps to on one runtime, or `None` when that runtime has
-/// nothing ProofStack may safely name.
+/// nothing FlagForge AI may safely name.
 pub fn model_for_tier(runtime_id: &str, tier: ModelTier) -> Option<ModelCapabilityRecord> {
     let entries: Vec<ModelCapabilityRecord> = catalog()
         .into_iter()
@@ -366,7 +366,7 @@ pub fn model_for_tier(runtime_id: &str, tier: ModelTier) -> Option<ModelCapabili
         .cloned()
 }
 
-/// The flags ProofStack refuses to construct under any circumstances. Checked
+/// The flags FlagForge AI refuses to construct under any circumstances. Checked
 /// on the way out rather than only at the call sites, so a future addition to
 /// the table cannot quietly reintroduce one.
 const FORBIDDEN_FRAGMENTS: &[&str] = &[
@@ -386,7 +386,7 @@ const FORBIDDEN_FRAGMENTS: &[&str] = &[
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct LaunchFlags {
     pub args: Vec<String>,
-    /// The model ProofStack really put on the command line. `None` means the
+    /// The model FlagForge AI really put on the command line. `None` means the
     /// CLI chose for itself, and nothing may claim otherwise.
     pub confirmed_model_id: Option<String>,
     pub confirmed_reasoning_level: Option<ReasoningLevel>,
@@ -410,7 +410,7 @@ pub fn launch_flags(
     if runtime_id != RUNTIME_CLAUDE_CODE && runtime_id != RUNTIME_CODEX_CLI {
         if model_id.is_some_and(|id| !id.is_empty()) {
             flags.notes.push(
-                "Codex CLI launches with its own configured model: ProofStack has no verified model name for it.".to_string(),
+                "Codex CLI launches with its own configured model: FlagForge AI has no verified model name for it.".to_string(),
             );
         }
         return flags;
@@ -429,7 +429,7 @@ pub fn launch_flags(
             flags.confirmed_model_id = Some(id.to_string());
         }
         Some(_) => flags.notes.push(
-            "That model is not one ProofStack can name to this CLI, so Claude Code launches with its own default."
+            "That model is not one FlagForge AI can name to this CLI, so Claude Code launches with its own default."
                 .to_string(),
         ),
         None => {}
@@ -450,7 +450,7 @@ pub fn launch_flags(
         .any(|arg| FORBIDDEN_FRAGMENTS.iter().any(|bad| arg.contains(bad)))
     {
         return LaunchFlags {
-            notes: vec!["A launch flag was refused by ProofStack.".to_string()],
+            notes: vec!["A launch flag was refused by FlagForge AI.".to_string()],
             ..LaunchFlags::default()
         };
     }
@@ -558,7 +558,7 @@ mod tests {
         assert_eq!(codex.args[0], "exec");
         let sandbox = codex.args.iter().position(|a| a == "--sandbox").unwrap();
         assert_eq!(codex.args[sandbox + 1], "read-only");
-        // Codex writes the answer itself, to the exact file ProofStack named.
+        // Codex writes the answer itself, to the exact file FlagForge AI named.
         let out = codex
             .args
             .iter()
@@ -582,7 +582,7 @@ mod tests {
             let launch =
                 manager_launch_flags(RUNTIME_CLAUDE_CODE, &paths, &root, None, None, hostile)
                     .expect("a hostile prompt is still just text");
-            // Everything before `--` is ProofStack's; everything after is one
+            // Everything before `--` is FlagForge AI's; everything after is one
             // argument, whatever it looks like.
             let separator = launch
                 .args
@@ -924,9 +924,9 @@ mod tests {
 
 /* --- the Manager Brain's own launch --- */
 
-/// The most prompt text ProofStack will put on a command line.
+/// The most prompt text FlagForge AI will put on a command line.
 ///
-/// Comfortably under `ARG_MAX` on every platform ProofStack runs on, and the
+/// Comfortably under `ARG_MAX` on every platform FlagForge AI runs on, and the
 /// context package is summarised down to fit rather than being truncated
 /// mid-sentence at the boundary.
 pub const MAX_MANAGER_PROMPT_BYTES: usize = 48 * 1024;
@@ -936,7 +936,7 @@ pub const MAX_MANAGER_PROMPT_BYTES: usize = 48 * 1024;
 /// Tools the Manager is told it may not use.
 ///
 /// Not just the writing ones: planning happens from the context package
-/// ProofStack assembled, which already left out credentials, environment files
+/// FlagForge AI assembled, which already left out credentials, environment files
 /// and everything outside the project. Letting the session read the disk for
 /// itself would make that selection decorative, so reading and searching are
 /// denied too. `--permission-mode plan` is the CLI's own stance; this is the
@@ -959,7 +959,7 @@ const CLAUDE_DENIED_TOOLS: &[&str] = &[
 
 /// Everything one argument may not be.
 ///
-/// The leading-dash rule is the important one: every value ProofStack passes
+/// The leading-dash rule is the important one: every value FlagForge AI passes
 /// goes after its own flag, so a value that looks like a flag would be read as
 /// one by both CLIs' parsers. Paths and model ids are checked before they are
 /// ever placed, not trusted because of where they came from.
@@ -972,10 +972,10 @@ fn is_safe_value(value: &str) -> bool {
         && value.len() <= 4096
 }
 
-/// A path ProofStack itself created under its own app-data folder.
+/// A path FlagForge AI itself created under its own app-data folder.
 ///
 /// The CLI is handed these, so they are checked to be absolute, inside the
-/// directory ProofStack owns, and free of any traversal component — a relative
+/// directory FlagForge AI owns, and free of any traversal component — a relative
 /// or `..`-bearing path would let a bug point a CLI at somewhere else entirely.
 fn is_owned_path(path: &Path, owned_root: &Path) -> bool {
     path.is_absolute()
@@ -999,7 +999,7 @@ pub struct ManagerPaths {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ProposalTransport {
-    /// The CLI writes the proposal to the exact file ProofStack named.
+    /// The CLI writes the proposal to the exact file FlagForge AI named.
     OutputFile,
     /// The CLI answers on stdout, and the answer is read from this session's
     /// own bounded capture between markers. Used only where the installed CLI
@@ -1014,7 +1014,7 @@ pub struct ManagerLaunch {
     pub transport: ProposalTransport,
     pub confirmed_model_id: Option<String>,
     pub confirmed_reasoning_level: Option<ReasoningLevel>,
-    /// Said plainly in the UI: what ProofStack asked for and could not get.
+    /// Said plainly in the UI: what FlagForge AI asked for and could not get.
     pub notes: Vec<String>,
 }
 
@@ -1046,7 +1046,7 @@ pub fn manager_launch_flags(
     }
     for path in [&paths.schema_file, &paths.proposal_file, &paths.request_dir] {
         if !is_owned_path(path, owned_root) {
-            return Err("A Manager file path is not inside ProofStack's own folder.".to_string());
+            return Err("A Manager file path is not inside FlagForge AI's own folder.".to_string());
         }
     }
 
@@ -1065,7 +1065,7 @@ pub fn manager_launch_flags(
             let allowed = known.iter().any(|entry| entry == id) && is_safe_value(id);
             if !allowed {
                 notes.push(
-                    "ProofStack could not name that model to this CLI, so it launches with its own default."
+                    "FlagForge AI could not name that model to this CLI, so it launches with its own default."
                         .to_string(),
                 );
             }
@@ -1099,15 +1099,15 @@ pub fn manager_launch_flags(
             // inside the ordinary argument checks: no newlines, and well under
             // the value length bound, so nothing here needs relaxing.
             let schema = std::fs::read_to_string(&paths.schema_file).map_err(|error| {
-                format!("ProofStack could not read its own answer schema: {error}")
+                format!("FlagForge AI could not read its own answer schema: {error}")
             })?;
             let schema: serde_json::Value = serde_json::from_str(&schema)
-                .map_err(|error| format!("ProofStack's own answer schema is not JSON: {error}"))?;
+                .map_err(|error| format!("FlagForge AI's own answer schema is not JSON: {error}"))?;
             let schema = serde_json::to_string(&schema)
-                .map_err(|error| format!("ProofStack could not send its answer schema: {error}"))?;
+                .map_err(|error| format!("FlagForge AI could not send its answer schema: {error}"))?;
             if !is_safe_value(&schema) {
                 return Err(
-                    "ProofStack's answer schema is too large to put on a command line.".to_string(),
+                    "FlagForge AI's answer schema is too large to put on a command line.".to_string(),
                 );
             }
             args.push("--json-schema".to_string());
@@ -1216,7 +1216,7 @@ fn check_args_against(
     table: &[(&str, Option<&[&str]>)],
     label: &str,
 ) -> Result<(), String> {
-    let refuse = || Err(format!("ProofStack refused a {label} launch argument."));
+    let refuse = || Err(format!("FlagForge AI refused a {label} launch argument."));
     let mut index = 0;
 
     while index < args.len() {
@@ -1336,7 +1336,7 @@ pub fn chat_launch_flags(
             entry.runtime_id == runtime_id && entry.supported && entry.stable_model_id == model
         });
         if !known || !is_safe_value(model) {
-            return Err("That model is not one ProofStack can name to this CLI.".to_string());
+            return Err("That model is not one FlagForge AI can name to this CLI.".to_string());
         }
         args.push("--model".to_string());
         args.push(model.to_string());
@@ -1355,7 +1355,7 @@ pub fn chat_launch_flags(
 /// The project-scoped Code tab uses the same resident Claude stream, but it
 /// must expose Claude's built-in file tools in the selected project folder.
 /// `acceptEdits` keeps edits usable remotely without granting the unattended
-/// full-access or bypass-permissions modes that ProofStack deliberately does
+/// full-access or bypass-permissions modes that FlagForge AI deliberately does
 /// not expose.
 pub fn code_chat_launch_flags(
     model_id: Option<&str>,
@@ -1391,7 +1391,7 @@ pub fn terminal_model_flags(
         entry.runtime_id == runtime_id && entry.supported && entry.stable_model_id == model
     });
     if !known || !is_safe_value(model) {
-        return Err("That model is not one ProofStack can name to this CLI.".to_string());
+        return Err("That model is not one FlagForge AI can name to this CLI.".to_string());
     }
     Ok(vec!["--model".to_string(), model.to_string()])
 }
@@ -1493,7 +1493,7 @@ pub fn automation_launch_flags(
             if let Some(output_file) = output_file {
                 if !is_owned_path(output_file, owned_root) {
                     return Err(
-                        "The automation's answer file is not inside ProofStack's own folder."
+                        "The automation's answer file is not inside FlagForge AI's own folder."
                             .to_string(),
                     );
                 }

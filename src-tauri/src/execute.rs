@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 
 /// Bracketed paste. `ESC[200~` opens, `ESC[201~` closes.
 ///
-/// Every terminal emulator ProofStack runs inside understands these, and every
+/// Every terminal emulator FlagForge AI runs inside understands these, and every
 /// TUI composer uses them to tell "the user pasted this" from "the user typed
 /// this". Without them a 3 KB prompt is eighty separate Enter presses.
 const PASTE_START: &[u8] = b"\x1b[200~";
@@ -143,7 +143,7 @@ pub fn strip_paste_markers(prompt: &str) -> String {
 /// How far one assignment's prompt got.
 ///
 /// `SubmissionSent` and `SubmissionConfirmed` are deliberately different
-/// things: ProofStack always knows it wrote the bytes, and only sometimes has
+/// things: FlagForge AI always knows it wrote the bytes, and only sometimes has
 /// evidence the CLI accepted them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -235,7 +235,7 @@ pub struct TerminalAllocationDecision {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerminalState {
     Free,
-    /// A live session ProofStack did not start for this request.
+    /// A live session FlagForge AI did not start for this request.
     Busy,
     /// Held by an assignment of this or another Manager request.
     OwnedByAssignment,
@@ -465,7 +465,7 @@ pub fn plan_allocations(
             workspace_live += 1;
             decision.allocation_type = AllocationType::CreatedNew;
             decision.creation_reason = Some(format!(
-                "No idle terminal was free, so ProofStack is creating “{}” for this assignment.",
+                "No idle terminal was free, so FlagForge AI is creating “{}” for this assignment.",
                 decision.display_name
             ));
             plan.created += 1;
@@ -515,7 +515,7 @@ pub fn plan_allocations(
     if plan.blocked > 0 {
         let short = plan.blocked;
         plan.capacity_problem = Some(format!(
-            "{short} of {} assignment{} cannot be started right now. Reduce the team, or stop a session you no longer need — ProofStack will not stop one for you, and will not start half the plan.",
+            "{short} of {} assignment{} cannot be started right now. Reduce the team, or stop a session you no longer need — FlagForge AI will not stop one for you, and will not start half the plan.",
             graph.tasks.len(),
             if short == 1 { "" } else { "s" }
         ));

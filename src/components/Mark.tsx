@@ -142,8 +142,8 @@ export function Wordmark({
 }) {
   return (
     <span className="wordmark" data-collapsed={collapsed || undefined}>
-      <Mark size={size} label={collapsed ? "ProofStack" : undefined} />
-      {collapsed ? null : <span className="wordmark__name">ProofStack</span>}
+      <Mark size={size} label={collapsed ? "FlagForge AI" : undefined} />
+      {collapsed ? null : <span className="wordmark__name">FlagForge AI</span>}
     </span>
   );
 }

@@ -165,8 +165,8 @@ export function Onboarding({ runtimes, onDone }: OnboardingProps) {
     <div className="onboard">
       <div className="onboard__sheet">
         <header className="onboard__brand">
-          <Mark size={26} label="ProofStack" />
-          <span>ProofStack</span>
+          <Mark size={26} label="FlagForge AI" />
+          <span>FlagForge AI</span>
         </header>
 
         <div className="onboard__progress">
@@ -191,10 +191,10 @@ export function Onboarding({ runtimes, onDone }: OnboardingProps) {
         <div className="onboard__body">
           {step === "agent" ? (
             <>
-              <p className="onboard__eyebrow">Welcome to ProofStack</p>
+              <p className="onboard__eyebrow">Welcome to FlagForge AI</p>
               <h1 className="onboard__title">Pick your default agent</h1>
               <p className="onboard__lede">
-                ProofStack works with every CLI agent. Choose the one you’ll
+                FlagForge AI works with every CLI agent. Choose the one you’ll
                 reach for most. Switch any time.
               </p>
 
@@ -383,7 +383,7 @@ export function Onboarding({ runtimes, onDone }: OnboardingProps) {
             <>
               <h1 className="onboard__title">Set up notifications</h1>
               <p className="onboard__lede">
-                ProofStack tells you when an agent finishes or needs a person.
+                FlagForge AI tells you when an agent finishes or needs a person.
               </p>
 
               {typeof Notification !== "undefined" &&
@@ -392,9 +392,9 @@ export function Onboarding({ runtimes, onDone }: OnboardingProps) {
                   <AlertIcon size={15} />
                   <span className="onb-warn__text">
                     <strong>
-                      Your system is not delivering ProofStack notifications
+                      Your system is not delivering FlagForge AI notifications
                     </strong>
-                    Turn on Allow notifications for ProofStack in System
+                    Turn on Allow notifications for FlagForge AI in System
                     Settings.
                   </span>
                 </div>
@@ -402,7 +402,7 @@ export function Onboarding({ runtimes, onDone }: OnboardingProps) {
 
               <p className="onboard__section">Choose a sound</p>
               <p className="onboard__lede onboard__lede--tight">
-                Pick the alert ProofStack plays after a desktop notification is
+                Pick the alert FlagForge AI plays after a desktop notification is
                 delivered.
               </p>
 

@@ -232,7 +232,7 @@ export function assignmentViews(state: ManagerState): AssignmentView[] {
 /**
  * The one-line status of the whole run.
  *
- * There is deliberately no percentage: ProofStack does not know how far through
+ * There is deliberately no percentage: FlagForge AI does not know how far through
  * an agent is, and a made-up number would be the most misleading thing on the
  * screen.
  */

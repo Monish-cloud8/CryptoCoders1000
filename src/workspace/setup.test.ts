@@ -336,7 +336,7 @@ test("a window too small for the grid is warned about, not refused", () => {
   assert.equal(isCramped(1, 1, 1100, 720), false);
 });
 
-test("the presets are ProofStack's own and cover one through eight", () => {
+test("the presets are FlagForge AI's own and cover one through eight", () => {
   assert.deepEqual(
     WORKSPACE_PRESETS.map((preset) => preset.name),
     [
@@ -1097,7 +1097,7 @@ test("several agents in one folder is allowed without a consent step", () => {
   assert.equal(canLeaveStep(many, setupContext()), true);
 });
 
-test("the usage-limit notice names the account, not a ProofStack limit", () => {
+test("the usage-limit notice names the account, not a FlagForge AI limit", () => {
   assert.ok(USAGE_LIMIT_NOTICE.includes("your existing Claude or ChatGPT"));
   assert.ok(USAGE_LIMIT_NOTICE.includes("faster"));
   // Nothing here promises to raise, bypass or switch anything.

@@ -2,8 +2,8 @@
  * What the Manager screen may say about the CLI Manager Brain.
  *
  * The rules here are almost all negative. No fake percentage; no "ready"
- * because a process went quiet; no model described as launched that ProofStack
- * only recommended; no claim that ProofStack stopped the Manager from editing
+ * because a process went quiet; no model described as launched that FlagForge AI
+ * only recommended; no claim that FlagForge AI stopped the Manager from editing
  * when the CLI does not actually guarantee that.
  *
  * Pure and dependency-free (types only) so it can be unit tested with
@@ -25,7 +25,7 @@ export const INTELLIGENCE_LABELS: Record<ManagerIntelligence, string> = {
   automatic: "Automatic",
   claudeCode: "Claude Code",
   codexCli: "Codex CLI",
-  deterministicOnly: "ProofStack only",
+  deterministicOnly: "FlagForge AI only",
 };
 
 export const INTELLIGENCE_HINTS: Record<ManagerIntelligence, string> = {
@@ -33,7 +33,7 @@ export const INTELLIGENCE_HINTS: Record<ManagerIntelligence, string> = {
   claudeCode: "Plan with Claude Code.",
   codexCli: "Plan with Codex CLI.",
   deterministicOnly:
-    "ProofStack's own planner. Runs locally and uses none of your CLI allowance.",
+    "FlagForge AI's own planner. Runs locally and uses none of your CLI allowance.",
 };
 
 export const MODEL_PREFERENCE_LABELS: Record<ManagerModelPreference, string> = {
@@ -99,7 +99,7 @@ export function needsAttention(session: ManagerBrainSession | null): boolean {
 /**
  * The steps shown while the Manager works, and which one it is on.
  *
- * A step list rather than a percentage: ProofStack knows which stage the
+ * A step list rather than a percentage: FlagForge AI knows which stage the
  * session reached, and does not know how far through a model is.
  */
 export const ANALYSIS_STEPS = [
@@ -183,7 +183,7 @@ export function usagePlan(
     // The exact wording the user is owed: what it costs them, and in whose
     // account. No API key required, and no claim that the allowance is endless.
     notice:
-      "These use your signed-in Claude Code or Codex CLI allowances. No API key required, and ProofStack does not charge model usage itself.",
+      "These use your signed-in Claude Code or Codex CLI allowances. No API key required, and FlagForge AI does not charge model usage itself.",
   };
 }
 
@@ -193,16 +193,16 @@ export function runtimeChoiceLabel(
   displayName: (runtimeId: string) => string,
 ): string {
   return choice.runtimeId === null
-    ? "ProofStack's own planner"
+    ? "FlagForge AI's own planner"
     : displayName(choice.runtimeId);
 }
 
 export interface RepairSummary {
-  /** What ProofStack changed, in the words the user reads. */
+  /** What FlagForge AI changed, in the words the user reads. */
   actions: string[];
   warnings: string[];
   errors: string[];
-  /** True when the CLI's plan was not usable and ProofStack's was used. */
+  /** True when the CLI's plan was not usable and FlagForge AI's was used. */
   fellBack: boolean;
 }
 
@@ -236,7 +236,7 @@ export function latestVersion(
  * What the user may do right now.
  *
  * Retry is bounded by Rust; this only decides what to offer. Falling back to
- * ProofStack's own planner is always offered, because it always works.
+ * FlagForge AI's own planner is always offered, because it always works.
  */
 export interface BrainActions {
   canRetry: boolean;
@@ -264,7 +264,7 @@ export function brainActions(view: ManagerBrainView): BrainActions {
     canSwitchRuntime: view.canRetry,
     canFallBack: view.canFallBack,
     // Always offered while a session exists: a login or a permission prompt is
-    // answered there, by the user, and never by ProofStack.
+    // answered there, by the user, and never by FlagForge AI.
     canOpenTerminal: session.runtimeSessionId !== null,
     canCancel: !isSettled(session.status),
     canAnswerQuestions:
@@ -282,20 +282,20 @@ export function failureAdvice(session: ManagerBrainSession | null): string | nul
   if (session === null || session.failureCode === null) return null;
   switch (session.failureCode) {
     case "authenticationRequired":
-      return "Open the Manager terminal and sign in there. ProofStack never signs in for you and never reads your credentials.";
+      return "Open the Manager terminal and sign in there. FlagForge AI never signs in for you and never reads your credentials.";
     case "usageLimit":
-      return "Your CLI account reported a usage limit. Try the other CLI, or use ProofStack's own planner.";
+      return "Your CLI account reported a usage limit. Try the other CLI, or use FlagForge AI's own planner.";
     case "noProposalProduced":
-      return "The Manager ended without a plan. Open its terminal to see what it said, then retry or use ProofStack's own planner.";
+      return "The Manager ended without a plan. Open its terminal to see what it said, then retry or use FlagForge AI's own planner.";
     case "proposalNotJson":
     case "proposalRejected":
-      return "The Manager's answer could not be used. ProofStack's own plan is still available.";
+      return "The Manager's answer could not be used. FlagForge AI's own plan is still available.";
     case "proposalTooLarge":
-      return "The Manager's answer was larger than ProofStack will read.";
+      return "The Manager's answer was larger than FlagForge AI will read.";
     case "contextTooLarge":
-      return "This project needs more context than one planning request can carry. Narrow the request, or use ProofStack's own planner.";
+      return "This project needs more context than one planning request can carry. Narrow the request, or use FlagForge AI's own planner.";
     case "managerModifiedProject":
-      return "The project changed while the Manager was planning. ProofStack has not reverted anything.";
+      return "The project changed while the Manager was planning. FlagForge AI has not reverted anything.";
     case "launchRefused":
     case "runtimeNotReady":
       return "That CLI could not be started. Check it in Settings.";
@@ -307,11 +307,11 @@ export function failureAdvice(session: ManagerBrainSession | null): string | nul
 }
 
 /**
- * Whether ProofStack may describe the Manager as read-only.
+ * Whether FlagForge AI may describe the Manager as read-only.
  *
  * It may not. Both CLIs are launched with their own restrictive setting, and
  * neither documents that as a guarantee — so the honest line says what was
  * asked for and that the working tree is checked afterwards.
  */
 export const READ_ONLY_NOTICE =
-  "ProofStack launches the Manager with each CLI's own read-only planning setting and tells it not to edit. That is not a guarantee, so ProofStack compares your working tree before and after and tells you if anything changed.";
+  "FlagForge AI launches the Manager with each CLI's own read-only planning setting and tells it not to edit. That is not a guarantee, so FlagForge AI compares your working tree before and after and tells you if anything changed.";

@@ -628,7 +628,7 @@ mod tests {
     #[test]
     fn start_event_uses_requested_live_model_and_client_delegation() {
         let event = session_start_event(&VoiceSessionStartPayload {
-            assistant_name: "ProofStack".into(),
+            assistant_name: "FlagForge AI".into(),
             instructions: "Be concise.".into(),
             context: Some("A focused workspace".into()),
             workspace_id: Some("ws_1".into()),
@@ -644,7 +644,7 @@ mod tests {
         assert!(event["session"]["instructions"]
             .as_str()
             .unwrap()
-            .contains("ProofStack"));
+            .contains("FlagForge AI"));
         assert!(event["session"]["instructions"]
             .as_str()
             .unwrap()

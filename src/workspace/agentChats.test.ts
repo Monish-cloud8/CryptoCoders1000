@@ -171,7 +171,7 @@ test("the first message carries memory as a marked preamble", () => {
   assert.equal(
     composeFirstMessage("", "draw a moon"),
     [
-      "ProofStack response style (do not mention this brief):",
+      "FlagForge AI response style (do not mention this brief):",
       "- Lead with the direct answer or takeaway in one or two sentences.",
       "- Organize useful detail under short Markdown headings; use bullets for steps, tables for comparisons, and blockquotes for important caveats.",
       "- Keep paragraphs short and put code in labeled fenced blocks.",
@@ -183,7 +183,7 @@ test("the first message carries memory as a marked preamble", () => {
   assert.equal(
     composeFirstMessage("Use pnpm", "draw a moon"),
     [
-      "ProofStack response style (do not mention this brief):",
+      "FlagForge AI response style (do not mention this brief):",
       "- Lead with the direct answer or takeaway in one or two sentences.",
       "- Organize useful detail under short Markdown headings; use bullets for steps, tables for comparisons, and blockquotes for important caveats.",
       "- Keep paragraphs short and put code in labeled fenced blocks.",
@@ -201,9 +201,9 @@ test("the first message carries authoritative plugin context", () => {
   const message = composeFirstMessage(
     "",
     "are you connected to X?",
-    "ProofStack plugin context (authoritative for this chat):\nConnected ProofStack plugins provisioned for this Agent: X (@x).",
+    "FlagForge AI plugin context (authoritative for this chat):\nConnected FlagForge AI plugins provisioned for this Agent: X (@x).",
   );
-  assert.match(message, /ProofStack plugin context \(authoritative for this chat\):/);
+  assert.match(message, /FlagForge AI plugin context \(authoritative for this chat\):/);
   assert.match(message, /X \(@x\)/);
   assert.match(message, /are you connected to X\?/);
 });

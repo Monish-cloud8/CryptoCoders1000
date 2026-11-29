@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  What ProofStack asks macOS for, and why.
+  What FlagForge AI asks macOS for, and why.
 
   macOS will not show a permission prompt for a capability the bundle does not
   declare — it denies the request outright and silently. Without the two keys
@@ -19,7 +19,7 @@
   So dictation works under `tauri dev` too, rather than only in a packaged app.
 
   The strings are shown verbatim in the system prompt. They say what the feature
-  is for, because "ProofStack would like to access the microphone" with no
+  is for, because "FlagForge AI would like to access the microphone" with no
   reason is the dialog people deny by reflex.
 -->
 <plist version="1.0">
@@ -36,10 +36,10 @@
     <string>com.proofstack.desktop</string>
 
     <key>NSMicrophoneUsageDescription</key>
-    <string>ProofStack uses the microphone when you hold the Proof Agent orb, so you can dictate what to build instead of typing it.</string>
+    <string>FlagForge AI uses the microphone when you hold the Proof Agent orb, so you can dictate what to build instead of typing it.</string>
 
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>ProofStack uses speech recognition to turn what you dictate into text in the Proof Agent composer. You review it before anything is sent.</string>
+    <string>FlagForge AI uses speech recognition to turn what you dictate into text in the Proof Agent composer. You review it before anything is sent.</string>
 
     <!--
       Computer use and the Simulator workspace ask for Accessibility and
@@ -47,7 +47,7 @@
       (AXIsProcessTrustedWithOptions / CGRequestScreenCaptureAccess). Those
       prompts are owned by TCC and do not use Info.plist usage strings the way
       the microphone does. Settings → Computer Use and Settings → iOS
-      Simulator explain why ProofStack needs both grants.
+      Simulator explain why FlagForge AI needs both grants.
     -->
   </dict>
 </plist>

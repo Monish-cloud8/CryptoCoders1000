@@ -189,7 +189,7 @@ export function AgentRow({
             <p className="arow__section-title">Supported Capabilities</p>
             {capabilities.length === 0 ? (
               <p className="arow__hint">
-                ProofStack could not confirm specific capabilities for this CLI.
+                FlagForge AI could not confirm specific capabilities for this CLI.
               </p>
             ) : (
               <div className="arow__capabilities">

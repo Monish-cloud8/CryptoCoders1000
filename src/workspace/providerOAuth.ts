@@ -17,7 +17,7 @@ import type {
  */
 
 /**
- * Whether ProofStack itself can run this provider's OAuth, decided by what the
+ * Whether FlagForge AI itself can run this provider's OAuth, decided by what the
  * native layer resolved from the environment. When false the provider keeps
  * its existing manual or CLI-managed path, and is never shown as
  * OAuth-connected without a real credential.
@@ -27,7 +27,7 @@ export function offersProofStackOAuth(config: OAuthConfigView | null): boolean {
 }
 
 /**
- * Hosted MCP OAuth that ProofStack can start from the row's Authenticate
+ * Hosted MCP OAuth that FlagForge AI can start from the row's Authenticate
  * button. These providers do not ask for a pasted key or client secret —
  * clicking Authenticate opens the vendor's authorize page.
  *

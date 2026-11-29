@@ -320,7 +320,7 @@ export function MaximizeIcon({
 }
 
 /** A four-pane grid: the workspace layout itself. */
-/** ProofStack's own send mark: a bracket pointing forward, not a paper plane. */
+/** FlagForge AI's own send mark: a bracket pointing forward, not a paper plane. */
 export function SendIcon({ size = 18 }: IconProps) {
   return (
     <svg {...svgProps(size)}>

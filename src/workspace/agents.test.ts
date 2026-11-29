@@ -39,7 +39,7 @@ test("every readiness maps to one of the four states a user is shown", () => {
     ["installationRequired", "notInstalled"],
     ["authenticationRequired", "authenticationRequired"],
     ["unverified", "unverified"],
-    // Anything ProofStack could not settle reads as unverified rather than as
+    // Anything FlagForge AI could not settle reads as unverified rather than as
     // a fourth kind of failure nobody has copy for.
     ["checkFailed", "unverified"],
     ["unsupportedVersion", "unverified"],
@@ -277,7 +277,7 @@ test("a custom agent with no executable is named as incomplete", () => {
 
 /**
  * The one mistake worth catching in words rather than a validation code: a
- * user pasting `TOKEN=secret` is trying to give ProofStack a value, and the
+ * user pasting `TOKEN=secret` is trying to give FlagForge AI a value, and the
  * message has to say that it never wants one.
  */
 test("pasting a value rather than a name is refused, and says why", () => {

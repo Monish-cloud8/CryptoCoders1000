@@ -1,7 +1,7 @@
 //! What verification promises, checked.
 //!
 //! The promise these all serve: an agent's claim is never evidence, and a
-//! command ProofStack did not detect in the project is never run.
+//! command FlagForge AI did not detect in the project is never run.
 
 use super::*;
 use crate::context::ProjectContext;
@@ -496,7 +496,7 @@ fn a_credential_a_check_printed_is_never_kept_as_evidence() {
  * Everything above tests a piece. This runs the sequence an approved
  * assignment really goes through once its agent stops: read the project, work
  * out what can be checked, run it, and decide. It builds its own project so it
- * can break it on purpose, and it never touches the ProofStack repository.
+ * can break it on purpose, and it never touches the FlagForge AI repository.
  */
 
 /// A tiny Node project with a build that fails when the change is undone.
@@ -540,7 +540,7 @@ fn demo_project(dir: &Path) {
 }
 
 /// Whether `npm` can actually be run here. Without it the assertions would be
-/// about this machine rather than about ProofStack.
+/// about this machine rather than about FlagForge AI.
 fn npm_available() -> bool {
     Command::new("npm")
         .arg("--version")
@@ -855,7 +855,7 @@ fn a_check_proofstack_ran_can_never_be_overruled_from_the_screen() {
         });
         assert!(
             blocked.unwrap().contains("its result stands"),
-            "a {status:?} check ProofStack ran was answerable from the screen"
+            "a {status:?} check FlagForge AI ran was answerable from the screen"
         );
     }
 }

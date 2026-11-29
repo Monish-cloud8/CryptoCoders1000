@@ -7,7 +7,7 @@
 //! environment variable that moves that folder. So switching accounts is:
 //! point the CLI at a different directory and let it do its own login there.
 //!
-//! ProofStack therefore never reads, writes, parses, copies or stores a token,
+//! FlagForge AI therefore never reads, writes, parses, copies or stores a token,
 //! a cookie or an API key for any of these agents. It makes empty folders and
 //! names one of them. That is the entire mechanism, and it is why this file has
 //! no secret handling in it to review — there is nothing here to leak.
@@ -16,7 +16,7 @@
 //!
 //! [`config_home_var`] is deliberately a short, closed list. A provider is only
 //! switchable if its CLI documents a variable that relocates its config; for
-//! anything else, ProofStack would be creating folders that nothing reads and
+//! anything else, FlagForge AI would be creating folders that nothing reads and
 //! showing an "Active" badge that changes nothing. Those providers say plainly
 //! that switching is not supported yet rather than pretending. Adding one later
 //! is a line in the match below and nothing else.
@@ -59,7 +59,7 @@ pub fn config_home_var(agent_id: &str) -> Option<&'static str> {
 ///
 /// These stay separate from the display-only command string in the manifest:
 /// the renderer can choose an account id, but can never choose a program or an
-/// argument that ProofStack executes.
+/// argument that FlagForge AI executes.
 pub fn login_args(agent_id: &str) -> Option<&'static [&'static str]> {
     match agent_id {
         crate::agents::AGENT_CLAUDE_CODE => Some(&["auth", "login"]),
@@ -82,7 +82,7 @@ pub fn directory(root: &Path, account_id: &str) -> PathBuf {
     root.join("accounts").join(account_id)
 }
 
-/// Resolves only ids minted by ProofStack, for commands whose id comes from
+/// Resolves only ids minted by FlagForge AI, for commands whose id comes from
 /// the renderer or a hand-edited workspace file.
 pub fn checked_directory(root: &Path, account_id: &str) -> Option<PathBuf> {
     is_our_id(account_id).then(|| directory(root, account_id))
@@ -113,7 +113,7 @@ pub fn validate_label(label: &str) -> Result<String, String> {
         return Err(format!("Account names are at most {MAX_LABEL} characters."));
     }
     if trimmed.chars().any(char::is_control) {
-        return Err("That name contains characters ProofStack cannot show.".to_string());
+        return Err("That name contains characters FlagForge AI cannot show.".to_string());
     }
     Ok(trimmed.to_string())
 }

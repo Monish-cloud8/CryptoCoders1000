@@ -259,7 +259,7 @@ export function Routines({ projects, runtimes }: RoutinesProps) {
               </span>
               <p className="empty__title">Automations</p>
               <p className="empty__description">
-                Let ProofStack handle repetitive engineering work on a schedule
+                Let FlagForge AI handle repetitive engineering work on a schedule
                 — and prove the results afterward.
               </p>
               <button
@@ -496,7 +496,7 @@ function Overview({
       </section>
 
       <p className="auto__truth">
-        Scheduled runs execute while ProofStack is open. The app cannot run
+        Scheduled runs execute while FlagForge AI is open. The app cannot run
         them when it is fully quit.
       </p>
     </div>
@@ -1290,7 +1290,7 @@ function AutomationEditor({
                 ))}
               </select>
               <span className="auto__field-hint">
-                How late a missed run may still fire after ProofStack reopens.
+                How late a missed run may still fire after FlagForge AI reopens.
               </span>
             </label>
             <label className="auto__field">

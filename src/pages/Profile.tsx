@@ -56,7 +56,7 @@ function getInitials(name: string): string {
 }
 
 /**
- * High-End Developer Profile & Plan view for ProofStack.
+ * High-End Developer Profile & Plan view for FlagForge AI.
  *
  * Adheres strictly to the monochrome design system:
  * - Surfaces: near-black monochrome (#0a0a0b app, #0d0d0f surface, #141417 raised).
@@ -77,7 +77,7 @@ function LocalProfile({ auth, onBack, backLabel = "Workspaces" }: ProfileProps) 
           {onBack && <button className="profile__back-btn" onClick={onBack}><ArrowLeftIcon size={15} />{backLabel}</button>}
           <div className="profile__header-text">
             <h1 className="profile__title">Account</h1>
-            <p className="profile__lede">You can use ProofStack locally without an account.</p>
+            <p className="profile__lede">You can use FlagForge AI locally without an account.</p>
           </div>
           <button className="btn" type="button" onClick={() => {
             setError("");
@@ -97,7 +97,7 @@ function SignedInProfile({
   backLabel = "Workspaces",
 }: ProfileProps) {
   const defaultName = accountDisplayName(auth.session);
-  const defaultEmail = auth.session?.email ?? "developer@proofstack.dev";
+  const defaultEmail = auth.session?.email ?? "developer@example.com";
   const pro = auth.session?.plan === "pro";
   const billingCycle = auth.session?.interval ?? "monthly";
   const price = priceFor(billingCycle);
@@ -129,7 +129,7 @@ function SignedInProfile({
   useEffect(() => {
     if (!isEditing) {
       setDisplayName(accountDisplayName(auth.session));
-      setEmailAddress(auth.session?.email ?? "developer@proofstack.dev");
+      setEmailAddress(auth.session?.email ?? "developer@example.com");
     }
   }, [auth.session, isEditing]);
 
@@ -207,7 +207,7 @@ function SignedInProfile({
                 </button>
               )}
               <p className="profile__eyebrow">
-                ProofStack
+                FlagForge AI
                 <span className="profile__eyebrow-dot" aria-hidden="true">
                   /
                 </span>
@@ -255,7 +255,7 @@ function SignedInProfile({
           {refreshNotice && (
             <div className="profile__banner-notice" role="status">
               <CheckIcon size={14} />
-              <span>Session verified with ProofStack cloud account service.</span>
+              <span>Session verified with FlagForge AI cloud account service.</span>
             </div>
           )}
         </header>
@@ -479,7 +479,7 @@ function SignedInProfile({
                   <span className="profile__row-label">Identity Sync</span>
                   <span className="profile__row-val">
                     <span className="profile__live-dot" aria-hidden="true" />
-                    ProofStack Cloud Service
+                    FlagForge AI Cloud Service
                   </span>
                 </div>
 
@@ -487,7 +487,7 @@ function SignedInProfile({
                   <span className="profile__row-label">Local Workstation</span>
                   <span className="profile__row-val">
                     <TerminalIcon size={14} />
-                    ProofStack Desktop Core
+                    FlagForge AI Desktop Core
                   </span>
                 </div>
               </div>
@@ -522,7 +522,7 @@ function SignedInProfile({
             <div className="profile__plan-hero">
               <div className="profile__plan-hero-left">
                 <span className="profile__plan-tier-name">
-                  {pro ? "ProofStack Pro" : "Free Community"}
+                  {pro ? "FlagForge AI Pro" : "Free Community"}
                 </span>
                 <div className="profile__plan-price-group">
                   <span className="profile__plan-price">
@@ -695,7 +695,7 @@ function SignedInProfile({
                 compact
                 onClick={() => setConfirmSignOutOpen(true)}
               >
-                Sign out of ProofStack
+                Sign out of FlagForge AI
               </Button>
             </div>
           </section>
@@ -852,7 +852,7 @@ function SignedInProfile({
             <div className="profile__modal-head">
               <div>
                 <h3 id="signout-modal-title" className="profile__modal-title">
-                  Sign out of ProofStack?
+                  Sign out of FlagForge AI?
                 </h3>
                 <p className="profile__modal-desc">
                   You will need to sign in again to access cloud capabilities.

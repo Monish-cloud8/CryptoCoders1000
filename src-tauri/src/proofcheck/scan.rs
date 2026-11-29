@@ -3,7 +3,7 @@
 //! triage decisions. This module owns the *shapes* and the *pure arithmetic*.
 //! Anything that spawns a process, launches an agent or touches the workspace
 //! file lives in the orchestrator and in `lib.rs`, the same split every other
-//! ProofStack feature keeps.
+//! FlagForge AI feature keeps.
 //!
 //! Two rules run through everything here. Severity is not confidence: a
 //! Critical finding the checks could not confirm never moves a score like a
@@ -1240,7 +1240,7 @@ fn normalize_finding_text(text: &str) -> String {
 /* --- the scan record --- */
 
 /// Which agent CLI this scan's agent stages ran under. Recorded so the report
-/// says whose account did the analysis — and whether ProofStack had to fall
+/// says whose account did the analysis — and whether FlagForge AI had to fall
 /// back from Claude Code to another CLI authorized on this machine.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1377,7 +1377,7 @@ pub fn abandon_live_scans(scans: &mut [ScanRecord], now: u64) -> usize {
         scan.completion_status = ScanCompletionStatus::Failed;
         scan.finished_at = Some(now);
         scan.failure_reason = Some(
-            "ProofStack stopped while this scan was running, so it ends here rather than pretending to continue.".to_string(),
+            "FlagForge AI stopped while this scan was running, so it ends here rather than pretending to continue.".to_string(),
         );
         closed += 1;
     }

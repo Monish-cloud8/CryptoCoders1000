@@ -343,7 +343,7 @@ fn a_conversation_survives_a_round_trip_through_storage() {
 
 /* --- one client, public model metadata, no model inference ---
  *
- * The provider platform gives ProofStack one outbound client: a locked-down
+ * The provider platform gives FlagForge AI one outbound client: a locked-down
  * `reqwest` used for OAuth, MCP, account/billing lookups, and the unauthenticated
  * public model-name catalog. The catalog request carries no prompt, account
  * data, or credential. Model inference remains the agent CLI's job. The guard
@@ -410,7 +410,7 @@ fn proofstack_ships_no_model_inference_client() {
         let graph = String::from_utf8_lossy(&output.stdout);
         assert!(
             graph.trim().is_empty(),
-            "`{client}` is in ProofStack's build graph, which would give it a second way to call a model API:\n{graph}"
+            "`{client}` is in FlagForge AI's build graph, which would give it a second way to call a model API:\n{graph}"
         );
     }
 

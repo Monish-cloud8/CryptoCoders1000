@@ -11,7 +11,7 @@ type ProofPaneProps = {
 };
 
 /**
- * What ProofStack can actually stand behind. Every line here is backed by a
+ * What FlagForge AI can actually stand behind. Every line here is backed by a
  * stored record or says plainly that it is not available — the pane has no way
  * to report verification, because nothing verifies anything yet.
  */

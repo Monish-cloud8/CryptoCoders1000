@@ -28,7 +28,7 @@ fn repository() -> TempDir {
         dir.path(),
         &["config", "user.email", "proofstack@example.test"],
     );
-    git(dir.path(), &["config", "user.name", "ProofStack Test"]);
+    git(dir.path(), &["config", "user.name", "FlagForge AI Test"]);
     fs::write(dir.path().join("README.md"), "safe\n").unwrap();
     git(dir.path(), &["add", "README.md"]);
     git(dir.path(), &["commit", "-m", "base"]);

@@ -3,7 +3,7 @@
  *
  * Leaving a workspace no longer stops anything, so the sidebar has to be able
  * to say — honestly and cheaply — that a workspace you are not in still has
- * processes running. Everything here is derived from session records ProofStack
+ * processes running. Everything here is derived from session records FlagForge AI
  * actually holds; nothing is invented, and a workspace only ever counts the
  * sessions that name both it and one of its own panes.
  *

@@ -672,7 +672,7 @@ fn submitted_bytes_are_never_reported_as_a_confirmed_submission() {
  *
  * The same run proves the harder half. A freshly launched Codex or Claude Code
  * sits on a trust dialog — printed, then quiet, indistinguishable from a ready
- * composer — and ProofStack must refuse to write into it, because its own
+ * composer — and FlagForge AI must refuse to write into it, because its own
  * return would answer the question.
  *
  * Ignored by default: it depends on the machine and spends a little of the
@@ -762,11 +762,11 @@ fn a_real_cli_receives_and_submits_an_assignment_with_no_manual_enter() {
         // A settled CLI is not the same as a CLI that wants an assignment.
         if asking_the_user(&read()) {
             eprintln!(
-                "{runtime_id}: sitting on its own question — ProofStack refuses to write, as it must"
+                "{runtime_id}: sitting on its own question — FlagForge AI refuses to write, as it must"
             );
             // This is the gate under test, applied exactly as `lib.rs` applies
             // it. Answering it is the user's job, so the test does it here
-            // explicitly rather than ProofStack doing it silently.
+            // explicitly rather than FlagForge AI doing it silently.
             manager.write_input(&record.id, b"\r").unwrap();
             for _ in 0..100 {
                 std::thread::sleep(Duration::from_millis(100));

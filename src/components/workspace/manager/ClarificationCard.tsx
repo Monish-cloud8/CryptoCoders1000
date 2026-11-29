@@ -20,7 +20,7 @@ type ClarificationCardProps = {
 /**
  * A question asked inside the conversation, answered inside the conversation.
  *
- * ProofStack's own take on inline structured questions: graphite cards in the
+ * FlagForge AI's own take on inline structured questions: graphite cards in the
  * timeline rather than a modal over it, because the point is that the user does
  * not lose the thread of what they asked for.
  *

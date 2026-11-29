@@ -2,7 +2,7 @@
 //!
 //! The proposal in these tests stands in for a model's answer. Some of them are
 //! answers a helpful model would give; some are answers a steered one would.
-//! ProofStack cannot tell those apart from in here, so both go through the same
+//! FlagForge AI cannot tell those apart from in here, so both go through the same
 //! door.
 
 use super::validate::{
@@ -159,7 +159,7 @@ fn expectations() -> ProposalExpectations {
     }
 }
 
-/// A prompt that already passes ProofStack's quality bar, so a test about
+/// A prompt that already passes FlagForge AI's quality bar, so a test about
 /// something else is not derailed by prompt repair.
 fn good_prompt(role: &str, objective: &str) -> String {
     format!(
@@ -270,7 +270,7 @@ fn automatic_prefers_a_ready_cli_and_never_needs_an_api_key() {
     assert_eq!(choice.runtime_id.as_deref(), Some(RUNTIME_CODEX_CLI));
     assert!(choice.authentication_may_be_required);
 
-    // Neither ready: ProofStack's own planner, and it says no key is needed.
+    // Neither ready: FlagForge AI's own planner, and it says no key is needed.
     let none = vec![
         detection(
             RUNTIME_CLAUDE_CODE,
@@ -616,7 +616,7 @@ fn only_this_requests_marked_answer_is_read_from_a_stream() {
     // A stream whose beginning was dropped says so rather than half-parsing.
     assert!(extract_marked_json("no markers here", "mgr_1", true)
         .unwrap_err()
-        .contains("more output than ProofStack keeps"));
+        .contains("more output than FlagForge AI keeps"));
 
     // An unterminated answer is refused.
     let cut = format!("{}\n{body}", start_marker("mgr_1"));
@@ -1298,7 +1298,7 @@ fn a_hard_narrow_request_gets_one_builder_and_a_stronger_model_rather_than_a_cro
         ModelTier::Advanced
     );
 
-    // ProofStack reads "session-routing" as authentication-adjacent and adds an
+    // FlagForge AI reads "session-routing" as authentication-adjacent and adds an
     // independent review. That is policy, not filler — so it has to be said out
     // loud rather than appearing silently.
     let extra = graph.tasks.len() - builders;
@@ -1668,7 +1668,7 @@ fn a_prompt_too_large_to_send_is_refused_while_the_plan_is_still_being_checked()
     assert!(validation
         .errors
         .iter()
-        .any(|error| error.contains("larger than ProofStack can send")));
+        .any(|error| error.contains("larger than FlagForge AI can send")));
 }
 
 #[test]

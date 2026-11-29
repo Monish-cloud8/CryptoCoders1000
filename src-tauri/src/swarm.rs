@@ -44,7 +44,7 @@ pub const REPORT_END: &str = "<<<END_PROOFSWARM_REPORT>>>";
 
 /// Opt-in, local-only evidence for debugging the PTY transport.
 ///
-/// ProofStack never records pane output during ordinary use. A developer who
+/// FlagForge AI never records pane output during ordinary use. A developer who
 /// launches with `PROOFSTACK_SWARM_TRACE=/absolute/path.jsonl` explicitly asks
 /// for an exact JSONL dump; both the UTF-8 string and its bytes are included so
 /// a renderer, encoding, or chunk-boundary failure can be distinguished.
@@ -167,7 +167,7 @@ pub struct SwarmRunRecord {
 /// Something the operator attached to a squad's mission.
 ///
 /// A `url` is handed to the agents as text for them to fetch with their own
-/// tools. ProofStack's binary makes no network call of its own, which is why
+/// tools. FlagForge AI's binary makes no network call of its own, which is why
 /// this stores what was typed rather than anything that was retrieved.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -358,7 +358,7 @@ pub fn ready_for_delivery(status: SwarmAgentStatus) -> bool {
 /// operator's messages queueing against them forever.
 ///
 /// A successful process exit is only an exit: work becomes successful solely
-/// after ProofStack verifies it, so nothing here ever produces `Completed`.
+/// after FlagForge AI verifies it, so nothing here ever produces `Completed`.
 pub fn terminal_agent_status(
     status: Option<crate::session::RuntimeSessionStatus>,
 ) -> Option<SwarmAgentStatus> {
@@ -853,7 +853,7 @@ const MIN_PAINTS_TO_JUDGE: u32 = 8;
 const PAINT_RATIO_DENOMINATOR: usize = 5;
 
 /// The largest tail worth holding for the next poll. An unterminated marker
-/// longer than any envelope ProofStack would accept is prose, not an arrival,
+/// longer than any envelope FlagForge AI would accept is prose, not an arrival,
 /// and holding it would stall the cursor for the rest of the run.
 /// In bytes, against character limits, so the widest UTF-8 encoding of an
 /// acceptable envelope still fits rather than being called prose.
@@ -1075,7 +1075,7 @@ pub fn is_preamble_echo(text: &str) -> bool {
     squash_frame(text).contains(&squash_frame(DELIVERED_MESSAGE_MARK))
 }
 
-/// The header ProofStack itself types into a pane when it delivers a message.
+/// The header FlagForge AI itself types into a pane when it delivers a message.
 ///
 /// Delivery writes into the recipient's terminal, and the recipient's composer
 /// re-renders whatever is typed into it — so the block comes straight back out
@@ -2660,7 +2660,7 @@ mod tests {
     fn a_handle_addresses_the_same_pane_an_internal_id_does() {
         // An agent is only ever told handles, so `builder-1` has to reach the
         // pane that `agt_sq_1` reaches. Before this, a coordinator could name
-        // no recipient at all: the ids exist only inside ProofStack.
+        // no recipient at all: the ids exist only inside FlagForge AI.
         let roster = squad();
         let sent = |recipients: &[&str]| {
             make_message(
@@ -2677,7 +2677,7 @@ mod tests {
 
         assert_eq!(sent(&["builder-1"]).unwrap(), vec!["agt_sq_1".to_string()]);
         // The internal id still works: the service and every stored message
-        // use it, and a message written by ProofStack itself carries it.
+        // use it, and a message written by FlagForge AI itself carries it.
         assert_eq!(sent(&["agt_sq_1"]).unwrap(), vec!["agt_sq_1".to_string()]);
         // A handle arrives through a model's prose, where capitalisation is not
         // something to stake delivery on.

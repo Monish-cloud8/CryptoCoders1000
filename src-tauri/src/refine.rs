@@ -19,7 +19,7 @@
 //! name. `settings.gradle.kts` ranked top for "the Settings button" on the word
 //! "settings" alone.
 //!
-//! The third is that ProofStack asks rather than assumes when the answer would
+//! The third is that FlagForge AI asks rather than assumes when the answer would
 //! change the work, and refuses to act at all on destructive wording until a
 //! person has said what they actually meant. "Delete all the content" is not a
 //! specification.
@@ -691,9 +691,9 @@ pub fn select_files(
     if result.requires_agent_discovery {
         result.missing_context.push(match subject {
             Some(subject) => format!(
-                "ProofStack could not identify the file that renders the {subject} from names alone."
+                "FlagForge AI could not identify the file that renders the {subject} from names alone."
             ),
-            None => "ProofStack could not identify the exact files this touches.".to_string(),
+            None => "FlagForge AI could not identify the exact files this touches.".to_string(),
         });
         if result.likely_files.is_empty() {
             result
@@ -713,7 +713,7 @@ pub fn select_files(
 
 /* --- destructive requests --- */
 
-/// What ProofStack makes of destructive wording, and what it refuses to do
+/// What FlagForge AI makes of destructive wording, and what it refuses to do
 /// about it without a person.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -721,7 +721,7 @@ pub struct DestructiveChangeAssessment {
     pub destructive_language_detected: bool,
     pub likely_user_intent: String,
     pub affected_areas: Vec<String>,
-    /// What ProofStack recommends keeping, and why it is worth keeping.
+    /// What FlagForge AI recommends keeping, and why it is worth keeping.
     pub preservation_candidates: Vec<String>,
     pub explicit_confirmation_required: bool,
     pub safe_alternative: String,
@@ -741,7 +741,7 @@ pub fn assess_destructive(text: &str, context: &ProjectContext) -> DestructiveCh
     }
 
     let mut preservation = vec![
-        "Git history — ProofStack never rewrites or resets it.".to_string(),
+        "Git history — FlagForge AI never rewrites or resets it.".to_string(),
         "Build configuration, so the project still compiles and packages.".to_string(),
         "Package identity and signing configuration, which are painful to recreate.".to_string(),
     ];
@@ -989,7 +989,7 @@ pub fn questions_for(
 
 /* --- refinement --- */
 
-/// Everything ProofStack made of the request, kept beside the request itself.
+/// Everything FlagForge AI made of the request, kept beside the request itself.
 ///
 /// `raw_user_request` is never overwritten and never used as the whole
 /// objective — that is the bug this type exists to make impossible.

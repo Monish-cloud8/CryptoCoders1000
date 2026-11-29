@@ -115,7 +115,7 @@ function modeLabel(mode: ScanMode): string {
 
 /**
  * Names the agent CLI the scan's agent stages ran under. Claude Code is the
- * default; when it was unavailable and ProofStack fell back to another
+ * default; when it was unavailable and FlagForge AI fell back to another
  * authorized CLI the label says so. No runtime at all is reported honestly.
  */
 function agentLabel(scan: ProjectScan): string {

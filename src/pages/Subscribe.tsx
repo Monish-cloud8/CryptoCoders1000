@@ -55,12 +55,12 @@ export function Subscribe({
           </span>
           <h1 className="paywall__title">You&rsquo;re in.</h1>
           <p className="paywall__lede">
-            ProofStack Pro is active
+            FlagForge AI Pro is active
             {auth.session?.email ? ` on ${auth.session.email}` : ""}. Opening
             the app…
           </p>
           <button type="button" className="paywall__cta" onClick={onEnter}>
-            Enter ProofStack
+            Enter FlagForge AI
           </button>
         </div>
       </div>
@@ -103,7 +103,7 @@ export function Subscribe({
           </p>
         ) : null}
 
-        <section className="paywall__card" aria-label="ProofStack Pro plan">
+        <section className="paywall__card" aria-label="FlagForge AI Pro plan">
           <p className="paywall__tier">Pro</p>
           <p className="paywall__price">
             <s className="paywall__was">{price.was}</s>

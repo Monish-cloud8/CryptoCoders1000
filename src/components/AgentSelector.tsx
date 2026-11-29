@@ -30,7 +30,7 @@ type AgentSelectorProps = {
 };
 
 /**
- * Every agent ProofStack knows, what state it is in, what it can do, and — when
+ * Every agent FlagForge AI knows, what state it is in, what it can do, and — when
  * this screen can start one — a button that does.
  *
  * Three rules hold the list together:

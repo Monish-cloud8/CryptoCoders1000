@@ -1,8 +1,8 @@
 /**
- * Layout state for the command centre, persisted in ProofStack's own storage.
+ * Layout state for the command centre, persisted in FlagForge AI's own storage.
  *
  * ponytail: kept in the webview's local storage, which lives inside the
- * ProofStack application container — never in a user's project folder. Move it
+ * FlagForge AI application container — never in a user's project folder. Move it
  * to a `layout.json` beside `workspace.json` if it ever has to survive a
  * webview data reset or be shared between windows.
  */

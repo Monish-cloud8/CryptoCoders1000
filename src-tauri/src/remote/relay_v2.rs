@@ -2,7 +2,7 @@
 //!
 //! Cloudflare owns the outer client credential and routing identity. This
 //! module deliberately treats that `clientId` as routing metadata only: the
-//! authenticated ProofStack identity is the device id proven inside the shared
+//! authenticated FlagForge AI identity is the device id proven inside the shared
 //! [`secure_channel`] handshake.
 
 use super::device_registry::DeviceRegistry;

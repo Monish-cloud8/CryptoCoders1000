@@ -88,7 +88,7 @@ export function shouldAdvanceSwarm(view: SwarmDashboard): boolean {
 /**
  * What one agent's new status is worth telling the operator about.
  *
- * `verified` is the only success: ProofStack checked the work. `exited` means
+ * `verified` is the only success: FlagForge AI checked the work. `exited` means
  * the process is gone — it may have finished, it may have given up mid-task,
  * and nothing here knows which. `stopped` is the operator's own doing and is
  * not a failure; collapsing it into one is how pressing Stop produced a red

@@ -91,7 +91,7 @@ fn safe_path_text(path: &Path) -> Result<(), String> {
         .components()
         .any(|part| matches!(part, Component::ParentDir))
     {
-        return Err("Worktree paths cannot traverse outside ProofStack's data folder.".to_string());
+        return Err("Worktree paths cannot traverse outside FlagForge AI's data folder.".to_string());
     }
     Ok(())
 }
@@ -105,7 +105,7 @@ pub fn contained(root: &Path, candidate: &Path) -> Result<PathBuf, String> {
     let root = canonical(root, "the ProofSwarm worktree folder")?;
     let candidate = canonical(candidate, "that worktree")?;
     if candidate == root || !candidate.starts_with(&root) {
-        return Err("That worktree escapes ProofStack's managed folder.".to_string());
+        return Err("That worktree escapes FlagForge AI's managed folder.".to_string());
     }
     Ok(candidate)
 }
@@ -461,7 +461,7 @@ pub fn prepare(
         let parent = canonical(parent, "the worktree parent")?;
         if !parent.starts_with(&managed_root) {
             rollback(repo, &created);
-            return Err("The worktree parent escapes ProofStack's managed folder.".to_string());
+            return Err("The worktree parent escapes FlagForge AI's managed folder.".to_string());
         }
         let branch = branch_name(proposal, task);
         let path_text = path.to_string_lossy().to_string();
@@ -525,7 +525,7 @@ pub fn prepare_integration(
         .map_err(|error| format!("Could not create the integration parent: {error}"))?;
     let parent = canonical(&parent, "the integration parent")?;
     if !parent.starts_with(&root) {
-        return Err("The integration parent escapes ProofStack's managed folder.".to_string());
+        return Err("The integration parent escapes FlagForge AI's managed folder.".to_string());
     }
     let path = parent.join(format!("integration-{}", short_id(swarm_id)));
     if path.exists() {

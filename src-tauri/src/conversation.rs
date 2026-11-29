@@ -1,4 +1,4 @@
-//! The Manager conversation: what the user said, what ProofStack understood of
+//! The Manager conversation: what the user said, what FlagForge AI understood of
 //! it, and the bounded memory that survives when older turns fall out of the
 //! window.
 //!
@@ -7,7 +7,7 @@
 //! The first is that a message is a *record of what was shown*, never a record
 //! of what a model thought. There is no field here that could hold a
 //! scratchpad, a chain of thought, a transcript or raw terminal output — only
-//! text ProofStack already decided to put on the screen.
+//! text FlagForge AI already decided to put on the screen.
 //!
 //! The second is that user text crosses a trust boundary on its way into
 //! storage. A pasted stack trace routinely carries a token or an API key, so
@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 
 /* --- settings --- */
 
-/// How much ProofStack may do without asking again.
+/// How much FlagForge AI may do without asking again.
 ///
 /// Approval of the initial plan is required in every mode. These only decide
 /// what may happen *after* that, and none of them ever answers a CLI's own
@@ -217,7 +217,7 @@ const SECRET_NAMES: &[&str] = &[
     "authorization",
 ];
 
-const REDACTED: &str = "[redacted by ProofStack]";
+const REDACTED: &str = "[redacted by FlagForge AI]";
 
 fn looks_like_secret_word(word: &str) -> bool {
     let trimmed = word.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '('));
@@ -322,7 +322,7 @@ pub enum FollowUpKind {
     Question,
 }
 
-/// What ProofStack read the message as, and the settings it implies.
+/// What FlagForge AI read the message as, and the settings it implies.
 ///
 /// Every field here is *derived from the user's own words* and shown back to
 /// them on screen. Nothing acts on an inference the user cannot see.
@@ -509,7 +509,7 @@ pub fn read_message(text: &str, has_active_plan: bool, work_started: bool) -> Me
 
 /// A question or an order about work that already exists.
 ///
-/// These are answered from records ProofStack wrote — never re-planned, and
+/// These are answered from records FlagForge AI wrote — never re-planned, and
 /// never invented. "Did the tests pass?" has a real answer sitting in the
 /// verification rows, and replying with a fresh plan instead would be both
 /// useless and expensive.

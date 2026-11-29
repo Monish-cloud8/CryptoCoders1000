@@ -1,8 +1,8 @@
-//! Opt-in, loopback-only Streamable HTTP MCP server for local ProofStack state.
+//! Opt-in, loopback-only Streamable HTTP MCP server for local FlagForge AI state.
 //!
 //! The listener is created only after a local Tauri command starts it. Remote
 //! clients can read saved state and submit proposals, but only local commands
-//! can approve proposals and call an existing ProofStack action.
+//! can approve proposals and call an existing FlagForge AI action.
 
 use rand::RngCore;
 use serde::Serialize;
@@ -157,13 +157,13 @@ pub fn proofstack_mcp_start(app: tauri::AppHandle) -> Result<McpServerStatus, St
     }
 
     let listener = TcpListener::bind(("127.0.0.1", 0))
-        .map_err(|_| "ProofStack could not start its local MCP listener.".to_string())?;
+        .map_err(|_| "FlagForge AI could not start its local MCP listener.".to_string())?;
     let address = listener
         .local_addr()
-        .map_err(|_| "ProofStack could not read its local MCP address.".to_string())?;
+        .map_err(|_| "FlagForge AI could not read its local MCP address.".to_string())?;
     listener
         .set_nonblocking(true)
-        .map_err(|_| "ProofStack could not configure its local MCP listener.".to_string())?;
+        .map_err(|_| "FlagForge AI could not configure its local MCP listener.".to_string())?;
 
     let context = Arc::new(ServerContext {
         endpoint: format!("http://127.0.0.1:{}{MCP_ENDPOINT_PATH}", address.port()),
@@ -177,7 +177,7 @@ pub fn proofstack_mcp_start(app: tauri::AppHandle) -> Result<McpServerStatus, St
     let join = thread::Builder::new()
         .name("proofstack-mcp-http".into())
         .spawn(move || serve(listener, thread_context))
-        .map_err(|_| "ProofStack could not start its local MCP worker.".to_string())?;
+        .map_err(|_| "FlagForge AI could not start its local MCP worker.".to_string())?;
     *slot = Some(ServerHandle {
         context: context.clone(),
         thread: Some(join),
@@ -390,7 +390,7 @@ fn apply_proposal(app: &tauri::AppHandle, proposal: &PendingProposal) -> Result<
                 .workspace_configurations
                 .iter()
                 .find(|configuration| configuration.id == workspace_configuration_id)
-                .ok_or_else(|| "That workspace is no longer saved in ProofStack.".to_string())?;
+                .ok_or_else(|| "That workspace is no longer saved in FlagForge AI.".to_string())?;
             if configuration.product_mode != crate::workspaces::ProductMode::ProofSpace {
                 return Err(
                     "Only a saved ProofSpace workspace can be started by this proposal."
@@ -433,7 +433,7 @@ fn apply_proposal(app: &tauri::AppHandle, proposal: &PendingProposal) -> Result<
             });
             app.emit("proofstack-mcp-navigation-request", payload.clone())
                 .map_err(|_| {
-                    "ProofStack could not deliver the approved navigation request.".to_string()
+                    "FlagForge AI could not deliver the approved navigation request.".to_string()
                 })?;
             Ok(payload)
         }
@@ -491,7 +491,7 @@ fn validate_navigation_target(
                 .workspace_configurations
                 .iter()
                 .find(|configuration| configuration.id == workspace_id)
-                .ok_or_else(|| "That workspace is no longer saved in ProofStack.".to_string())?,
+                .ok_or_else(|| "That workspace is no longer saved in FlagForge AI.".to_string())?,
         )
     } else {
         None
@@ -505,7 +505,7 @@ fn validate_navigation_target(
             .iter()
             .any(|project| project.id == project_id)
         {
-            return Err("That project is no longer saved in ProofStack.".to_string());
+            return Err("That project is no longer saved in FlagForge AI.".to_string());
         }
         if configuration.project_id != project_id {
             return Err("That project does not belong to the selected workspace.".to_string());
@@ -547,7 +547,7 @@ fn call_tool(context: &ServerContext, name: &str, arguments: &Value) -> Result<V
         "request_workspace_start" => propose_workspace_start(context, arguments),
         "request_proofcheck_scan" => propose_proofcheck_scan(context, arguments),
         "request_navigation" => propose_navigation(context, arguments),
-        _ => Err("That MCP tool is not available in ProofStack.".to_string()),
+        _ => Err("That MCP tool is not available in FlagForge AI.".to_string()),
     }
 }
 
@@ -862,7 +862,7 @@ fn propose_navigation(context: &ServerContext, arguments: &Value) -> Result<Valu
         context,
         "request_navigation",
         arguments.clone(),
-        format!("Navigate ProofStack to the {route} view."),
+        format!("Navigate FlagForge AI to the {route} view."),
     )?;
     Ok(json!({ "pending": true, "proposal": proposal }))
 }
@@ -874,7 +874,7 @@ fn propose_workspace_start(context: &ServerContext, arguments: &Value) -> Result
         .workspace_configurations
         .iter()
         .find(|configuration| configuration.id == workspace_configuration_id)
-        .ok_or_else(|| "That workspace is no longer saved in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace is no longer saved in FlagForge AI.".to_string())?;
     if configuration.product_mode != crate::workspaces::ProductMode::ProofSpace {
         return Err(
             "Only a saved ProofSpace workspace can be started by this proposal.".to_string(),
@@ -998,7 +998,7 @@ pub(crate) fn tool_definitions() -> Value {
         },
         {
             "name": "request_swarm_message",
-            "description": "Submit a ProofSwarm message proposal. The message is not sent until a person approves it in the local ProofStack app.",
+            "description": "Submit a ProofSwarm message proposal. The message is not sent until a person approves it in the local FlagForge AI app.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1041,7 +1041,7 @@ pub(crate) fn tool_definitions() -> Value {
         },
         {
             "name": "request_navigation",
-            "description": "Submit a local ProofStack view navigation proposal. It is delivered to the UI only after local approval.",
+            "description": "Submit a local FlagForge AI view navigation proposal. It is delivered to the UI only after local approval.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1074,7 +1074,7 @@ pub(crate) fn validate_tool_call(name: &str, arguments: &Value) -> Result<(), St
         "request_workspace_start" => &["workspaceConfigurationId"][..],
         "request_proofcheck_scan" => &["workspaceId", "mode"][..],
         "request_navigation" => &["route", "projectId", "workspaceConfigurationId"][..],
-        _ => return Err("That MCP tool is not available in ProofStack.".to_string()),
+        _ => return Err("That MCP tool is not available in FlagForge AI.".to_string()),
     };
     if object.keys().any(|key| !allowed.contains(&key.as_str())) {
         return Err("Tool arguments contain an unsupported field.".to_string());
@@ -1160,7 +1160,7 @@ pub(crate) fn validate_tool_call(name: &str, arguments: &Value) -> Result<(), St
                 route,
                 "dashboard" | "proofspace" | "proofswarm" | "proofcheck" | "agent-chat"
             ) {
-                return Err("route must be a supported local ProofStack view.".to_string());
+                return Err("route must be a supported local FlagForge AI view.".to_string());
             }
             for key in ["projectId", "workspaceConfigurationId"] {
                 if object.get(key).is_some_and(|value| {
@@ -1172,7 +1172,7 @@ pub(crate) fn validate_tool_call(name: &str, arguments: &Value) -> Result<(), St
                 }
             }
         }
-        _ => return Err("That MCP tool is not available in ProofStack.".to_string()),
+        _ => return Err("That MCP tool is not available in FlagForge AI.".to_string()),
     }
     Ok(())
 }
@@ -1616,7 +1616,7 @@ fn initialize_response(id: &Value, params: &Value) -> Value {
             "protocolVersion": MCP_PROTOCOL_VERSION,
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "proofstack", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": "ProofStack exposes saved local project, workspace, ProofSwarm, and ProofCheck state. Any requested action is a proposal that requires local approval."
+            "instructions": "FlagForge AI exposes saved local project, workspace, ProofSwarm, and ProofCheck state. Any requested action is a proposal that requires local approval."
         }
     })
 }

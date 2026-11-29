@@ -24,7 +24,7 @@ export function ProofOrb({ state }: { state: OrbState }) {
         <span className="orb__core">
           {/* The mark, thinking. §5: the satellites pulsing in sequence around
               the hub is the app's only loading indicator, so the thing that
-              says "ProofStack is routing" is the same shape as the thing that
+              says "FlagForge AI is routing" is the same shape as the thing that
               says "an agent is working". */}
           <Mark size={30} thinking={state === "thinking"} />
         </span>

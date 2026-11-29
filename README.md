@@ -1,15 +1,15 @@
 # FlagForge AI
 
-> **Toggle Wars (Flagsmith hackathon):** this repo also contains **Flagsmith Lab** (Track 03: self-hosted Flagsmith + zero-change experiment preflight + a GitHub Action, in [`lab/`](lab/README.md)), the **`flagsmith-experiment` Agent Skill** (Track 04, [`skills/flagsmith-experiment`](skills/flagsmith-experiment/SKILL.md)), and a **Flagsmith** agent persona in ProofStack. Start at **[TOGGLE_WARS.md](TOGGLE_WARS.md)**.
+> **Toggle Wars (Flagsmith hackathon):** this repo also contains **Flagsmith Lab** (Track 03: self-hosted Flagsmith + zero-change experiment preflight + a GitHub Action, in [`lab/`](lab/README.md)), the **`flagsmith-experiment` Agent Skill** (Track 04, [`skills/flagsmith-experiment`](skills/flagsmith-experiment/SKILL.md)), and a **Flagsmith** agent persona in FlagForge AI. Start at **[TOGGLE_WARS.md](TOGGLE_WARS.md)**.
 
 FlagForge AI is one Tauri 2 desktop application with two modes:
 
 - **ProofSpace** — the existing visible multi-terminal workspace for Claude Code and Codex CLI sessions.
 - **ProofSwarm** — a squad of five agents in five visible terminals, working one mission in one folder, with every message they send each other in a live feed.
 
-## Download ProofStack
+## Download FlagForge AI
 
-Download the desktop installer from [CryptoCoders1000 Releases](https://github.com/Monish-cloud8/CryptoCoders1000/releases). ProofStack opens directly to the workspace. You can use the desktop app without a ProofStack account or subscription. Connect an AI provider or a local agent CLI when you need it.
+Download the desktop installer from [CryptoCoders1000 Releases](https://github.com/Monish-cloud8/CryptoCoders1000/releases). FlagForge AI opens directly to the workspace. You can use the desktop app without a FlagForge AI account or subscription. Connect an AI provider or a local agent CLI when you need it.
 
 ## Routes and session preservation
 
@@ -87,8 +87,8 @@ an element and a composer appears with its selector and markup, a prompt box,
 an optional attachment, and a target pane — sending writes a formatted briefing
 into that pane's PTY.
 
-ProofStack drives the page with `eval` and reads its answer back with
-`eval_with_callback`. It deliberately does **not** grant the page ProofStack's
+FlagForge AI drives the page with `eval` and reads its answer back with
+`eval_with_callback`. It deliberately does **not** grant the page FlagForge AI's
 IPC: a site you browse gets no callable surface into the app. Everything that
 comes back is treated as untrusted text — bounded, stripped of control
 characters, never executed and never used to resolve a path.
@@ -97,7 +97,7 @@ characters, never executed and never used to resolve a path.
 
 A pane that produced output and then went quiet for eight seconds raises a
 toast with **Jump to pane**, which switches workspace if needed, maximizes that
-pane and flashes it. The wording is deliberate: ProofStack knows the output
+pane and flashes it. The wording is deliberate: FlagForge AI knows the output
 stopped, not that the work succeeded, so it says the pane is *waiting*. The
 chime is synthesised rather than bundled, and is configurable in Settings.
 

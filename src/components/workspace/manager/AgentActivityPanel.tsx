@@ -11,7 +11,7 @@ type AgentActivityPanelProps = {
   onStop: (row: ActivityRow) => void;
   /** Re-runs allocation, launch and submission for one assignment. */
   onRetry: (row: ActivityRow) => void;
-  /** One person's judgement on one criterion ProofStack cannot check itself. */
+  /** One person's judgement on one criterion FlagForge AI cannot check itself. */
   onConfirmCriterion: (
     criterionId: string,
     confirmed: boolean,
@@ -23,7 +23,7 @@ type AgentActivityPanelProps = {
  * What is really happening, agent by agent.
  *
  * Every state here came from Rust. There is deliberately no bar and no
- * percentage: ProofStack knows which stage a session reached and does not know
+ * percentage: FlagForge AI knows which stage a session reached and does not know
  * how far through a model is, and a made-up number would be the most misleading
  * thing on the screen.
  */

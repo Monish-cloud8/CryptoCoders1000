@@ -3,7 +3,7 @@
 //! This module is compiled only with the `live-dev` feature. The normal debug
 //! build and every release build continue to load the assets embedded by
 //! Tauri. A live-dev build starts this checkout's Vite server, waits until it
-//! has positively identified ProofStack, then moves the existing main webview
+//! has positively identified FlagForge AI, then moves the existing main webview
 //! onto it. React/CSS edits therefore use Vite HMR without a separate
 //! `npm run dev` terminal.
 
@@ -39,7 +39,7 @@ fn checkout_root() -> PathBuf {
 }
 
 fn is_proofstack_response(response: &str) -> bool {
-    response.contains("<title>ProofStack</title>") && response.contains("src=\"/src/main.tsx\"")
+    response.contains("<title>FlagForge AI</title>") && response.contains("src=\"/src/main.tsx\"")
 }
 
 fn proofstack_server_ready() -> bool {
@@ -67,7 +67,7 @@ fn spawn_vite(root: &Path) -> Result<Child, String> {
     let vite = root.join("node_modules/vite/bin/vite.js");
     if !vite.is_file() {
         return Err(format!(
-            "Vite is not installed at {}. Run npm install in the ProofStack checkout.",
+            "Vite is not installed at {}. Run npm install in the FlagForge AI checkout.",
             vite.display()
         ));
     }
@@ -103,7 +103,7 @@ fn spawn_vite(root: &Path) -> Result<Child, String> {
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(stderr))
         .spawn()
-        .map_err(|error| format!("Could not start the ProofStack Vite server: {error}"))
+        .map_err(|error| format!("Could not start the FlagForge AI Vite server: {error}"))
 }
 
 pub fn start(app: &tauri::App) {
@@ -169,7 +169,7 @@ mod tests {
     #[test]
     fn identifies_only_the_proofstack_vite_page() {
         assert!(is_proofstack_response(
-            "HTTP/1.0 200 OK\r\n\r\n<title>ProofStack</title><script type=\"module\" src=\"/src/main.tsx\"></script>"
+            "HTTP/1.0 200 OK\r\n\r\n<title>FlagForge AI</title><script type=\"module\" src=\"/src/main.tsx\"></script>"
         ));
         assert!(!is_proofstack_response(
             "HTTP/1.0 200 OK\r\n\r\n<title>Another app</title><script type=\"module\" src=\"/src/main.tsx\"></script>"

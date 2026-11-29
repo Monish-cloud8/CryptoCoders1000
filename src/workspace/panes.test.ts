@@ -161,7 +161,7 @@ test("a plan without run history says so instead of showing an empty run", () =>
   assert.equal(model.status, "historyUnavailable");
   assert.equal(model.statusLabel, "History unavailable");
   assert.equal(model.events.length, 0);
-  assert.match(model.message, /before ProofStack recorded planner runs/);
+  assert.match(model.message, /before FlagForge AI recorded planner runs/);
 });
 
 test("no task and no run leaves the planner idle", () => {

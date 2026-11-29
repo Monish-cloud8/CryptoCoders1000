@@ -435,7 +435,7 @@ mod tests {
             .unwrap();
         index.write().unwrap();
         let tree = repo.find_tree(index.write_tree().unwrap()).unwrap();
-        let signature = Signature::now("ProofStack Test", "test@example.com").unwrap();
+        let signature = Signature::now("FlagForge AI Test", "test@example.com").unwrap();
         let parents = repo
             .head()
             .ok()

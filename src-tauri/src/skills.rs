@@ -886,7 +886,7 @@ fn records_for(project_path: Option<&str>) -> Vec<SkillRecord> {
     if let Some(root) = crate::flagsmith_lab::bundled_skills() {
         roots.push(RootDescriptor {
             provider_id: "proofstack".to_string(),
-            provider_name: "ProofStack".to_string(),
+            provider_name: "FlagForge AI".to_string(),
             root,
             scope: SkillPathScope::User,
             relative: "bundled-skills".to_string(),
@@ -1002,7 +1002,7 @@ fn availability_for(
             {
                 "This provider needs sign-in before it can receive a skill.".to_string()
             }
-            Some(_) => "This provider is not ready for a ProofStack turn.".to_string(),
+            Some(_) => "This provider is not ready for a FlagForge AI turn.".to_string(),
         };
         return SkillAvailability {
             provider_id: provider_id.to_string(),
@@ -1031,7 +1031,7 @@ fn availability_for(
             reload: "unsupported".to_string(),
             documentation_url,
             checked_at,
-            reason: "Discovered CLI; ProofStack will deliver the full skill in the prompt."
+            reason: "Discovered CLI; FlagForge AI will deliver the full skill in the prompt."
                 .to_string(),
         };
     };
@@ -1107,7 +1107,7 @@ fn availability_for(
             reload,
             documentation_url,
             checked_at,
-            reason: "ProofStack will expand the complete SKILL.md because this provider has no verified direct command syntax here.".to_string(),
+            reason: "FlagForge AI will expand the complete SKILL.md because this provider has no verified direct command syntax here.".to_string(),
         }
     }
 }
@@ -1492,7 +1492,7 @@ fn resolve_skill_invocation_with_records(
     // A namespaced command explicitly selects this record. Sending the
     // provider's bare native command would hand that choice back to a CLI
     // which may select a different physical copy, so explicit ids always use
-    // the full ProofStack envelope.
+    // the full FlagForge AI envelope.
     let explicit_selection = command_lower.starts_with("/skills:");
     let (provider_text, delivery) = if !explicit_selection
         && !force_prompt_expansion
@@ -1703,7 +1703,7 @@ fn copy_skill_atomically(source: &Path, destination: &Path) -> Result<(), String
         );
     }
     fs::create_dir_all(parent)
-        .map_err(|_| "ProofStack could not prepare the verified skill folder.".to_string())?;
+        .map_err(|_| "FlagForge AI could not prepare the verified skill folder.".to_string())?;
     let name = destination
         .file_name()
         .and_then(|value| value.to_str())
@@ -1721,7 +1721,7 @@ fn copy_skill_atomically(source: &Path, destination: &Path) -> Result<(), String
                 Err(_) => None,
             }
         })
-        .ok_or_else(|| "ProofStack could not prepare an atomic skill copy.".to_string())?;
+        .ok_or_else(|| "FlagForge AI could not prepare an atomic skill copy.".to_string())?;
     let mut budget = CopyBudget::default();
     if let Err(error) = copy_skill_tree(source, &temporary, &mut budget) {
         let _ = fs::remove_dir_all(&temporary);
@@ -1735,7 +1735,7 @@ fn copy_skill_atomically(source: &Path, destination: &Path) -> Result<(), String
         Ok(()) => Ok(()),
         Err(_) => {
             let _ = fs::remove_dir_all(&temporary);
-            Err("ProofStack could not atomically publish the skill.".to_string())
+            Err("FlagForge AI could not atomically publish the skill.".to_string())
         }
     }
 }
@@ -1794,11 +1794,11 @@ fn temporary_checkout() -> Result<PathBuf, String> {
             Ok(()) => return Ok(path),
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(_) => {
-                return Err("ProofStack could not prepare a temporary download folder.".to_string())
+                return Err("FlagForge AI could not prepare a temporary download folder.".to_string())
             }
         }
     }
-    Err("ProofStack could not prepare a temporary download folder.".to_string())
+    Err("FlagForge AI could not prepare a temporary download folder.".to_string())
 }
 
 struct TemporaryCheckout(PathBuf);
@@ -1933,7 +1933,7 @@ pub fn install_skill_from_github(
 ) -> Result<SkillInstallResult, String> {
     let source = parse_github_skill_url(url)?;
     let home = home_directory()
-        .ok_or_else(|| "ProofStack could not find your home folder.".to_string())?;
+        .ok_or_else(|| "FlagForge AI could not find your home folder.".to_string())?;
     let target = native_user_target(&home, detections, preferred_runtime_id)?;
     let checkout_root = temporary_checkout()?;
     let temporary = TemporaryCheckout(checkout_root.clone());
@@ -1951,7 +1951,7 @@ pub fn install_skill_from_github(
         if skill_digest_at(&destination).as_deref() == Some(parsed.content_digest.as_str()) {
             "alreadyCurrent".to_string()
         } else {
-            return Err("A different skill already exists at that verified destination; ProofStack will not overwrite it.".to_string());
+            return Err("A different skill already exists at that verified destination; FlagForge AI will not overwrite it.".to_string());
         }
     } else {
         copy_skill_atomically(&directory, &destination)?;
@@ -2014,11 +2014,11 @@ fn load_managed_state(path: &Path) -> ManagedSkillState {
 fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String> {
     let parent = path
         .parent()
-        .ok_or_else(|| "ProofStack's data folder has no parent.".to_string())?;
+        .ok_or_else(|| "FlagForge AI's data folder has no parent.".to_string())?;
     fs::create_dir_all(parent)
-        .map_err(|_| "ProofStack could not prepare its skill state folder.".to_string())?;
+        .map_err(|_| "FlagForge AI could not prepare its skill state folder.".to_string())?;
     let bytes = serde_json::to_vec_pretty(value)
-        .map_err(|_| "ProofStack could not serialize skill state.".to_string())?;
+        .map_err(|_| "FlagForge AI could not serialize skill state.".to_string())?;
     let (temporary, mut file) = (0..32)
         .find_map(|attempt| {
             let candidate = parent.join(format!(
@@ -2036,12 +2036,12 @@ fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String>
                 Err(_) => None,
             }
         })
-        .ok_or_else(|| "ProofStack could not prepare skill state atomically.".to_string())?;
+        .ok_or_else(|| "FlagForge AI could not prepare skill state atomically.".to_string())?;
     let write_result = (|| {
         file.write_all(&bytes)
-            .map_err(|_| "ProofStack could not write skill state.".to_string())?;
+            .map_err(|_| "FlagForge AI could not write skill state.".to_string())?;
         file.sync_all()
-            .map_err(|_| "ProofStack could not flush skill state.".to_string())
+            .map_err(|_| "FlagForge AI could not flush skill state.".to_string())
     })();
     if let Err(error) = write_result {
         let _ = fs::remove_file(&temporary);
@@ -2051,7 +2051,7 @@ fn atomic_write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), String>
         Ok(()) => Ok(()),
         Err(_) => {
             let _ = fs::remove_file(&temporary);
-            Err("ProofStack could not publish skill state atomically.".to_string())
+            Err("FlagForge AI could not publish skill state atomically.".to_string())
         }
     }
 }
@@ -2098,7 +2098,7 @@ fn reconciliation_plan_for(
         .cloned()
         .ok_or_else(|| "That skill is no longer present in the catalog.".to_string())?;
     let home = home_directory()
-        .ok_or_else(|| "ProofStack could not find your home folder.".to_string())?;
+        .ok_or_else(|| "FlagForge AI could not find your home folder.".to_string())?;
     let mut targets = Vec::new();
     let mut warnings = Vec::new();
     for (provider_id, provider_name, detection) in provider_ids(detections) {
@@ -2156,7 +2156,7 @@ fn reconciliation_plan_for(
                 delivery: planned_native_delivery(adapter),
                 reload: availability.reload,
                 reason: format!(
-                    "{} ProofStack could not resolve a valid project or user skill destination.",
+                    "{} FlagForge AI could not resolve a valid project or user skill destination.",
                     availability.reason
                 ),
             });
@@ -2188,7 +2188,7 @@ fn reconciliation_plan_for(
         } else {
             (
                 "skipExisting".to_string(),
-                "A different existing skill is protected; ProofStack will not overwrite it."
+                "A different existing skill is protected; FlagForge AI will not overwrite it."
                     .to_string(),
             )
         };

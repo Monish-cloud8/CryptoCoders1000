@@ -117,7 +117,7 @@ fn only_verified_clis_claim_more_than_a_terminal() {
                         | AGENT_OPENCODE
                         | AGENT_KIMI_CLI
                 ),
-                "`{}` claims a capability ProofStack does not exercise",
+                "`{}` claims a capability FlagForge AI does not exercise",
                 entry.id
             );
         }
@@ -171,7 +171,7 @@ fn no_manifest_invents_an_install_command_or_an_endpoint() {
         ] {
             assert!(
                 !text.contains(invented),
-                "`{}` ships an install command or endpoint ProofStack cannot stand behind: {invented}",
+                "`{}` ships an install command or endpoint FlagForge AI cannot stand behind: {invented}",
                 entry.id
             );
         }
@@ -284,7 +284,7 @@ fn arguments_are_bounded_and_free_of_control_characters() {
 }
 
 /// Environment forwarding is a custom-agent feature. A built-in CLI signs in
-/// its own way and ProofStack does not put a key anywhere near it.
+/// its own way and FlagForge AI does not put a key anywhere near it.
 #[test]
 fn only_a_custom_agent_forwards_environment_variables() {
     let refused = validate_override(&AgentOverride {
@@ -583,7 +583,7 @@ fn nineteen_agents_are_covered_by_five_adapters() {
 /* --- third-party gateway overrides --------------------------------------- */
 
 /// Only the one CLI whose vendor documents the `ANTHROPIC_*` gateway family
-/// may claim a gateway mapping. ProofStack invents no variable names, exactly
+/// may claim a gateway mapping. FlagForge AI invents no variable names, exactly
 /// as it invents no flags.
 #[test]
 fn only_a_documented_cli_has_a_gateway_mapping() {

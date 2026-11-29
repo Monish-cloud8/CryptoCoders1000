@@ -261,7 +261,7 @@ export default function FlagsmithLab({ projects }: { projects: ProjectRecord[] }
             <h2 id="flagsmith-lab-preflight">Experiment preflight</h2>
           </div>
           <ProjectPicker projects={accessible} selected={selected} disabled={!!busy} onChange={(project) => setProjectId(project.id)} />
-          {!accessible.length && <p className="lab-note">Register a project with an accessible local folder in ProofStack.</p>}
+          {!accessible.length && <p className="lab-note">Register a project with an accessible local folder in FlagForge AI.</p>}
           <p className="lab-note">Serve your app locally and add a trusted <code>preflight.config.mjs</code> to its root. The lab executes this file.</p>
           <div className="lab-actions lab-run">
             <button type="button" className="btn rg-primary" disabled={!!busy || checking || !!statusError || !canPreflight}

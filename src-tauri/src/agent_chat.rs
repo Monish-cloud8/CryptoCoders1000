@@ -63,7 +63,7 @@ pub(crate) struct AgentChatTurnRequest {
     pub message: String,
     pub display_text: String,
     pub skill_metadata: Option<crate::skills::SkillTurnMetadata>,
-    /// True when the turn was started from Proofstack Mobile / the relay.
+    /// True when the turn was started from FlagForge AI Mobile / the relay.
     pub from_remote: bool,
     /// Per-agent opt-in. Global enablement and OS grants still apply in Rust.
     pub computer_use: bool,

@@ -191,7 +191,7 @@ test("a stop the operator asked for, and a stalled swarm, each say what they are
 });
 
 test("a process that merely exited is never announced as a completed run", () => {
-  // Exiting zero is an exit. Only ProofStack's own verification may say the
+  // Exiting zero is an exit. Only FlagForge AI's own verification may say the
   // work succeeded, and a green "completed its run" over an agent that gave up
   // silently is the one claim a notification must never make.
   const ended = noticeText({ ...notice("gone"), kind: "ended" });

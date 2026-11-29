@@ -263,10 +263,10 @@ fn handle_connection(mut stream: std::net::TcpStream, redirect_uri: &str, genera
             "200 OK",
             match status {
                 OAuthFlowStatus::Pending { .. } => {
-                    "<html><body><h2>Authorization received</h2><p>ProofStack is finishing the connection. You can close this window and return to the app.</p></body></html>".to_string()
+                    "<html><body><h2>Authorization received</h2><p>FlagForge AI is finishing the connection. You can close this window and return to the app.</p></body></html>".to_string()
                 }
                 OAuthFlowStatus::Completed { .. } => {
-                    "<html><body><h2>Connected</h2><p>You can close this window and return to ProofStack.</p></body></html>".to_string()
+                    "<html><body><h2>Connected</h2><p>You can close this window and return to FlagForge AI.</p></body></html>".to_string()
                 }
                 other => format!(
                     "<html><body><h2>Connection problem</h2><p>{}</p></body></html>",

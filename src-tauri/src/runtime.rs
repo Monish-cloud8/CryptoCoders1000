@@ -13,13 +13,13 @@
 //!   own authentication-status command are ever run. No prompt is sent, no
 //!   session is started, and no project command is executed. An agent with no
 //!   documented status command is never asked a guessed one.
-//! * ProofStack never opens a credential file. Authentication is whatever the
+//! * FlagForge AI never opens a credential file. Authentication is whatever the
 //!   official CLI reports about itself.
 //! * Raw output never leaves this module. Only allowlisted fields are read and
 //!   mapped onto fixed labels, so an account email or organisation printed by a
 //!   CLI cannot reach the payload, the workspace file or a log line.
 //! * Every child runs with stdin closed and a hard timeout, so a CLI that waits
-//!   for input or hangs cannot block ProofStack.
+//!   for input or hangs cannot block FlagForge AI.
 
 use crate::agents::{
     self, AgentCapabilities, AgentKind, AuthenticationMethod, InvocationConfidence, OutputFormat,
@@ -75,18 +75,18 @@ pub enum RuntimeReadiness {
     Ready,
     InstallationRequired,
     AuthenticationRequired,
-    /// Installed and runnable, but ProofStack could not confirm that it is
+    /// Installed and runnable, but FlagForge AI could not confirm that it is
     /// signed in — usually because the CLI documents no status command, and
     /// sometimes because its executable name itself is unconfirmed. It may be
     /// launched: the CLI will ask for whatever it still needs, in its own words.
     Unverified,
     /// Reserved for a minimum-version gate. Nothing produces it yet, because
-    /// ProofStack does not require a minimum version of any CLI.
+    /// FlagForge AI does not require a minimum version of any CLI.
     UnsupportedVersion,
     CheckFailed,
 }
 
-/// What ProofStack will actually do with a runtime. Declared per agent in
+/// What FlagForge AI will actually do with a runtime. Declared per agent in
 /// `agents.rs`, never widened here.
 pub type RuntimeCapability = AgentCapabilities;
 
@@ -108,10 +108,10 @@ pub struct RuntimeDetection {
     pub authentication_method: AuthenticationMethod,
     pub capabilities: RuntimeCapability,
     pub output_formats: Vec<OutputFormat>,
-    /// Whether ProofStack could confirm how this agent is invoked.
+    /// Whether FlagForge AI could confirm how this agent is invoked.
     pub confidence: InvocationConfidence,
     /// True when this entry came from the machine scan rather than from the
-    /// agent manifest: an executable found on this machine that ProofStack
+    /// agent manifest: an executable found on this machine that FlagForge AI
     /// claims nothing about beyond that it exists and runs.
     #[serde(default)]
     pub discovered: bool,
@@ -128,7 +128,7 @@ pub struct RuntimeDetection {
     /// Milliseconds since the Unix epoch, as a string so the JSON contract does
     /// not depend on a number type.
     pub checked_at: String,
-    /// The official command the user runs themselves to sign in. ProofStack
+    /// The official command the user runs themselves to sign in. FlagForge AI
     /// shows it; it never runs it. Empty when none is documented.
     pub login_command: String,
     pub documentation_url: String,
@@ -481,7 +481,7 @@ fn parse_version(stdout: &str) -> Option<String> {
     Some(redact(&version))
 }
 
-/// Readiness is never better than the evidence. Anything ProofStack could not
+/// Readiness is never better than the evidence. Anything FlagForge AI could not
 /// confirm reports `Unverified` or `CheckFailed` rather than assuming the
 /// runtime is usable.
 fn derive_readiness(
@@ -490,7 +490,7 @@ fn derive_readiness(
     confidence: InvocationConfidence,
     method: AuthenticationMethod,
 ) -> RuntimeReadiness {
-    // A runnable executable ProofStack could not identify is never reported as
+    // A runnable executable FlagForge AI could not identify is never reported as
     // ready, however cheerfully it answered.
     let confirmed = |ready: RuntimeReadiness| match confidence {
         InvocationConfidence::Documented => ready,
@@ -532,7 +532,7 @@ fn derive_readiness(
             RuntimeReadiness::CheckFailed
         }
         // A successful probe with an unfamiliar payload is still an installed,
-        // runnable CLI. It remains launchable, but ProofStack makes no claim
+        // runnable CLI. It remains launchable, but FlagForge AI makes no claim
         // about its sign-in state.
         (RuntimeInstallationStatus::Installed, RuntimeAuthenticationStatus::Unknown) => {
             RuntimeReadiness::Unverified
@@ -598,7 +598,7 @@ fn detect_with(
     let mut warnings: Vec<String> = Vec::new();
 
     // A shell prints no version banner and is not asked for one: `zsh --version`
-    // is harmless but says nothing ProofStack shows, and the point of this agent
+    // is harmless but says nothing FlagForge AI shows, and the point of this agent
     // is that it is not interrogated like a coding CLI.
     let (installation_status, version) = if manifest.version_args.is_empty() {
         (RuntimeInstallationStatus::Installed, None)
@@ -673,7 +673,7 @@ fn detect_with(
             manifest.confidence,
             manifest.authentication_method,
         ),
-        // Deliberately not redacted. This path is ProofStack's own resolution
+        // Deliberately not redacted. This path is FlagForge AI's own resolution
         // of a known executable name in a known directory, so it holds nothing
         // a CLI printed — and the redactor treats any long path segment as an
         // opaque key, which would replace the whole path the user asked to see.
@@ -698,7 +698,7 @@ fn missing_executable_warning(manifest: &agents::AgentManifest) -> String {
         (AgentKind::Custom, _) => "No executable is configured for this agent yet.".to_string(),
         (AgentKind::Shell, _) => "No login shell could be found. Set one below.".to_string(),
         (_, None) => {
-            "ProofStack has no confirmed executable name for this agent. Set one below and it \
+            "FlagForge AI has no confirmed executable name for this agent. Set one below and it \
              will launch exactly what you name."
                 .to_string()
         }
@@ -717,7 +717,7 @@ fn resolve_for(agent_id: &str) -> Option<PathBuf> {
 /* --- discovered CLIs ---------------------------------------------------
  *
  * The machine scan: every executable on this machine that no manifest claims
- * is still reported, because an agent ProofStack does not know is not the
+ * is still reported, because an agent FlagForge AI does not know is not the
  * same thing as an agent that is not there. A discovered CLI is a fact about
  * the machine — its path — and nothing more: no version probe is run, no
  * sign-in state is claimed, and its confidence is Unverified by construction.
@@ -751,7 +751,7 @@ pub fn is_discovered_runtime_id(runtime_id: &str) -> bool {
 /// The detection one discovered executable is reported as.
 ///
 /// Deliberately never runs the executable: `--version` is only ever run on a
-/// name a manifest vouches for, and a file ProofStack does not know is not
+/// name a manifest vouches for, and a file FlagForge AI does not know is not
 /// asked questions either.
 fn discovered_detection(name: &str, path: &Path) -> RuntimeDetection {
     let known = agents::KNOWN_DISCOVERED_CLIS
@@ -791,7 +791,7 @@ fn discovered_detection(name: &str, path: &Path) -> RuntimeDetection {
         forwarded_environment_names: Vec::new(),
         warnings: Vec::new(),
         note: Some(format!(
-            "ProofStack found `{name}` on this machine and claims nothing about it. \
+            "FlagForge AI found `{name}` on this machine and claims nothing about it. \
              It launches as its own interactive interface, in the selected project \
              directory."
         )),
@@ -907,7 +907,7 @@ fn detect_all_uncached() -> Vec<RuntimeDetection> {
             .collect()
     });
     // The manifest agents first, then everything else this machine has: the
-    // scan never hides a CLI ProofStack does not know.
+    // scan never hides a CLI FlagForge AI does not know.
     detections.extend(detect_discovered());
     detections
 }
@@ -942,7 +942,7 @@ pub fn detect_one(runtime_id: &str) -> Option<RuntimeDetection> {
 /// but only ones that document a non-interactive **read-only** stance. Gemini
 /// CLI and OpenCode are deliberately absent: their headless modes carry no
 /// documented read-only stance (Gemini's plan mode is documented to escalate
-/// to full-auto when non-interactive), so ProofStack will not hand them an
+/// to full-auto when non-interactive), so FlagForge AI will not hand them an
 /// unattended scan of the user's own directory. Adding a CLI here later means
 /// adding its read-only launch to `models::automation_launch_flags` first.
 pub const AUTOMATION_RUNTIME_ORDER: &[&str] = &[RUNTIME_CLAUDE_CODE, RUNTIME_CODEX_CLI];
@@ -956,7 +956,7 @@ pub struct AutomationRuntimePick {
     pub display_name: String,
     /// True when the pick is not the preferred default.
     pub fell_back: bool,
-    /// True when ProofStack could confirm the CLI is signed in; false when the
+    /// True when FlagForge AI could confirm the CLI is signed in; false when the
     /// sign-in state is unproven (still launchable).
     pub signed_in_confirmed: bool,
 }
@@ -989,7 +989,7 @@ fn is_signed_in(detection: &RuntimeDetection) -> bool {
 /// The rules, exactly:
 /// 1. The preferred default (Claude Code) wins when it can run unattended:
 ///    installed, and its sign-in not known to be missing. A CLI whose sign-in
-///    state ProofStack cannot read (`Unverified`) still wins — refusing it
+///    state FlagForge AI cannot read (`Unverified`) still wins — refusing it
 ///    would make every agent without a status command undrivable over a
 ///    question its own first prompt answers.
 /// 2. Otherwise the first other runtime in [`AUTOMATION_RUNTIME_ORDER`] that

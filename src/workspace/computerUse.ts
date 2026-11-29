@@ -10,19 +10,19 @@ import type { ComputerUseStatus } from "../types";
 export type { ComputerUseStatus };
 
 export const COMPUTER_USE_LEDE =
-  "Let a directed Agent operate this Mac: open apps, click, type, and read the screen. Off until you enable it and grant Accessibility and Screen Recording to ProofStack.";
+  "Let a directed Agent operate this Mac: open apps, click, type, and read the screen. Off until you enable it and grant Accessibility and Screen Recording to FlagForge AI.";
 
 export const COMPUTER_USE_ENABLE_LABEL = "Enable computer use";
 
 export const COMPUTER_USE_REMOTE_LABEL =
-  "Allow agents started from Proofstack Mobile to use computer use on this Mac.";
+  "Allow agents started from the iPhone companion app to use computer use on this Mac.";
 
 export const COMPUTER_USE_AGENT_ALLOW_LABEL = "Allow computer use";
 
 export const COMPUTER_USE_COMPOSER_HINT = "Computer use is on for this agent.";
 
 const READY_CONTEXT = [
-  "ProofStack computer use is available for this Agent.",
+  "FlagForge AI computer use is available for this Agent.",
   "Tools live on the computer-use MCP server. Prefer them over Bash for any GUI work.",
   "Loop: launch_app (bundle id); get_window_state for a fresh tree and screenshot; act with element_token; verify_state after every action. Pass session \"proofstack\" on tools that accept it.",
   "Do not steal focus. Ask before delivery_mode \"foreground\". Do not drive GUIs with Bash.",

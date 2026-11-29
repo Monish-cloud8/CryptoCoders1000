@@ -2,7 +2,7 @@
  * Workspace layout: the pane grid's sizes and collapsed state.
  *
  * Pure and dependency-free so it can be unit tested with `node --test`.
- * Persistence lives in ProofStack's own app storage (see `useWorkspaceLayout`)
+ * Persistence lives in FlagForge AI's own app storage (see `useWorkspaceLayout`)
  * and never touches a user's project folder.
  */
 

@@ -101,7 +101,7 @@ export interface ContextLimits {
   largeProjectEntries: number;
 }
 
-/** Everything ProofStack learned about a project without changing it. */
+/** Everything FlagForge AI learned about a project without changing it. */
 export interface ProjectContext {
   projectPath: string;
   projectName: string;
@@ -209,7 +209,7 @@ export interface PlanResult {
   plan: TaskPlan;
 }
 
-/** What ProofStack remembers about a project between sessions. */
+/** What FlagForge AI remembers about a project between sessions. */
 export interface ProjectTaskState {
   draft: TaskRequest | null;
   latestPlan: PlanResult | null;
@@ -520,7 +520,7 @@ export interface DirectDeviceRevokeResult {
   relayError: string | null;
 }
 
-/** Exact version-2 payload consumed by Proofstack Mobile's QR scanner. */
+/** Exact version-2 payload consumed by FlagForge AI Mobile's QR scanner. */
 export interface RemotePairingQrPayload {
   type: "proofstack.remote.pair";
   version: 2;
@@ -563,7 +563,7 @@ export interface AgentRunRecord {
   taskId: string;
   role: AgentRole;
   status: RunStatus;
-  /** Null when ProofStack routed no model — a CLI session picks its own. */
+  /** Null when FlagForge AI routed no model — a CLI session picks its own. */
   selectedModelTier: ModelTier | null;
   providerId: string;
   modelId: string;
@@ -627,10 +627,10 @@ export type RuntimeReadiness =
   | "checkFailed";
 
 /**
- * What ProofStack will actually do with an agent.
+ * What FlagForge AI will actually do with an agent.
  *
  * Every flag is a promise this app keeps in code, not a feature list copied
- * from a vendor page: a flag is false when ProofStack does not exercise it,
+ * from a vendor page: a flag is false when FlagForge AI does not exercise it,
  * even where the CLI supports it.
  */
 export interface RuntimeCapability {
@@ -644,7 +644,7 @@ export interface RuntimeCapability {
   usageReporting: boolean;
 }
 
-/** Where an agent's credentials live. ProofStack performs none of these. */
+/** Where an agent's credentials live. FlagForge AI performs none of these. */
 export type AuthenticationMethod =
   | "cliManaged"
   | "environment"
@@ -653,7 +653,7 @@ export type AuthenticationMethod =
 
 export type AgentOutputFormat = "terminal" | "streamJson";
 
-/** Whether ProofStack could confirm how an agent is invoked. */
+/** Whether FlagForge AI could confirm how an agent is invoked. */
 export type InvocationConfidence = "documented" | "unverified";
 
 /**
@@ -680,7 +680,7 @@ export interface RuntimeDetection {
   confidence: InvocationConfidence;
   /**
    * True when this entry came from the machine scan rather than the agent
-   * manifest: an executable found on this machine that ProofStack claims
+   * manifest: an executable found on this machine that FlagForge AI claims
    * nothing about beyond that it exists and runs. Such a CLI is launchable but
    * never a default, and surfaces only where the operator explicitly picks one.
    */
@@ -696,7 +696,7 @@ export interface RuntimeDetection {
   note: string | null;
   /** Milliseconds since the Unix epoch, as a string. */
   checkedAt: string;
-  /** The official sign-in command. ProofStack shows it; it never runs it. */
+  /** The official sign-in command. FlagForge AI shows it; it never runs it. */
   loginCommand: string;
   documentationUrl: string;
 }
@@ -1273,14 +1273,14 @@ export const CAPABILITY_LABELS: Record<keyof RuntimeCapability, string> = {
 
 /** What each capability actually promises, for the row's title attribute. */
 export const CAPABILITY_HINTS: Record<keyof RuntimeCapability, string> = {
-  interactivePty: "Runs in a ProofStack terminal pane.",
-  headless: "Has a documented non-interactive mode ProofStack drives.",
-  structuredOutput: "Emits a stream ProofStack renders as a chat transcript.",
-  sessionResume: "ProofStack can resume one of its earlier sessions.",
-  modelSelection: "ProofStack can name a model on the command line.",
-  mcp: "ProofStack configures MCP servers for it.",
-  approvalHandling: "ProofStack renders and answers its approval prompts.",
-  usageReporting: "ProofStack reads token or cost usage back out of it.",
+  interactivePty: "Runs in a FlagForge AI terminal pane.",
+  headless: "Has a documented non-interactive mode FlagForge AI drives.",
+  structuredOutput: "Emits a stream FlagForge AI renders as a chat transcript.",
+  sessionResume: "FlagForge AI can resume one of its earlier sessions.",
+  modelSelection: "FlagForge AI can name a model on the command line.",
+  mcp: "FlagForge AI configures MCP servers for it.",
+  approvalHandling: "FlagForge AI renders and answers its approval prompts.",
+  usageReporting: "FlagForge AI reads token or cost usage back out of it.",
 };
 
 export const AUTHENTICATION_METHOD_LABELS: Record<
@@ -1396,7 +1396,7 @@ export interface RuntimeRoutingDecision {
 }
 
 /**
- * What ProofStack recommends, kept separate from what it could actually put on
+ * What FlagForge AI recommends, kept separate from what it could actually put on
  * the command line. `confirmedModelId` is null until a launch really used one.
  */
 export interface AgentModelDecision {
@@ -1492,7 +1492,7 @@ export interface ManagerProposal {
 
 /**
  * How far the prompt itself got. `submissionSent` and `submissionConfirmed` are
- * different facts: ProofStack always knows it wrote the bytes, and only
+ * different facts: FlagForge AI always knows it wrote the bytes, and only
  * sometimes has evidence the CLI took them.
  */
 export type SubmitStatus =
@@ -1582,7 +1582,7 @@ export interface WorkspaceCapacity {
 /* --- what an agent claimed, and what was actually checked --- */
 
 /**
- * How much of the agent's closing report ProofStack could read. Never a
+ * How much of the agent's closing report FlagForge AI could read. Never a
  * statement about whether the work succeeded — that is what verification is
  * for, and these two must not be confused.
  */
@@ -1629,7 +1629,7 @@ export type VerificationStatus =
 /** Who decided a check's outcome. A person's confirmation is real evidence. */
 export type VerificationSource = "proofStack" | "user";
 
-/** What ProofStack ran, and what it said. The only route to "completed". */
+/** What FlagForge AI ran, and what it said. The only route to "completed". */
 export interface VerificationResult {
   id: string;
   managerRequestId: string;
@@ -1685,7 +1685,7 @@ export type ManagerIntelligence =
   | "automatic"
   | "claudeCode"
   | "codexCli"
-  /** ProofStack's own planner. Always available, never uses an allowance. */
+  /** FlagForge AI's own planner. Always available, never uses an allowance. */
   | "deterministicOnly";
 
 export type ManagerModelPreference =
@@ -1763,7 +1763,7 @@ export interface ManagerBrainSession {
 }
 
 export interface BrainRuntimeChoice {
-  /** Null means ProofStack's own planner. */
+  /** Null means FlagForge AI's own planner. */
   runtimeId: string | null;
   reason: string;
   alternativeRuntimeId: string | null;
@@ -2087,7 +2087,7 @@ export interface DestructiveChangeAssessment {
 }
 
 /**
- * What ProofStack made of the request. `rawUserRequest` is kept beside the
+ * What FlagForge AI made of the request. `rawUserRequest` is kept beside the
  * refined objective and never overwritten by it.
  */
 export interface PromptRefinementResult {
@@ -2201,7 +2201,7 @@ export interface SwarmRunRecord {
  * Something the operator attached to the mission.
  *
  * A `url` is handed to the agents as text for them to fetch with their own
- * tools. ProofStack's binary makes no network call of its own.
+ * tools. FlagForge AI's binary makes no network call of its own.
  */
 export interface SwarmContextItem {
   kind: "path" | "url";
@@ -2433,7 +2433,7 @@ export interface ViewBounds {
  * An element picked in the built-in browser.
  *
  * Every field is text a web page chose. Rust bounds and strips it; nothing
- * here is a path, a command, or anything ProofStack resolves.
+ * here is a path, a command, or anything FlagForge AI resolves.
  */
 export interface DesignSelection {
   selector: string;
@@ -2526,7 +2526,7 @@ export interface TokenActivitySnapshot {
 
 /* --- provider accounts ---
  *
- * Several sign-ins per CLI. An account is a *directory* ProofStack creates and
+ * Several sign-ins per CLI. An account is a *directory* FlagForge AI creates and
  * names — never a credential it holds. See `accounts.rs`. */
 
 export interface ProviderAccount {
@@ -2583,7 +2583,7 @@ export type PluginAuthKind =
   /** Public service — no account, nothing stored. */
   | "none";
 
-/** Where a connection stands, as far as ProofStack can verify locally. */
+/** Where a connection stands, as far as FlagForge AI can verify locally. */
 export type ConnectionStatus =
   | "connected"
   | "expired"

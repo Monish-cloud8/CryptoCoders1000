@@ -267,7 +267,7 @@ export function ProviderAccounts({
             ) : (
               <div className="pacct__unsupported">
                 <p className="pacct__unsupported-text">
-                  {runtime.displayName} stores credentials at a fixed vendor location. ProofStack transparently utilizes your active system authentication.
+                  {runtime.displayName} stores credentials at a fixed vendor location. FlagForge AI transparently utilizes your active system authentication.
                 </p>
               </div>
             )}

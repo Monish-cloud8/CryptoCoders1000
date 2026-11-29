@@ -89,9 +89,9 @@ type ManagerPaneProps = {
 };
 
 /**
- * The ProofStack Manager: a conversation, not a form.
+ * The FlagForge AI Manager: a conversation, not a form.
  *
- * The user describes what they want in their own words. ProofStack works out
+ * The user describes what they want in their own words. FlagForge AI works out
  * the smallest useful team, writes each assignment, shows the plan inline, and
  * — once a person has approved it — starts the sessions and delivers every
  * prompt itself. Nobody copies a prompt out of here and pastes it anywhere.
@@ -164,7 +164,7 @@ export function ManagerPane({
   // A fresh conversation starts with a clean slate, including this.
   useEffect(() => setPollFailures(0), [configuration.id]);
 
-  // Names the stage the Manager is on. Never a percentage: ProofStack knows
+  // Names the stage the Manager is on. Never a percentage: FlagForge AI knows
   // which stage it reached and does not know how far through a model is.
   useEffect(() => {
     if (!view?.working) return;
@@ -396,7 +396,7 @@ export function ManagerPane({
           <span className="mcv__spacer" />
           {/* One active Manager source, described once, with no second line
               contradicting it — including no model chip when the thing planning
-              is ProofStack's own planner and there is no model. */}
+              is FlagForge AI's own planner and there is no model. */}
           <span className="mcv__chip" title={source.usageNote}>
             {source.label}
           </span>
@@ -491,7 +491,7 @@ export function ManagerPane({
               <MessageBubble
                 key={message.id}
                 message={message}
-                managerLabel={planningOnly ? "Commander" : "ProofStack Manager"}
+                managerLabel={planningOnly ? "Commander" : "FlagForge AI Manager"}
               >
                 {/* The plan renders inside the turn that announced it. */}
                 {/* The card belongs to the turn that proposed it. An older
@@ -617,7 +617,7 @@ export function ManagerPane({
             onStop={() => void handleStop()}
             onOpenSettings={() => setSettingsOpen(true)}
             onAttach={() => {
-              // A path, never a file's contents: ProofStack decides for itself
+              // A path, never a file's contents: FlagForge AI decides for itself
               // what it may read from a project.
               void pickProjectFolder().then((path) => {
                 if (path !== null) setDraft((current) => `${current}${path} `);
@@ -679,7 +679,7 @@ export function ManagerPane({
         </>
       ) : null}
 
-      {/* Manual mode: ProofStack sends nothing on its own, so every step an
+      {/* Manual mode: FlagForge AI sends nothing on its own, so every step an
           approved plan would otherwise take by itself gets a button here. */}
       {!planningOnly &&
       view.conversation.autonomyMode === "manual" &&

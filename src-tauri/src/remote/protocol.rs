@@ -1557,7 +1557,7 @@ mod tests {
         );
 
         let start = VoiceSessionStartPayload {
-            assistant_name: "ProofStack".into(),
+            assistant_name: "FlagForge AI".into(),
             instructions: "Be concise.".into(),
             context: Some("Focused workspace".into()),
             workspace_id: Some("ws_one".into()),
@@ -1565,7 +1565,7 @@ mod tests {
         assert_eq!(
             serde_json::to_value(start).unwrap(),
             serde_json::json!({
-                "assistantName": "ProofStack",
+                "assistantName": "FlagForge AI",
                 "instructions": "Be concise.",
                 "context": "Focused workspace",
                 "workspaceId": "ws_one"

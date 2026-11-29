@@ -758,11 +758,11 @@ function WorkspaceApp({ auth }: { auth: AuthController }) {
 
       const created = await createSaved(directory, draft);
       if (created === null) {
-        throw new Error("ProofStack could not create the Code workspace for this fix.");
+        throw new Error("FlagForge AI could not create the Code workspace for this fix.");
       }
       const opened = await openSaved(created.id);
       if (opened === null) {
-        throw new Error("ProofStack created the fix workspace but could not open it.");
+        throw new Error("FlagForge AI created the fix workspace but could not open it.");
       }
 
       const terminal = opened.configuration.terminals[0];
@@ -1195,7 +1195,7 @@ function WorkspaceApp({ auth }: { auth: AuthController }) {
       if (opened === null) {
         // The notice was already dismissed, so explain why the jump could not
         // complete rather than silently leaving the operator in place.
-        reportError("That workspace is no longer saved, so ProofStack could not open it.");
+        reportError("That workspace is no longer saved, so FlagForge AI could not open it.");
         return;
       }
       if (opened.configuration.productMode === "proofswarm") {
@@ -1220,7 +1220,7 @@ function WorkspaceApp({ auth }: { auth: AuthController }) {
   );
 
   // WKWebView turns a Mac trackpad pinch into browser/page zoom, which makes
-  // the entire desktop UI shrink or grow. ProofStack owns zoom inside specific
+  // the entire desktop UI shrink or grow. FlagForge AI owns zoom inside specific
   // surfaces (for example Swarm World), so suppress only the browser-level
   // magnification gesture. The event still propagates to those surfaces, where
   // ctrl+wheel pinch input can be interpreted as local camera zoom.
@@ -1792,7 +1792,7 @@ function WorkspaceApp({ auth }: { auth: AuthController }) {
       data-settings={view === "settings"}
     >
       <Titlebar
-        title="ProofStack"
+        title="FlagForge AI"
         sidebarHidden={layout.layout.sidebarCollapsed}
         onToggleSidebar={() =>
           layout.setSidebarCollapsed(!layout.layout.sidebarCollapsed)

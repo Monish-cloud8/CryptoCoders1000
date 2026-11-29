@@ -3,7 +3,7 @@
  * Dominik Koch (https://x.com/dominik-koch). The path geometry and the
  * motion-value animation are the library's, kept verbatim; the one change
  * is `items`, which takes ready-made nodes (the gate's agent tiles) instead
- * of image URLs, because ProofStack's orbit carries its own vector marks
+ * of image URLs, because FlagForge AI's orbit carries its own vector marks
  * rather than fetched images.
  *
  * Styles live in styles.css under `.orbit-*`, so the values answer to the

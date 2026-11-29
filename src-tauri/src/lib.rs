@@ -117,12 +117,12 @@ struct OpenedWorkspace {
     project: ProjectRecord,
 }
 
-/// ProofStack's own data folder. Nothing is ever written into a user project.
+/// FlagForge AI's own data folder. Nothing is ever written into a user project.
 fn app_data_file<R: tauri::Runtime>(app: &AppHandle<R>, name: &str) -> Result<PathBuf, String> {
     let dir = app
         .path()
         .app_data_dir()
-        .map_err(|e| format!("Could not resolve the ProofStack data folder: {e}"))?;
+        .map_err(|e| format!("Could not resolve the FlagForge AI data folder: {e}"))?;
     Ok(dir.join(name))
 }
 
@@ -149,7 +149,7 @@ async fn remote_access_enable(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "ProofStack data folder is unavailable.".to_string())?;
+        .map_err(|_| "FlagForge AI data folder is unavailable.".to_string())?;
     let config_root = root.clone();
     tauri::async_runtime::spawn_blocking(move || {
         remote::relay_client::enable(&config_root, relay_url, direct_port)
@@ -178,7 +178,7 @@ async fn remote_access_disable(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "ProofStack data folder is unavailable.".to_string())?;
+        .map_err(|_| "FlagForge AI data folder is unavailable.".to_string())?;
     remote::relay_client::disable(&root)?;
     let controller = app.state::<remote::supervisor::RemoteAccessController>();
     controller.shutdown().await;
@@ -192,7 +192,7 @@ fn remote_access_status(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "ProofStack data folder is unavailable.".to_string())?;
+        .map_err(|_| "FlagForge AI data folder is unavailable.".to_string())?;
     app.state::<remote::supervisor::RemoteAccessController>()
         .snapshot(&root)
 }
@@ -210,7 +210,7 @@ pub(crate) fn restart_remote_relay(app: &AppHandle) -> Result<(), String> {
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "ProofStack data folder is unavailable.".to_string())?;
+        .map_err(|_| "FlagForge AI data folder is unavailable.".to_string())?;
     let sessions = session_manager(app);
     let events = app
         .state::<std::sync::Arc<remote::events::EventHub>>()
@@ -249,7 +249,7 @@ async fn remote_access_create_pairing_v2(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "ProofStack data folder is unavailable.".to_string())?;
+        .map_err(|_| "FlagForge AI data folder is unavailable.".to_string())?;
     app.state::<remote::supervisor::RemoteAccessController>()
         .create_pairing_offer_v2(&root, client_name, desktop_name)
         .await
@@ -263,7 +263,7 @@ async fn remote_access_revoke_direct_device(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|_| "ProofStack data folder is unavailable.".to_string())?;
+        .map_err(|_| "FlagForge AI data folder is unavailable.".to_string())?;
     app.state::<remote::supervisor::RemoteAccessController>()
         .revoke_direct_device(&root, &device_id)
         .await
@@ -439,7 +439,7 @@ fn validate_project_path(raw: &str) -> Result<PathBuf, String> {
     }
 
     fs::read_dir(&canonical)
-        .map_err(|_| "ProofStack does not have permission to read that folder.".to_string())?;
+        .map_err(|_| "FlagForge AI does not have permission to read that folder.".to_string())?;
 
     Ok(canonical)
 }
@@ -691,7 +691,7 @@ fn open_project(app: AppHandle, path: String) -> Result<OpenedProject, String> {
     })
 }
 
-/// Removes a project from ProofStack and cascades through everything that hangs
+/// Removes a project from FlagForge AI and cascades through everything that hangs
 /// off it. The folder on disk is never read, moved or deleted here.
 #[tauri::command]
 fn forget_project(app: AppHandle, path: String) -> Result<Vec<ProjectRecord>, String> {
@@ -732,7 +732,7 @@ fn load_task_state(app: AppHandle, path: String) -> Result<ProjectTaskState, Str
     ))
 }
 
-/// Saves the single draft ProofStack keeps per project.
+/// Saves the single draft FlagForge AI keeps per project.
 #[tauri::command]
 fn save_task_draft(app: AppHandle, path: String, prompt: String) -> Result<TaskRequest, String> {
     let root = validate_project_path(&path)?;
@@ -1136,7 +1136,7 @@ fn provider_accounts(app: AppHandle) -> Result<ProviderAccountsView, String> {
 
 /// Adds an empty sign-in slot: a named directory and nothing else.
 ///
-/// The folder is created here but never filled by ProofStack — the CLI's own
+/// The folder is created here but never filled by FlagForge AI — the CLI's own
 /// `login` writes into it the first time a session runs under this account.
 #[tauri::command]
 fn add_provider_account(
@@ -1152,7 +1152,7 @@ fn add_provider_account(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|e| format!("Could not resolve the ProofStack data folder: {e}"))?;
+        .map_err(|e| format!("Could not resolve the FlagForge AI data folder: {e}"))?;
     std::fs::create_dir_all(accounts::directory(&root, &id))
         .map_err(|e| format!("Could not create the account folder: {e}"))?;
 
@@ -1192,7 +1192,7 @@ async fn login_provider_account(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|error| format!("Could not resolve the ProofStack data folder: {error}"))?;
+        .map_err(|error| format!("Could not resolve the FlagForge AI data folder: {error}"))?;
     let directory = accounts::checked_directory(&root, &account.id)
         .ok_or_else(|| "That saved account id is not valid.".to_string())?;
     std::fs::create_dir_all(&directory)
@@ -1358,7 +1358,7 @@ fn remove_provider_account(
     let root = app
         .path()
         .app_data_dir()
-        .map_err(|e| format!("Could not resolve the ProofStack data folder: {e}"))?;
+        .map_err(|e| format!("Could not resolve the FlagForge AI data folder: {e}"))?;
     let directory = accounts::checked_directory(&root, &account_id)
         .ok_or_else(|| "That saved account id is not valid.".to_string())?;
     with_workspace(&app, |workspace| {
@@ -1686,7 +1686,7 @@ fn prepare_launch<R: tauri::Runtime>(
 ///
 /// `working_directory` is empty for a worker, which means "the project". The
 /// Manager Brain passes its own request folder, which must be inside
-/// ProofStack's app data and must not be the project or anywhere under it.
+/// FlagForge AI's app data and must not be the project or anywhere under it.
 ///
 /// `pane_working_directory` is a directory the user chose for one saved pane
 /// — re-validated in `session::plan_launch`, never trusted here.
@@ -1713,7 +1713,7 @@ fn prepare_launch_in<R: tauri::Runtime>(
     // Revalidates the runtime, its executable and the project path every time,
     // however many panes are starting.
     // An explicit directory replaces the project's, and is checked to be one
-    // ProofStack owns rather than trusted because of where it came from.
+    // FlagForge AI owns rather than trusted because of where it came from.
     // A pane's own chosen directory rides along beside it and is re-validated
     // inside `plan_launch`.
     let launch_directory = if working_directory.as_os_str().is_empty() {
@@ -1724,7 +1724,7 @@ fn prepare_launch_in<R: tauri::Runtime>(
         let canonical_here = fs::canonicalize(working_directory)
             .map_err(|_| "The Manager's folder could not be reached.".to_string())?;
         if !canonical_here.starts_with(&canonical_owned) {
-            return Err("That is not a folder ProofStack owns.".to_string());
+            return Err("That is not a folder FlagForge AI owns.".to_string());
         }
         // And never the project, nor anywhere inside it.
         let project_root = PathBuf::from(&project.canonical_path);
@@ -1764,7 +1764,7 @@ fn prepare_launch_in<R: tauri::Runtime>(
             &project.id,
             task_id.as_deref().unwrap_or(""),
             agent_role,
-            // ProofStack routes no model here: the CLI chooses its own.
+            // FlagForge AI routes no model here: the CLI chooses its own.
             None,
             runtime_id,
             plan.runtime_version.as_deref().unwrap_or(""),
@@ -2569,7 +2569,7 @@ fn workspace_sessions(
  * every one of those is looked up here from what was saved and approved.
  */
 
-/// How long a CLI must be quiet, after printing something, before ProofStack
+/// How long a CLI must be quiet, after printing something, before FlagForge AI
 /// treats it as ready for typed input. Never the only gate — the user can
 /// always send the assignment themselves.
 const CLI_QUIET_MS: u64 = 1_500;
@@ -2691,7 +2691,7 @@ fn build_manager_plan(
         .iter()
         .find(|project| project.id == configuration.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
 
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(&root, &trimmed, &ContextLimits::default());
@@ -2811,7 +2811,7 @@ struct ManagerTaskEdit {
     terminal_configuration_id: Option<String>,
 }
 
-/// Everything ProofStack made of one request, built the same way everywhere.
+/// Everything FlagForge AI made of one request, built the same way everywhere.
 ///
 /// The only place a refinement is created, so a plan, a retry and a fallback
 /// can never disagree about what the request meant or which files it wants.
@@ -2883,7 +2883,7 @@ fn satisfied_dependencies(
             let owned: Vec<verify::VerificationResult> = results.into_iter().cloned().collect();
             manager::dependency_satisfied(
                 task.status,
-                // A report *record* exists, which means ProofStack watched the
+                // A report *record* exists, which means FlagForge AI watched the
                 // implementation phase end and wrote down what it could read.
                 // Whether that report said anything useful is a separate
                 // question, and not one that should strand the whole plan: a
@@ -3016,7 +3016,7 @@ fn update_manager_task(
                 .is_some_and(|entry| entry.supported_reasoning_levels.contains(&level));
             if !supported {
                 return Err(
-                    "That runtime does not document a reasoning control ProofStack can use."
+                    "That runtime does not document a reasoning control FlagForge AI can use."
                         .to_string(),
                 );
             }
@@ -3276,7 +3276,7 @@ async fn launch_manager_agent(
             maximum_concurrent: maximum,
             // A worker's bytes still go to its own terminal, and still go
             // nowhere near disk. The bounded in-memory copy exists for two
-            // things ProofStack cannot do honestly without it: notice that the
+            // things FlagForge AI cannot do honestly without it: notice that the
             // CLI is sitting on a permission prompt rather than working, and
             // read the closing report the assignment asked the agent to write.
             // Everything taken from it is scrubbed before it is stored.
@@ -3443,7 +3443,7 @@ fn dispatch_manager_prompt(
     // perfectly and never sent. The paste brackets tell the composer this is
     // pasted content, and the Enter that follows on its own is the keystroke
     // that submits it. No other key is ever sent: a permission prompt is
-    // answered by the person, not by ProofStack.
+    // answered by the person, not by FlagForge AI.
     let written_at = store::now_millis();
     let mut submit_status_now = execute::SubmitStatus::WritingPrompt;
     for step in execute::submission_steps(&task.routing.selected_runtime_id, &task.generated_prompt)
@@ -3661,19 +3661,19 @@ fn manager_state(
 /* --- the CLI Manager Brain ---
  *
  * One dedicated planning session per request. It is started with the whole
- * planning assignment already on its command line, so ProofStack never writes a
+ * planning assignment already on its command line, so FlagForge AI never writes a
  * byte into it: the Manager session is the only session in the app that receives
  * no input at all. It cannot start a worker, and it cannot dispatch a prompt —
  * those go through `launch_manager_agent` and `dispatch_manager_prompt`, which
  * only ever read an approved, saved graph.
  */
 
-/// How long a Manager session may run before ProofStack stops waiting. Bounded,
+/// How long a Manager session may run before FlagForge AI stops waiting. Bounded,
 /// so a CLI that hangs on a login screen does not wait forever.
 const BRAIN_TIMEOUT_MS: u64 = 10 * 60 * 1000;
 
 /// Phrases either CLI prints when it cannot proceed without the user. Matched
-/// only to *report* the state — ProofStack never answers one of these.
+/// only to *report* the state — FlagForge AI never answers one of these.
 const AUTH_MARKERS: &[&str] = &[
     "please log in",
     "please run `claude login`",
@@ -3693,7 +3693,7 @@ const AUTH_MARKERS: &[&str] = &[
 /// seen before. Every freshly launched Codex and Claude Code opens on a trust
 /// dialog, which prints and then goes quiet — exactly what a ready composer
 /// looks like from outside. Pasting an assignment there loses the assignment
-/// and lets ProofStack's own carriage return answer the question, which is the
+/// and lets FlagForge AI's own carriage return answer the question, which is the
 /// one thing it must never do.
 const PERMISSION_MARKERS: &[&str] = &[
     "do you trust",
@@ -3713,7 +3713,7 @@ const HALT_MARKERS: &[&str] = &["press enter to continue", "enter to confirm"];
 ///
 /// A question by itself is only a sentence, and the same sentence turns up in
 /// documentation, in a diff, in a grep hit and — for a squad working on
-/// ProofStack — in this very file. A live prompt is the only place the choices
+/// FlagForge AI — in this very file. A live prompt is the only place the choices
 /// appear with it.
 const CHOICE_MARKERS: &[&str] = &["1. yes", "1) yes", "y/n", "yes/no"];
 
@@ -3776,13 +3776,13 @@ fn manager_root_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> Result<PathBuf, St
     let dir = app
         .path()
         .app_data_dir()
-        .map_err(|e| format!("Could not resolve the ProofStack data folder: {e}"))?;
+        .map_err(|e| format!("Could not resolve the FlagForge AI data folder: {e}"))?;
     Ok(brain::manager_root(&dir))
 }
 
 /// Creates this request's own directory and writes the two files the CLI is
 /// given. Nothing else is ever placed there, and the directory name is checked
-/// rather than trusted even though ProofStack generated it.
+/// rather than trusted even though FlagForge AI generated it.
 fn prepare_request_directory(
     app: &AppHandle,
     request_id: &str,
@@ -3830,7 +3830,7 @@ struct ManagerBrainOptions {
     /// The tier planning would use, and why.
     recommended_tier: classify::ModelTier,
     tier_reasons: Vec<String>,
-    /// The model ProofStack could actually name to that runtime, if any.
+    /// The model FlagForge AI could actually name to that runtime, if any.
     recommended_model_id: Option<String>,
     /// Always exactly this. Said before the user spends anything.
     usage_notice: String,
@@ -3862,7 +3862,7 @@ fn manager_brain_options(
         .iter()
         .find(|project| project.id == configuration.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
     let trimmed = user_request.trim().to_string();
     let (classification, chars) = if trimmed.len() >= 12 {
         let root = validate_project_path(&project.canonical_path)?;
@@ -3894,9 +3894,9 @@ fn manager_brain_options(
 
     Ok(ManagerBrainOptions {
         usage_notice: match choice.runtime_id.as_deref() {
-            Some(_) => "This starts one Claude Code or Codex CLI session using your signed-in account allowance. ProofStack does not require an API key and does not charge model usage itself."
+            Some(_) => "This starts one Claude Code or Codex CLI session using your signed-in account allowance. FlagForge AI does not require an API key and does not charge model usage itself."
                 .to_string(),
-            None => "ProofStack's own planner runs locally and uses no account allowance."
+            None => "FlagForge AI's own planner runs locally and uses no account allowance."
                 .to_string(),
         },
         api_key_notice: API_KEY_NOTICE.to_string(),
@@ -4036,7 +4036,7 @@ async fn launch_brain_session(
         .iter()
         .find(|project| project.id == proposal.request.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
 
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(
@@ -4088,7 +4088,7 @@ async fn launch_brain_session(
     let prompt = brain::render_planning_prompt(&package, probe.transport, &paths.proposal_file);
     if prompt.len() > models::MAX_MANAGER_PROMPT_BYTES {
         return Err(
-            "This project needs more context than ProofStack can send in one planning request. Use ProofStack's own planner, or narrow the request."
+            "This project needs more context than FlagForge AI can send in one planning request. Use FlagForge AI's own planner, or narrow the request."
                 .to_string(),
         );
     }
@@ -4150,7 +4150,7 @@ async fn launch_brain_session(
             rows: 40,
             maximum_concurrent: session::machine_session_capacity(),
             extra_environment: Vec::new(),
-            // The only session ProofStack keeps a copy of, because one CLI
+            // The only session FlagForge AI keeps a copy of, because one CLI
             // answers on stdout rather than into a file.
             capture_output: true,
             // And the only session nothing is ever written to: its request is
@@ -4419,7 +4419,7 @@ fn advance_brain_session(
         session.status = brain::ManagerBrainSessionStatus::AuthenticationRequired;
         session.failure_code = Some(brain::BrainFailureCode::AuthenticationRequired);
         session.failure_summary = Some(
-            "The Manager CLI needs you to sign in. Open the Manager terminal and log in there — ProofStack never does this for you."
+            "The Manager CLI needs you to sign in. Open the Manager terminal and log in there — FlagForge AI never does this for you."
                 .to_string(),
         );
         return persist_brain_session(app, session);
@@ -4483,7 +4483,7 @@ fn advance_brain_session(
             // deliberately has no pane, so that advice sent people looking for
             // something that does not exist.
             session.failure_summary = Some(
-                "The Manager's own CLI session ended without answering, so ProofStack planned this itself. The plan below is ProofStack's own."
+                "The Manager's own CLI session ended without answering, so FlagForge AI planned this itself. The plan below is FlagForge AI's own."
                     .to_string(),
             );
             session.ended_at = Some(store::now_millis());
@@ -4573,7 +4573,7 @@ fn process_brain_proposal(
         .iter()
         .find(|project| project.id == request.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(&root, &request.user_request, &ContextLimits::default());
     let classification = classify::classify(&request.user_request, &context);
@@ -4654,7 +4654,7 @@ fn process_brain_proposal(
             },
             if usable {
                 format!(
-                    "Version {version_number}: {} agents proposed, {repairs} adjustment{} by ProofStack.",
+                    "Version {version_number}: {} agents proposed, {repairs} adjustment{} by FlagForge AI.",
                     graph.tasks.len(),
                     if repairs == 1 { "" } else { "s" }
                 )
@@ -4764,7 +4764,7 @@ async fn retry_manager_brain(
         + 1;
     if attempt > brain::MAX_BRAIN_ATTEMPTS {
         return Err(
-            "The Manager has already tried as often as ProofStack allows. Use ProofStack's own planner, or start a new request."
+            "The Manager has already tried as often as FlagForge AI allows. Use FlagForge AI's own planner, or start a new request."
                 .to_string(),
         );
     }
@@ -4808,7 +4808,7 @@ async fn retry_manager_brain(
         .iter()
         .find(|project| project.id == request.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
     let configuration = configuration_for(&workspace, &request.workspace_configuration_id)?;
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(&root, &request.user_request, &ContextLimits::default());
@@ -4838,7 +4838,7 @@ async fn retry_manager_brain(
     Ok(())
 }
 
-/// Abandons the CLI plan and keeps ProofStack's own. Always available.
+/// Abandons the CLI plan and keeps FlagForge AI's own. Always available.
 #[tauri::command]
 async fn use_deterministic_plan(app: AppHandle, request_id: String) -> Result<(), String> {
     cancel_manager_brain(app.clone(), request_id.clone()).await?;
@@ -4850,7 +4850,7 @@ async fn use_deterministic_plan(app: AppHandle, request_id: String) -> Result<()
         .iter()
         .find(|project| project.id == request.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
     let configuration = configuration_for(&workspace, &request.workspace_configuration_id)?;
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(&root, &request.user_request, &ContextLimits::default());
@@ -4874,7 +4874,7 @@ async fn use_deterministic_plan(app: AppHandle, request_id: String) -> Result<()
             &request_id,
             None,
             brain::ManagerBrainEventType::DeterministicFallbackUsed,
-            "ProofStack's own planner made this plan.".to_string(),
+            "FlagForge AI's own planner made this plan.".to_string(),
             0,
         ));
         Ok(())
@@ -4945,7 +4945,7 @@ async fn cancel_manager_brain(app: AppHandle, request_id: String) -> Result<(), 
  * is checked exactly as before.
  */
 
-/// The longest message ProofStack will accept. Comfortably enough for a pasted
+/// The longest message FlagForge AI will accept. Comfortably enough for a pasted
 /// stack trace, and bounded so a runaway paste cannot fill the workspace file.
 const MAX_MESSAGE_CHARS: usize = 24_000;
 
@@ -4968,7 +4968,7 @@ struct ConversationView {
     allocation: Option<execute::AllocationPlan>,
     /// Exact ProofSwarm snapshot currently on screen, including its version.
     swarm_proposal: Option<manager::SwarmProposalRecord>,
-    /// True while ProofStack is genuinely waiting on the Manager to answer.
+    /// True while FlagForge AI is genuinely waiting on the Manager to answer.
     working: bool,
 }
 
@@ -5242,7 +5242,7 @@ async fn answer_status_query(
             let stopped = sessions.stop_sessions(&ids, &events).len();
             cancel_manager_request(app.clone(), request_id.clone())?;
             vec![format!(
-                "Stopped {stopped} running agent session{}. Nothing further will be sent. Whatever they already changed in your project is still there — ProofStack does not undo an agent's work.",
+                "Stopped {stopped} running agent session{}. Nothing further will be sent. Whatever they already changed in your project is still there — FlagForge AI does not undo an agent's work.",
                 if stopped == 1 { "" } else { "s" }
             )]
         }
@@ -5371,7 +5371,7 @@ async fn answer_status_query(
                         .to_string(),
                 ]
             } else {
-                let mut lines = vec!["What ProofStack actually ran:".to_string()];
+                let mut lines = vec!["What FlagForge AI actually ran:".to_string()];
                 for result in results {
                     lines.push(format!(
                         "· {} — {:?}. {}",
@@ -5530,7 +5530,7 @@ async fn send_manager_message(
             conversation.active_request_id.as_deref(),
             conversation::MessageAuthor::System,
             conversation::ConversationMessageType::Warning,
-            "Something in that message looked like a credential, so ProofStack replaced it before storing or sending anything.",
+            "Something in that message looked like a credential, so FlagForge AI replaced it before storing or sending anything.",
             1,
         ));
     }
@@ -5938,7 +5938,7 @@ fn terminal_states(
                     {
                         execute::TerminalState::NeedsAttention
                     }
-                    // A live session ProofStack did not start for this request
+                    // A live session FlagForge AI did not start for this request
                     // is somebody's work, whoever started it.
                     _ => execute::TerminalState::Busy,
                 }
@@ -6473,7 +6473,7 @@ fn swarm_repository(
         .projects
         .iter()
         .find(|entry| entry.id == proposal.request.project_id)
-        .ok_or_else(|| "That proposal's project is no longer in ProofStack.".to_string())?;
+        .ok_or_else(|| "That proposal's project is no longer in FlagForge AI.".to_string())?;
     let selected = validate_project_path(&project.canonical_path)?;
     worktrees::repository_root(&selected)
 }
@@ -6511,7 +6511,7 @@ fn swarm_workspace_state(
 }
 
 /// Records the person's exact decision to use the displayed HEAD while their
-/// primary checkout is dirty. ProofStack never changes those files itself.
+/// primary checkout is dirty. FlagForge AI never changes those files itself.
 #[tauri::command]
 fn acknowledge_swarm_dirty_checkout(
     app: AppHandle,
@@ -7272,7 +7272,7 @@ fn launch_swarm_blocking(
         .iter()
         .find(|entry| entry.id == proposal.request.project_id)
         .cloned()
-        .ok_or_else(|| "That project is no longer in ProofStack.".to_string())?;
+        .ok_or_else(|| "That project is no longer in FlagForge AI.".to_string())?;
     ensure_swarm_capacity(app, agents.len())?;
     let mut started_session_ids = Vec::with_capacity(agents.len());
     for agent in &mut agents {
@@ -7412,7 +7412,7 @@ struct SquadLaunchSpec {
     members: Vec<SquadMemberSpec>,
 }
 
-/// The roles a squad may be made of: this role name, this ProofStack role.
+/// The roles a squad may be made of: this role name, this FlagForge AI role.
 ///
 /// Only the names are Rust's — the renderer cannot invent a role. The *counts*
 /// are the wizard's, because the presets are 5, 10 and 15 and pinning one
@@ -7491,7 +7491,7 @@ fn validate_squad_model_selections(members: &[SquadMemberSpec]) -> Result<(), St
         if !catalogs.contains_key(&member.runtime_id) {
             let catalog = squad_model_catalog(&member.runtime_id).map_err(|_| {
                 format!(
-                    "ProofStack could not verify the selected model for {}. Refresh its model list and try again.",
+                    "FlagForge AI could not verify the selected model for {}. Refresh its model list and try again.",
                     member.runtime_id
                 )
             })?;
@@ -7546,7 +7546,7 @@ fn squad_roles(members: &[SquadMemberSpec]) -> Result<Vec<manager::ManagerRole>,
     }
     if roles.len() > workspaces::max_terminals() as usize {
         return Err(format!(
-            "A squad of {} needs {} terminals, and ProofStack runs at most {} at once.",
+            "A squad of {} needs {} terminals, and FlagForge AI runs at most {} at once.",
             roles.len(),
             roles.len(),
             workspaces::max_terminals(),
@@ -7617,7 +7617,7 @@ fn create_squad_boards(
     ] {
         boards_root = boards_root.join(component);
         fs::create_dir_all(&boards_root)
-            .map_err(|_| "ProofStack could not create the boards folder.".to_string())?;
+            .map_err(|_| "FlagForge AI could not create the boards folder.".to_string())?;
         boards_root = contained(&boards_root)?;
     }
     let mut board_dirs = Vec::with_capacity(handles.len());
@@ -7627,7 +7627,7 @@ fn create_squad_boards(
         // message of the run is a file write into a directory that exists
         // instead of a directory that has to be created first.
         fs::create_dir_all(board.join(swarm::OUTBOX_DIR))
-            .map_err(|_| format!("ProofStack could not create {handle}'s board folder."))?;
+            .map_err(|_| format!("FlagForge AI could not create {handle}'s board folder."))?;
         board_dirs.push(contained(&board)?.to_string_lossy().into_owned());
     }
     Ok((boards_root.to_string_lossy().into_owned(), board_dirs))
@@ -7721,12 +7721,12 @@ fn launch_squad_blocking(
         .iter()
         .find(|entry| entry.id == configuration.project_id)
         .cloned()
-        .ok_or_else(|| "That ProofSwarm's project is no longer in ProofStack.".to_string())?;
+        .ok_or_else(|| "That ProofSwarm's project is no longer in FlagForge AI.".to_string())?;
     let root = fs::canonicalize(&project.canonical_path)
         .map_err(|_| format!("{}'s folder can no longer be read.", project.name))?;
     // The renderer sends a folder; only one that resolves inside this
     // ProofSwarm's own project is ever spawned in, so a squad cannot be
-    // pointed at somewhere ProofStack was never given.
+    // pointed at somewhere FlagForge AI was never given.
     let cwd = validate_project_path(&spec.cwd)?;
     if !cwd.starts_with(&root) {
         return Err(format!(
@@ -7745,7 +7745,7 @@ fn launch_squad_blocking(
             .ok_or_else(|| format!("`{}` is not a supported runtime.", member.runtime_id))?;
         // The same stance `session::plan_launch` takes for a ProofSpace pane:
         // `Unverified` launches. It means the executable is there and runnable
-        // but ProofStack could not confirm a sign-in state — usually because
+        // but FlagForge AI could not confirm a sign-in state — usually because
         // the CLI documents no status command. Refusing it would make every
         // such agent unlaunchable in a squad over a question its own first
         // screen answers.
@@ -8146,7 +8146,7 @@ async fn restart_squad_agent(
             session_manager(&restart_app)
                 .stop_session(session_id, &session_events(&restart_app))
                 .map_err(|_| {
-                    "This agent's previous process has not ended yet, so ProofStack did not start a second one. Try again in a moment."
+                    "This agent's previous process has not ended yet, so FlagForge AI did not start a second one. Try again in a moment."
                         .to_string()
                 })?;
         }
@@ -8219,7 +8219,7 @@ fn search_project_paths(
         .projects
         .iter()
         .find(|entry| entry.id == project_id)
-        .ok_or_else(|| "That project is no longer in ProofStack.".to_string())?;
+        .ok_or_else(|| "That project is no longer in FlagForge AI.".to_string())?;
     let root = validate_project_path(&project.canonical_path)?;
     files::search_paths(&root, &query, limit.clamp(1, 200))
 }
@@ -9058,7 +9058,7 @@ fn advance_swarm_blocking(
                     .cloned()
                     .collect();
                 let notice = format!(
-                    "The terminal produced output faster than ProofStack could ingest it. {dropped} character{} have rolled out of this pane's capture buffer so far, {lost} of them before they could be read; the retained tail follows as separate raw output.",
+                    "The terminal produced output faster than FlagForge AI could ingest it. {dropped} character{} have rolled out of this pane's capture buffer so far, {lost} of them before they could be read; the retained tail follows as separate raw output.",
                     if dropped == 1 { "" } else { "s" },
                 );
                 let recorded = swarm::raw_agent_messages(
@@ -9349,7 +9349,7 @@ fn advance_swarm_blocking(
                 Vec::new(),
                 "Swarm recovered after app restart",
                 format!(
-                    "ProofStack could not reattach {} terminal pane(s) after restart: {}. Their status was changed to Exited; restart any agent that still has work to do.",
+                    "FlagForge AI could not reattach {} terminal pane(s) after restart: {}. Their status was changed to Exited; restart any agent that still has work to do.",
                     recovered_agents.len(),
                     recovered_agents.join(", ")
                 ),
@@ -9531,7 +9531,7 @@ fn advance_swarm_blocking(
                         }
                     })
                     .unwrap_or_else(|| "User".to_string());
-                // A ProofStack skill action is already a complete command.
+                // A FlagForge AI skill action is already a complete command.
                 // Keep it unwrapped so `type_into_pane` can resolve it before
                 // choosing the provider branch; ordinary squad messages keep
                 // the readable envelope that gives the recipient context.
@@ -10848,7 +10848,7 @@ async fn answer_clarification(
         .iter()
         .find(|entry| entry.id == question_id)
         .cloned()
-        .ok_or_else(|| "That question is not one ProofStack asked.".to_string())?;
+        .ok_or_else(|| "That question is not one FlagForge AI asked.".to_string())?;
 
     // Ownership by identity, not by what the renderer claimed.
     if stored.conversation_id != conversation.id {
@@ -10921,7 +10921,7 @@ async fn answer_clarification(
             Some(&request_id),
             conversation::MessageAuthor::System,
             conversation::ConversationMessageType::Warning,
-            "Something in that answer looked like a credential, so ProofStack replaced it before storing it.",
+            "Something in that answer looked like a credential, so FlagForge AI replaced it before storing it.",
             1,
         ));
     }
@@ -10987,7 +10987,7 @@ async fn answer_clarification(
 /// that makes the answer safe is checked here: that the row exists, that it
 /// belongs to this conversation's own live request, that its assignment is
 /// really in that request's plan, that it is a manual check rather than a
-/// command ProofStack ran, and that it has not already been decided. One
+/// command FlagForge AI ran, and that it has not already been decided. One
 /// confirmation settles exactly one criterion — never the rest.
 #[tauri::command]
 async fn confirm_verification_criterion(
@@ -11005,7 +11005,7 @@ async fn confirm_verification_criterion(
         .iter()
         .find(|entry| entry.criterion_id == criterion_id)
         .cloned()
-        .ok_or_else(|| "That is not a check ProofStack is waiting on.".to_string())?;
+        .ok_or_else(|| "That is not a check FlagForge AI is waiting on.".to_string())?;
 
     // Ownership by identity, never by what the renderer claimed. Every reason
     // this id might not be theirs to answer lives in one testable function.
@@ -11114,7 +11114,7 @@ async fn rebuild_plan(
         .iter()
         .find(|project| project.id == request.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
 
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(&root, &request.user_request, &ContextLimits::default());
@@ -11451,7 +11451,7 @@ fn narrate_brain(
                 }
                 if !latest.comparison.reconciliation_actions.is_empty() {
                     lines.push(format!(
-                        "I adjusted the plan where it did not meet ProofStack's rules: {}",
+                        "I adjusted the plan where it did not meet FlagForge AI's rules: {}",
                         latest
                             .comparison
                             .reconciliation_actions
@@ -11477,7 +11477,7 @@ fn narrate_brain(
                     conversation::MessageAuthor::System,
                     conversation::ConversationMessageType::Failure,
                     format!(
-                        "The Manager's plan could not be used, so ProofStack's own plan is shown instead. {}",
+                        "The Manager's plan could not be used, so FlagForge AI's own plan is shown instead. {}",
                         latest.validation.errors.join(" ")
                     ),
                     messages.len(),
@@ -11597,7 +11597,7 @@ async fn pump_dispatch(
                     conversation,
                     &request_id,
                     &format!(
-                        "“{}” requires attention: its CLI is asking you something in its own terminal. Open it and answer there — ProofStack never answers one of these for you, so nothing has been sent.",
+                        "“{}” requires attention: its CLI is asking you something in its own terminal. Open it and answer there — FlagForge AI never answers one of these for you, so nothing has been sent.",
                         task.title
                     ),
                     index + messages.len(),
@@ -11657,11 +11657,11 @@ async fn pump_dispatch(
  *
  * Everything below exists to keep one sentence true: a process exiting is not
  * a result. What ends an assignment here is the implementation phase stopping;
- * what *finishes* one is a check ProofStack ran itself.
+ * what *finishes* one is a check FlagForge AI ran itself.
  */
 
 /// How long a worker's CLI must be quiet after its prompt was submitted before
-/// ProofStack treats the implementation phase as over.
+/// FlagForge AI treats the implementation phase as over.
 ///
 /// Long on purpose. A coding agent goes quiet for a while mid-task while it
 /// thinks or waits on a build, so a short window would call a working agent
@@ -11755,7 +11755,7 @@ async fn pump_execution(
         let captured = sessions.captured_output(&session_id);
 
         // A CLI waiting on its own permission prompt is not working, and saying
-        // it is would be the most misleading thing on the screen. ProofStack
+        // it is would be the most misleading thing on the screen. FlagForge AI
         // reports it and does nothing else — the answer is the user's.
         if live {
             if let Some((output, _)) = captured.as_ref() {
@@ -11765,7 +11765,7 @@ async fn pump_execution(
                         conversation,
                         &request_id,
                         &format!(
-                            "“{}” requires permission. Open its terminal to answer — ProofStack never answers a CLI's permission prompt for you.",
+                            "“{}” requires permission. Open its terminal to answer — FlagForge AI never answers a CLI's permission prompt for you.",
                             task.title
                         ),
                         index + messages.len(),
@@ -11891,7 +11891,7 @@ const VISIBLE_TAIL_CHARS: usize = 1_500;
 /// Sequences that mean everything before them is off screen.
 const SCREEN_CLEARS: &[&str] = &["\x1b[2J", "\x1b[3J", "\x1b[?1049h", "\x1b[?1049l"];
 
-/// What a session is showing right now, as far as ProofStack can tell.
+/// What a session is showing right now, as far as FlagForge AI can tell.
 fn tail_of(output: &str) -> String {
     // A clear is exact where the character count is only approximate, so it
     // wins when the CLI emits one. Claude Code does; Codex repaints instead.
@@ -11914,7 +11914,7 @@ fn tail_of(output: &str) -> String {
 /// Records the checks for one assignment and runs the automatic ones.
 ///
 /// The rows are written first, as `running`, so the screen shows what is being
-/// checked while it happens. The commands themselves are ProofStack's own
+/// checked while it happens. The commands themselves are FlagForge AI's own
 /// detected ones and go through [`verify::runnable`] before anything is
 /// spawned — an agent's output never becomes a command.
 fn start_verification(
@@ -11937,7 +11937,7 @@ fn start_verification(
         .iter()
         .find(|project| project.id == request.project_id)
         .cloned()
-        .ok_or_else(|| "That workspace's project is not in ProofStack.".to_string())?;
+        .ok_or_else(|| "That workspace's project is not in FlagForge AI.".to_string())?;
     let root = validate_project_path(&project.canonical_path)?;
     let context = context::build(&root, &request.user_request, &ContextLimits::default());
 
@@ -12113,7 +12113,7 @@ async fn final_report(
         .collect();
     if claims.is_empty() {
         lines.push(
-            "Files changed: the agents did not report a file list ProofStack could read. Open their terminals, or check `git status`."
+            "Files changed: the agents did not report a file list FlagForge AI could read. Open their terminals, or check `git status`."
                 .to_string(),
         );
     } else {
@@ -12559,7 +12559,7 @@ fn list_workspace_configurations(
 }
 
 /// Saves a terminal grid for a project. The path is revalidated and the project
-/// recorded first, so a configuration can never point at a folder ProofStack
+/// recorded first, so a configuration can never point at a folder FlagForge AI
 /// cannot reach. Nothing is executed and the folder itself is left untouched.
 #[tauri::command]
 fn create_workspace_configuration(
@@ -12582,7 +12582,7 @@ fn create_workspace_configuration(
 ///
 /// The renderer may name the workspace and the agent that pane should offer,
 /// and nothing else: `workspaces::add_terminal` mints the id, the position and
-/// the name, and refuses a runtime ProofStack does not know how to launch.
+/// the name, and refuses a runtime FlagForge AI does not know how to launch.
 /// Creating a pane starts no process — the pane arrives with a Start button,
 /// exactly like one the setup wizard created.
 #[tauri::command]
@@ -12734,7 +12734,7 @@ fn exact_artifact_removal(
 ) -> Result<Option<ExactArtifactRemoval>, String> {
     if path.parent() != Some(root) {
         return Err(format!(
-            "The stored {label} path is not an exact child of ProofStack's managed folder. Nothing was deleted."
+            "The stored {label} path is not an exact child of FlagForge AI's managed folder. Nothing was deleted."
         ));
     }
     let metadata = match fs::symlink_metadata(&path) {
@@ -12751,7 +12751,7 @@ fn exact_artifact_removal(
     }
     if !metadata.is_dir() {
         return Err(format!(
-            "The {label} is not a regular ProofStack artifact. Nothing was deleted."
+            "The {label} is not a regular FlagForge AI artifact. Nothing was deleted."
         ));
     }
     let root = fs::canonicalize(root)
@@ -12760,7 +12760,7 @@ fn exact_artifact_removal(
         .map_err(|error| format!("The {label} could not be inspected: {error}"))?;
     if resolved.parent() != Some(root.as_path()) {
         return Err(format!(
-            "The {label} resolves outside ProofStack's managed folder. Nothing was deleted."
+            "The {label} resolves outside FlagForge AI's managed folder. Nothing was deleted."
         ));
     }
     Ok(Some(ExactArtifactRemoval {
@@ -12786,7 +12786,7 @@ fn safe_artifact_component(value: &str, label: &str) -> Result<(), String> {
             .all(|character| character.is_ascii_alphanumeric() || matches!(character, '_' | '-'))
     {
         return Err(format!(
-            "The stored {label} identity is not one ProofStack can safely remove. Nothing was deleted."
+            "The stored {label} identity is not one FlagForge AI can safely remove. Nothing was deleted."
         ));
     }
     Ok(())
@@ -13110,7 +13110,7 @@ fn delete_workspace_configuration_locked(
         // a record the operator can retry is worth more than a tidy list, and
         // the message says what actually happened rather than claiming nothing did.
         return Err(
-            "ProofStack signalled this workspace's processes but could not confirm they all ended, so the workspace was kept. Try deleting it again."
+            "FlagForge AI signalled this workspace's processes but could not confirm they all ended, so the workspace was kept. Try deleting it again."
                 .to_string(),
         );
     }
@@ -13150,7 +13150,7 @@ fn open_workspace_configuration(app: AppHandle, id: String) -> Result<OpenedWork
             .iter()
             .find(|project| project.id == configuration.project_id)
             .cloned()
-            .ok_or_else(|| "That workspace's project is no longer in ProofStack.".to_string())?;
+            .ok_or_else(|| "That workspace's project is no longer in FlagForge AI.".to_string())?;
         Ok(OpenedWorkspace {
             configuration,
             project,
@@ -13172,7 +13172,7 @@ fn open_proofswarm_workspace(
             .iter()
             .find(|project| project.id == project_id)
             .cloned()
-            .ok_or_else(|| "That project is no longer in ProofStack.".to_string())?;
+            .ok_or_else(|| "That project is no longer in FlagForge AI.".to_string())?;
         Ok(OpenedWorkspace {
             configuration,
             project,
@@ -13554,7 +13554,7 @@ fn connect_custom_plugin(
 /// The recorded root of a project, by id.
 ///
 /// Every editor command goes through this rather than accepting a folder from
-/// the renderer, so the jail is anchored to a project ProofStack itself
+/// the renderer, so the jail is anchored to a project FlagForge AI itself
 /// recorded — not to whatever path a message happened to carry.
 fn project_root(app: &AppHandle, project_id: &str) -> Result<PathBuf, String> {
     let workspace = load_workspace(app)?;
@@ -15423,12 +15423,12 @@ fn recover_automations(app: &AppHandle) {
             if run.status.is_live() {
                 run.status = automations::AutomationRunStatus::Failed;
                 run.failure_reason =
-                    Some("ProofStack stopped while this run was executing.".to_string());
+                    Some("FlagForge AI stopped while this run was executing.".to_string());
                 run.finished_at = Some(now);
                 run.push_event(
                     now,
                     "finished",
-                    "ProofStack stopped while this run was executing, so it ends here rather than pretending to continue.",
+                    "FlagForge AI stopped while this run was executing, so it ends here rather than pretending to continue.",
                     None,
                 );
                 changed = true;
@@ -16739,7 +16739,7 @@ fn create_proofcheck_workspace_for_project(
         .projects
         .into_iter()
         .find(|project| project.id == project_id)
-        .ok_or_else(|| "That project is no longer in ProofStack.".to_string())?
+        .ok_or_else(|| "That project is no longer in FlagForge AI.".to_string())?
         .canonical_path;
     create_proofcheck_workspace(app, name, directory)
 }
@@ -17433,14 +17433,14 @@ pub fn run() {
                 let show_item = tauri::menu::MenuItem::with_id(
                     app,
                     "show",
-                    "Show ProofStack",
+                    "Show FlagForge AI",
                     true,
                     None::<&str>,
                 )?;
                 let quit_item = tauri::menu::MenuItem::with_id(
                     app,
                     "quit",
-                    "Quit ProofStack",
+                    "Quit FlagForge AI",
                     true,
                     None::<&str>,
                 )?;
@@ -17451,7 +17451,7 @@ pub fn run() {
                     .icon(icon)
                     .icon_as_template(false)
                     .show_menu_on_left_click(false)
-                    .tooltip("ProofStack")
+                    .tooltip("FlagForge AI")
                     .on_menu_event(|app, event| {
                         if event.id() == "show" {
                             show_main_window(app);
@@ -17594,10 +17594,10 @@ pub fn run() {
             }
             #[cfg(target_os = "macos")]
             tauri::RunEvent::Reopen { .. } => show_main_window(app),
-            // Quit (⌘Q, the menu, the dock) tears down what ProofStack started.
+            // Quit (⌘Q, the menu, the dock) tears down what FlagForge AI started.
             tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit => {
-                // No Claude Code or Codex process ProofStack started outlives
-                // it. Only sessions in ProofStack's own table are signalled.
+                // No Claude Code or Codex process FlagForge AI started outlives
+                // it. Only sessions in FlagForge AI's own table are signalled.
                 AUTOMATION_SCHEDULER_EXIT.store(true, std::sync::atomic::Ordering::Relaxed);
                 USAGE_WATCH_EXIT.store(true, std::sync::atomic::Ordering::Relaxed);
                 if let Some(controller) =
@@ -17860,7 +17860,7 @@ mod tests {
     #[test]
     fn a_codebase_that_talks_about_prompts_does_not_gate_the_agent_reading_it() {
         // The case that put four of five agents into `needs permission` while
-        // every one of them was working: a squad pointed at ProofStack's own
+        // every one of them was working: a squad pointed at FlagForge AI's own
         // source, printing the file that lists the phrases a prompt is
         // recognised by. A gated agent is not parsed, not briefed and not
         // delivered to, so the operator's messages queued behind a dialog that

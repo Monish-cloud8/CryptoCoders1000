@@ -15,7 +15,7 @@ type IntelligenceDrawerProps = {
 };
 
 /**
- * Everything ProofStack read about the project, out of the way until asked for.
+ * Everything FlagForge AI read about the project, out of the way until asked for.
  * Read-only: the same context the planner was given, nothing more.
  */
 export function IntelligenceDrawer({
@@ -117,13 +117,13 @@ export function IntelligenceDrawer({
                 />
               </PaneFacts>
               <p className="pane-hint">
-                ProofStack has not run any of these commands. They are detected
+                FlagForge AI has not run any of these commands. They are detected
                 from the project's own configuration.
               </p>
 
               {context.contextLimitReached ? (
                 <p className="pane-alert" role="status">
-                  Context limits were reached — ProofStack included{" "}
+                  Context limits were reached — FlagForge AI included{" "}
                   {context.totalContextChars.toLocaleString()} of at most{" "}
                   {context.limits.maxTotalContextChars.toLocaleString()}{" "}
                   characters.

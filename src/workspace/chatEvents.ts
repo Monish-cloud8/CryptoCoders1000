@@ -4,7 +4,7 @@
  * A chat-view session runs Claude Code's documented streaming JSON interface
  * (`--input-format stream-json --output-format stream-json`) over the same PTY
  * every other session uses, so the bytes arriving here are JSON lines — plus
- * the PTY's own echo of what ProofStack wrote to stdin, plus anything the CLI
+ * the PTY's own echo of what FlagForge AI wrote to stdin, plus anything the CLI
  * printed outside the protocol. Every line that parses is routed by its type;
  * every line that does not becomes a `raw` event rather than being invented
  * into structure. A terminal-first (TUI) session fed through the same parser
@@ -723,9 +723,9 @@ export class ChatStreamParser {
         });
         return true;
       }
-      // Echo of ProofStack's own replies, and every other kind of protocol
+      // Echo of FlagForge AI's own replies, and every other kind of protocol
       // traffic — rate_limit_event, hook chatter, types that do not exist
-      // yet. A line that parsed as JSON is the CLI talking to ProofStack,
+      // yet. A line that parsed as JSON is the CLI talking to FlagForge AI,
       // never something to print at the user; only genuinely unstructured
       // lines reach the raw renderer.
       default:
@@ -912,7 +912,7 @@ export function permissionResponseLine(
       request_id: requestId,
       response: allow
         ? { behavior: "allow", updatedInput: null }
-        : { behavior: "deny", message: "Denied from the ProofStack chat pane." },
+        : { behavior: "deny", message: "Denied from the FlagForge AI chat pane." },
     },
   })}\n`;
 }

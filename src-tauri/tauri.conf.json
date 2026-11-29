@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "proofstack",
+  "productName": "FlagForge AI",
   "version": "0.1.8",
   "identifier": "com.proofstack.desktop",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "ProofStack",
+        "title": "FlagForge AI",
         "width": 1100,
         "height": 720,
         "minWidth": 720,

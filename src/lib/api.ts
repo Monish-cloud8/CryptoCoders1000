@@ -162,7 +162,7 @@ export async function pickWorkingFolder(
 
 export function confirmRemoval(name: string): Promise<boolean> {
   return confirm(
-    `Remove “${name}” from ProofStack?\n\nThis only clears it from your recent projects. The folder on your computer is not changed or deleted.`,
+    `Remove “${name}” from FlagForge AI?\n\nThis only clears it from your recent projects. The folder on your computer is not changed or deleted.`,
     { title: "Remove project", kind: "warning", okLabel: "Remove" },
   );
 }
@@ -198,7 +198,7 @@ export function openProject(path: string): Promise<OpenedProject> {
   return invoke<OpenedProject>("open_project", { path });
 }
 
-/** Removes the entry from ProofStack only — never touches the folder. */
+/** Removes the entry from FlagForge AI only — never touches the folder. */
 export function forgetProject(path: string): Promise<ProjectRecord[]> {
   return invoke<ProjectRecord[]>("forget_project", { path });
 }
@@ -271,7 +271,7 @@ export function listSkillInstallProviders(): Promise<SkillInstallProvider[]> {
   return invoke<SkillInstallProvider[]>("list_skill_install_providers");
 }
 
-/** Resolves a ProofStack skill command without starting or modifying a session. */
+/** Resolves a FlagForge AI skill command without starting or modifying a session. */
 export function resolveSkillInvocation(
   providerId: string,
   rawInput: string,
@@ -315,7 +315,7 @@ export function applySkillReconciliation(
  * the screen shows the machine as it is *after* the change rather than as it
  * was before.
  *
- * `environmentNames` are names only. ProofStack reads their values from the
+ * `environmentNames` are names only. FlagForge AI reads their values from the
  * user's own shell when the agent starts, and never stores, logs or displays
  * one. Rust validates everything here before a byte of it is written.
  */
@@ -1007,8 +1007,8 @@ export function confirmWorkspaceRemoval(
           liveSessions === 1 ? "" : "s"
         } running in this workspace will be stopped.`;
   const effect = productMode === "proofswarm"
-    ? "This removes this swarm's saved run, conversation, terminal history, and ProofStack-managed board/worktree artifacts. Your project and source files remain."
-    : "This removes the saved terminal layout from ProofStack. The project folder on your computer is not changed or deleted.";
+    ? "This removes this swarm's saved run, conversation, terminal history, and app-managed board/worktree artifacts. Your project and source files remain."
+    : "This removes the saved terminal layout from FlagForge AI. The project folder on your computer is not changed or deleted.";
   return confirm(
     `Delete the “${name}” workspace?\n\n${effect}${running}`,
     { title: "Delete workspace", kind: "warning", okLabel: "Delete" },
@@ -1313,7 +1313,7 @@ export function confirmStartAll(
 
 export function confirmStopAll(count: number): Promise<boolean> {
   return confirm(
-    `Stop ${count} running terminal session${count === 1 ? "" : "s"}?\n\nEach one is asked to exit first and forced only if it does not. Processes ProofStack did not start are never touched.`,
+    `Stop ${count} running terminal session${count === 1 ? "" : "s"}?\n\nEach one is asked to exit first and forced only if it does not. Processes FlagForge AI did not start are never touched.`,
     { title: "Stop all sessions", kind: "warning", okLabel: "Stop all" },
   );
 }
@@ -1702,7 +1702,7 @@ export function confirmLaunchTeam(
   runtimes: string,
 ): Promise<boolean> {
   return confirm(
-    `Start ${agents} agent session${agents === 1 ? "" : "s"}?\n\n${runtimes}\n\nEach session uses your own Claude or ChatGPT account limits. Every permission prompt these CLIs show stays yours to answer — ProofStack never answers one for you.`,
+    `Start ${agents} agent session${agents === 1 ? "" : "s"}?\n\n${runtimes}\n\nEach session uses your own Claude or ChatGPT account limits. Every permission prompt these CLIs show stays yours to answer — FlagForge AI never answers one for you.`,
     { title: "Approve and launch team", kind: "warning", okLabel: "Launch" },
   );
 }
@@ -1728,7 +1728,7 @@ export function managerBrainOptions(
 }
 
 /**
- * Builds ProofStack's own plan and, unless the user asked for that alone,
+ * Builds FlagForge AI's own plan and, unless the user asked for that alone,
  * starts one CLI session to propose a better one. Returns the deterministic
  * plan immediately — the CLI's answer arrives through `managerBrainState`.
  */
@@ -2105,7 +2105,7 @@ export function stopManagerConversation(
 /**
  * One person's judgement on one manual acceptance criterion.
  *
- * The criterion id is one ProofStack put on the screen; Rust re-checks that it
+ * The criterion id is one FlagForge AI put on the screen; Rust re-checks that it
  * belongs to this workspace's own live request and is genuinely waiting on a
  * person before it accepts an answer. One call settles one criterion.
  */
@@ -2228,7 +2228,7 @@ export function setDesignPicker(enabled: boolean): Promise<void> {
 /**
  * Asks the page whether an element was picked since the last ask.
  *
- * Polled, because the page has no way to call ProofStack — which is the point:
+ * Polled, because the page has no way to call FlagForge AI — which is the point:
  * a site you browse gets no callable surface into the app.
  */
 export function takeDesignSelection(): Promise<DesignSelection | null> {

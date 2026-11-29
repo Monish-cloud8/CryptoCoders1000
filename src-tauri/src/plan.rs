@@ -81,7 +81,7 @@ impl From<StoredAffectedArea> for AffectedArea {
             StoredAffectedArea::Current { path, reason } => AffectedArea { path, reason },
             StoredAffectedArea::LegacyPath(path) => AffectedArea {
                 path,
-                reason: "Recorded before ProofStack captured evidence for affected areas"
+                reason: "Recorded before FlagForge AI captured evidence for affected areas"
                     .to_string(),
             },
         }
@@ -353,7 +353,7 @@ fn implementation_steps(
                 .to_string()
         } else {
             format!(
-                "Run {} yourself. ProofStack detected these but never executes them.",
+                "Run {} yourself. FlagForge AI detected these but never executes them.",
                 checks
                     .iter()
                     .map(|command| format!("`{command}`"))
@@ -690,7 +690,7 @@ fn verification_strategy(context: &ProjectContext) -> Vec<String> {
         strategy.push("Read the full diff with `git diff` before committing anything.".to_string());
     }
     strategy.push(
-        "Re-run ProofStack planning after the change to confirm the context still matches."
+        "Re-run FlagForge AI planning after the change to confirm the context still matches."
             .to_string(),
     );
 
@@ -709,7 +709,7 @@ pub fn generate(
     let excerpted = excerpted_count(context);
 
     let summary = format!(
-        "A {complexity} plan for {project}: {prompt} ProofStack scanned {entries} entries and considered {candidates} candidate file(s). Source excerpts used: {chars} characters from {excerpted} file(s){limit}. Estimated complete planning context: {estimated} characters; this estimate also includes the request, file tree and unread candidate sizes, so the values need not match. Nothing has been changed yet.",
+        "A {complexity} plan for {project}: {prompt} FlagForge AI scanned {entries} entries and considered {candidates} candidate file(s). Source excerpts used: {chars} characters from {excerpted} file(s){limit}. Estimated complete planning context: {estimated} characters; this estimate also includes the request, file tree and unread candidate sizes, so the values need not match. Nothing has been changed yet.",
         complexity = match classification.complexity {
             TaskComplexity::Low => "low-complexity",
             TaskComplexity::Medium => "medium-complexity",
@@ -1039,7 +1039,7 @@ mod tests {
         let source = include_str!("../../src/pages/PlanReview.tsx");
 
         assert!(source.contains("plan.notices.join"));
-        assert!(!source.contains(concat!("ProofStack only read ", "file and folder names")));
+        assert!(!source.contains(concat!("FlagForge AI only read ", "file and folder names")));
         assert!(!source.contains(concat!("did not open your ", "source files")));
     }
 
@@ -1404,7 +1404,7 @@ mod tests {
             for forbidden in ["process::Command", "Command::new", "std::process::exit"] {
                 assert!(
                     !shipped(source).contains(forbidden),
-                    "{name} references {forbidden}: ProofStack must not execute commands"
+                    "{name} references {forbidden}: FlagForge AI must not execute commands"
                 );
             }
         }
@@ -1488,7 +1488,7 @@ mod tests {
                 let allowed = name == "runtime.rs";
                 assert!(
                     allowed || !body.contains(flag),
-                    "{name} passes {flag}: ProofStack must not bypass CLI permissions"
+                    "{name} passes {flag}: FlagForge AI must not bypass CLI permissions"
                 );
             }
         }
@@ -1528,7 +1528,7 @@ mod tests {
     /// the stored workspace.
     ///
     /// Three commands sit outside that rule, and none of them is a launch:
-    /// `configure_agent` is the screen where a user tells ProofStack what their
+    /// `configure_agent` is the screen where a user tells FlagForge AI what their
     /// own agent is called. It carries an executable and an argument list
     /// because that is the feature. What makes it safe is not secrecy but
     /// validation — see the assertions at the end of this test, and
@@ -1614,7 +1614,7 @@ mod tests {
         let refused = |candidate: crate::agents::AgentOverride| {
             assert!(
                 crate::agents::validate_override(&candidate).is_err(),
-                "a configuration ProofStack must refuse was accepted"
+                "a configuration FlagForge AI must refuse was accepted"
             );
         };
         let custom = |mutate: fn(&mut crate::agents::AgentOverride)| {

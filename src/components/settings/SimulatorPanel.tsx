@@ -36,7 +36,7 @@ export function SimulatorSettingsPanel() {
         daemons inside that device only, and embeds the screen beside Code.
         Screen Recording captures the Simulator window. Accessibility forwards
         taps and keys. Xcode and an iOS runtime provide CoreSimulator.
-        ProofStack never modifies host launchd or Apple’s shared runtime.
+        FlagForge AI never modifies host launchd or Apple’s shared runtime.
         Daemon lists and measurement method are derived from SimSlim (MIT,
         Copyright 2026 Interlap).
       </p>

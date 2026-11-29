@@ -4,7 +4,7 @@
  * ## Where the numbers come from
  *
  * Each CLI exposes its quota differently, and only the providers below write a
- * quota ProofStack can read at rest. That was checked, not assumed:
+ * quota FlagForge AI can read at rest. That was checked, not assumed:
  *
  * - **Codex** — yes. Every session rollout under
  *   `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` carries `token_count`
@@ -12,7 +12,7 @@
  *   and an absolute `resets_at`. `usage.rs` reads the newest one.
  * - **Claude Code** — not at rest, but it hands `rate_limits.five_hour` and
  *   `rate_limits.seven_day` to whatever `statusLine` command is configured, so
- *   ProofStack passes a `--settings` of its own when it launches a Claude pane
+ *   FlagForge AI passes a `--settings` of its own when it launches a Claude pane
  *   and keeps the payload. Nothing is written to the user's `~/.claude`, and
  *   the number therefore only exists once a pane has run here — which is why
  *   readings carry `capturedAgo`. `usage.rs` has the full account.

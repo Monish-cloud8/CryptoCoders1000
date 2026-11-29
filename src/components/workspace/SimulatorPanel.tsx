@@ -464,7 +464,7 @@ export function SimulatorPanel({
             <strong>{formatBytes(resources.comparison.before.bytes)}</strong>
           </div>
           <div>
-            <span>ProofStack Slim</span>
+            <span>FlagForge AI Slim</span>
             <strong>{formatBytes(resources.measurement.bytes)}</strong>
           </div>
           <div>

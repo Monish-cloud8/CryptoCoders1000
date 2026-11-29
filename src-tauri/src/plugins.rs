@@ -1,6 +1,6 @@
 //! The plugin registry: third-party services an agent can act through.
 //!
-//! A plugin connects once to ProofStack — a token in the OS keychain, or an
+//! A plugin connects once to FlagForge AI — a token in the OS keychain, or an
 //! OAuth grant — and is then available to every supported agent runtime.
 //! At launch, every connected plugin becomes one MCP server in that CLI's
 //! documented per-launch config shape. Configs hold only
@@ -21,7 +21,7 @@ use std::sync::RwLock;
 ///
 /// Every vendor here was audited against its current official documentation:
 /// `OAuth` means the hosted MCP endpoint authenticates in the browser on
-/// first use and ProofStack stores nothing. `OAuthClient` vendors also sign
+/// first use and FlagForge AI stores nothing. `OAuthClient` vendors also sign
 /// in that way, but first demand the user's *own* registered OAuth client
 /// (Google Workspace, HubSpot) — both parts live in the keychain and ride
 /// the child environment at launch. The paste kinds store one secret the
@@ -46,7 +46,7 @@ pub enum PluginAuthKind {
     /// One pasted value handed to a local stdio server as an environment
     /// variable.
     EnvKey,
-    /// A database the user points ProofStack at: host, port, name, user,
+    /// A database the user points FlagForge AI at: host, port, name, user,
     /// password and TLS mode, assembled into one connection string.
     DatabaseCredentials,
     /// Public service: no account, no secret, nothing stored.
@@ -108,7 +108,7 @@ impl PluginEntry {
     /// never guesses a provider's flow from its shape.
     pub fn connect_flow(&self) -> ConnectFlow {
         match self.auth_kind {
-            // ProofStack runs the provider's discovered OAuth flow; nothing
+            // FlagForge AI runs the provider's discovered OAuth flow; nothing
             // is pasted on the connect card.
             PluginAuthKind::OAuth => ConnectFlow::Authorize,
             PluginAuthKind::OAuthClient => ConnectFlow::OauthClient,
@@ -129,7 +129,7 @@ impl PluginEntry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ConnectFlow {
-    /// Sign-in happens on the provider's page via MCP OAuth; ProofStack keeps
+    /// Sign-in happens on the provider's page via MCP OAuth; FlagForge AI keeps
     /// the resulting grant in the OS keychain.
     Authorize,
     /// The vendor requires the user's own OAuth client: a provider-specific
@@ -274,17 +274,17 @@ static SETUP_FACTS: &[SetupFacts] = &[
         &["Contacts, deals and CRM actions within your HubSpot permissions"]),
     ("slack", "", "",
         &["In Slack API, create or reuse an internal or directory-published app and enable the Slack MCP server.",
-          "Add ProofStack's displayed loopback redirect URI under OAuth & Permissions.",
+          "Add FlagForge AI's displayed loopback redirect URI under OAuth & Permissions.",
           "Paste the client ID and secret below. Slack's own page handles workspace sign-in."],
         &["Send messages", "Read channels you add it to"]),
     ("asana", "", "",
         &["In the Asana developer console, create an MCP app (V2 no longer supports dynamic client registration).",
-          "Add ProofStack's displayed loopback redirect URI to the app.",
+          "Add FlagForge AI's displayed loopback redirect URI to the app.",
           "Paste the client ID and secret below. Asana's page handles workspace sign-in."],
         &["Read tasks and projects", "Create and update tasks", "Comment on work"]),
     ("box", "", "",
         &["In the Box Admin Console, enable the Box MCP Server and add Integration Credentials.",
-          "Set ProofStack's displayed loopback redirect URI on those credentials.",
+          "Set FlagForge AI's displayed loopback redirect URI on those credentials.",
           "Paste the client ID and secret below. Box's page handles account sign-in."],
         &["Search files and folders", "Read file contents", "Ask Box AI about your content"]),
 
@@ -308,53 +308,53 @@ static SETUP_FACTS: &[SetupFacts] = &[
     ("youtube", "API credential",
         "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
         &["Google publishes no hosted MCP server for the YouTube Data API yet.",
-          "Run an MCP server for YouTube that you trust, then point ProofStack at its https endpoint.",
+          "Run an MCP server for YouTube that you trust, then point FlagForge AI at its https endpoint.",
           "Paste the credential that server expects alongside the URL."],
         &[]),
     ("google-analytics", "API credential",
         "https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com",
         &["Google publishes no hosted MCP server for the Analytics Data API yet.",
-          "Run an MCP server for Analytics that you trust, then point ProofStack at its https endpoint.",
+          "Run an MCP server for Analytics that you trust, then point FlagForge AI at its https endpoint.",
           "Paste the credential that server expects alongside the URL."],
         &[]),
     ("search-console", "API credential", "https://developers.google.com/webmaster-tools",
         &["Google publishes no hosted MCP server for Search Console yet.",
-          "Run an MCP server for Search Console that you trust, then point ProofStack at its https endpoint.",
+          "Run an MCP server for Search Console that you trust, then point FlagForge AI at its https endpoint.",
           "Paste the credential that server expects alongside the URL."],
         &[]),
     ("linkedin", "Access token", "https://www.linkedin.com/developers/apps",
         &["LinkedIn has no hosted MCP server; posting requires your own developer app.",
           "Create an app at linkedin.com/developers, request the Share on LinkedIn product, and mint an access token.",
-          "Point ProofStack at the MCP server you trust and paste the token it expects."],
+          "Point FlagForge AI at the MCP server you trust and paste the token it expects."],
         &[]),
     ("instagram", "Access token", "https://developers.facebook.com/docs/instagram-platform",
         &["Publishing runs through Meta's Graph API and needs a Meta app linked to your account.",
           "Create the app at developers.facebook.com, connect an Instagram Business account, and mint an access token.",
-          "Point ProofStack at the MCP server you trust and paste the token it expects."],
+          "Point FlagForge AI at the MCP server you trust and paste the token it expects."],
         &[]),
     ("tiktok", "Access token", "https://developers.tiktok.com/doc/overview",
         &["TikTok has no hosted MCP server; Content Posting API access needs your own developer app.",
           "Create the app at developers.tiktok.com and mint an access token with the posting scopes.",
-          "Point ProofStack at the MCP server you trust and paste the token it expects."],
+          "Point FlagForge AI at the MCP server you trust and paste the token it expects."],
         &[]),
     ("reddit", "OAuth credential", "https://www.reddit.com/prefs/apps",
         &["Reddit's API is OAuth 2.0 and needs an app you register yourself.",
           "Create a script or web app at reddit.com/prefs/apps and note its credentials.",
-          "Point ProofStack at the MCP server you trust and paste the token it expects."],
+          "Point FlagForge AI at the MCP server you trust and paste the token it expects."],
         &[]),
     ("discord", "Bot token", "https://discord.com/developers/applications",
         &["Discord bots authenticate with a bot token from your own application.",
           "Create the app at discord.com/developers, invite the bot to your server, and copy its token.",
-          "Point ProofStack at the MCP server you trust and paste the token it expects."],
+          "Point FlagForge AI at the MCP server you trust and paste the token it expects."],
         &[]),
     ("wordpress", "Application password", "https://wordpress.org/documentation/article/manage-application-passwords/",
         &["WordPress sites accept Application Passwords — a core feature under Users → Profile.",
           "Install Automattic's WordPress MCP plugin on your site to expose an MCP endpoint.",
-          "Point ProofStack at your site's MCP URL and paste an application password."],
+          "Point FlagForge AI at your site's MCP URL and paste an application password."],
         &[]),
     ("workday", "API credential", "https://developer.workday.com/",
         &["Workday publishes no public hosted MCP server for tenant data.",
-          "Run or subscribe to an MCP server that talks to your Workday tenant, then point ProofStack at its https endpoint.",
+          "Run or subscribe to an MCP server that talks to your Workday tenant, then point FlagForge AI at its https endpoint.",
           "Paste the credential that server expects alongside the URL."],
         &[]),
 ];
@@ -783,7 +783,7 @@ pub fn build_database_secret(input: &DatabaseInput) -> Result<String, String> {
 
 /* --- stored state --- */
 
-/// Where one connection stands, as far as ProofStack can truthfully know.
+/// Where one connection stands, as far as FlagForge AI can truthfully know.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ConnectionStatus {
@@ -1090,7 +1090,7 @@ impl PluginsView {
         let mut connections = Vec::new();
         for record in &state.connections {
             // Effective status: what the stored record says, corrected by
-            // what ProofStack can verify locally.
+            // what FlagForge AI can verify locally.
             let (status, keychain) = effective_status(record);
             connections.push(PluginConnectionView {
                 plugin_id: record.plugin_id.clone(),
@@ -1109,7 +1109,7 @@ impl PluginsView {
         }
     }
 
-    /// The ids of runtimes with a verified ProofStack MCP adapter. Rust's
+    /// The ids of runtimes with a verified FlagForge AI MCP adapter. Rust's
     /// manifest list is the authority — the renderer never names agents here.
     fn capable_agent_ids() -> Vec<String> {
         let mut ids: Vec<String> = crate::agents::MANIFESTS
@@ -1518,7 +1518,7 @@ pub fn disconnect(plugin_id: &str) -> Result<PluginsView, String> {
         return Ok(PluginsView::build(&state));
     }
     // Ask the provider to revoke the OAuth grant when one was issued by
-    // ProofStack's own flow. Best effort: local state always clears, so a
+    // FlagForge AI's own flow. Best effort: local state always clears, so a
     // missing revocation endpoint or an unreachable provider cannot strand
     // the connection. Tokens never leave the native layer for this.
     revoke_oauth_grant(plugin_id);
@@ -2127,7 +2127,7 @@ fn launch_injection_inner(runtime_id: &str, include_opencode_compat: bool) -> Pl
         servers.push((record.plugin_id.clone(), entry, false));
     }
 
-    // Agent chat keeps the compatibility hook even without ProofStack
+    // Agent chat keeps the compatibility hook even without FlagForge AI
     // connections: OpenCode may discover MCP servers from its own config.
     // Interactive Code panes skip that empty injection so the TUI opens
     // against the user's own OpenCode config.
@@ -3271,7 +3271,7 @@ mod tests {
     #[test]
     fn obsolete_github_oauth_records_surface_reauthorization_required() {
         let _state = temp_state();
-        // ProofStack previously offered an OAuth flow that GitHub's hosted
+        // FlagForge AI previously offered an OAuth flow that GitHub's hosted
         // MCP server cannot dynamically register. Keep the record visible,
         // but ask the user to reconnect with a PAT.
         seed_state(

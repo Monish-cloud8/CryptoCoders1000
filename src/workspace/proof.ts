@@ -1,5 +1,5 @@
 /**
- * Proof status: ProofStack's differentiator, derived only from what is stored.
+ * Proof status: FlagForge AI's differentiator, derived only from what is stored.
  *
  * Agents do not claim work is complete — they provide proof. So every section
  * here is either backed by a real record or says plainly that it is not
@@ -33,7 +33,7 @@ export interface ProofSection {
 }
 
 export interface ProofSummary {
-  /** What ProofStack can actually stand behind right now. */
+  /** What FlagForge AI can actually stand behind right now. */
   headline: string;
   /** Shipping readiness, in words rather than a colour. */
   readiness: string;
@@ -121,7 +121,7 @@ function planningSection(
     },
     {
       label: "Commands executed",
-      detail: "None. ProofStack has not run any project commands.",
+      detail: "None. FlagForge AI has not run any project commands.",
       recorded: true,
     },
   ];

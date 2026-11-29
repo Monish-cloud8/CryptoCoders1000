@@ -706,7 +706,7 @@ mod tests {
             ),
             (
                 "README.md".into(),
-                "Run `npm run dev` locally; ProofStack must not start it.".into(),
+                "Run `npm run dev` locally; FlagForge AI must not start it.".into(),
             ),
         ]);
         let dev = candidates

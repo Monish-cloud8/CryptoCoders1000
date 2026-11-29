@@ -111,7 +111,7 @@ export function ComputerUsePanel() {
               <h3 className="notif__title">{COMPUTER_USE_ENABLE_LABEL}</h3>
               <p className="notif__desc">
                 Directed agents can open apps, click, type, and read the screen
-                through ProofStack. Nothing runs until this is on and both
+                through FlagForge AI. Nothing runs until this is on and both
                 permissions are granted.
               </p>
             </div>
@@ -139,7 +139,7 @@ export function ComputerUsePanel() {
             <div className="notif__text-block">
               <h3 className="notif__title">macOS permissions</h3>
               <p className="notif__desc">
-                Accessibility and Screen Recording must be granted to ProofStack,
+                Accessibility and Screen Recording must be granted to FlagForge AI,
                 not to a helper CLI.
               </p>
             </div>

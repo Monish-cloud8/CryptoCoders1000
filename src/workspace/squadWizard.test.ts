@@ -200,7 +200,7 @@ test("a discovered CLI is offered but never assigned as a default", () => {
   });
 
   // Only a discovered CLI on the machine: defaults stay empty rather than
-  // silently assigning five agents to a CLI ProofStack does not know.
+  // silently assigning five agents to a CLI FlagForge AI does not know.
   assert.equal(defaultRuntimeFor("coordinator", [discovered]), "");
   // Even named as the configured default, a discovered CLI is not forced.
   assert.equal(defaultRuntimeFor("builder", [discovered], "cli-ccr"), "");

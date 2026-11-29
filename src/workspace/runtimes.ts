@@ -3,7 +3,7 @@
  *
  * Pure and dependency-free (types only) so it can be unit tested with
  * `node --test`. Detection reports what the official CLI says about itself;
- * nothing here upgrades that into a claim ProofStack cannot back — in
+ * nothing here upgrades that into a claim FlagForge AI cannot back — in
  * particular, "ready" is the narrow reading (installed *and* confirmed signed
  * in), which is not the same question as whether a launch may be offered. That
  * one is `launchable`, and `agents.ts` explains why the two differ.
@@ -50,7 +50,7 @@ export const READINESS_TONES: Record<RuntimeReadiness, RuntimeTone> = {
   ready: "good",
   installationRequired: "idle",
   authenticationRequired: "warn",
-  // Neither good nor bad: it runs, ProofStack simply cannot vouch for its
+  // Neither good nor bad: it runs, FlagForge AI simply cannot vouch for its
   // sign-in. Amber would read as a problem to fix before starting it.
   unverified: "idle",
   unsupportedVersion: "warn",
@@ -132,7 +132,7 @@ export function builderRuntimeMessage(
     (detection) => detection.installationStatus === "installed",
   );
   if (installed.length > 0) {
-    return "A coding-agent CLI is installed, but ProofStack could not confirm it is ready. See Settings.";
+    return "A coding-agent CLI is installed, but FlagForge AI could not confirm it is ready. See Settings.";
   }
 
   return "No coding-agent CLI was detected. Install one, then refresh detection in Settings.";

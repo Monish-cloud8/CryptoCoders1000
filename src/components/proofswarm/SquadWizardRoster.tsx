@@ -181,7 +181,7 @@ export function SquadWizardRoster({
               <ChevronIcon size={12} />
             </summary>
             <p className="sqdiscovered__hint">
-              ProofStack detected these on your PATH. Pick one to run the squad through it.
+              FlagForge AI detected these on your PATH. Pick one to run the squad through it.
             </p>
             <div
               className="sqdiscovered__list"

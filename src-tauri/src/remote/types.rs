@@ -1,4 +1,4 @@
-//! Transport-safe ProofStack shapes.
+//! Transport-safe FlagForge AI shapes.
 //!
 //! These DTOs deliberately do not mirror internal records wholesale. In
 //! particular, runtime executable and working-directory paths never cross this
@@ -800,7 +800,7 @@ pub struct Conversation {
     /// Project-relative folder used to launch this conversation.
     pub working_directory: Option<String>,
     pub provider: AgentProviderInfo,
-    /// Provider continuation/thread id. It is not a ProofStack runtime
+    /// Provider continuation/thread id. It is not a FlagForge AI runtime
     /// session id, AgentRunRecord id, or frontend chatKey.
     pub provider_session_id: Option<String>,
     pub status: String,

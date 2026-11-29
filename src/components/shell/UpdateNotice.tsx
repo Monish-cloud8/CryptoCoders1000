@@ -140,7 +140,7 @@ export function UpdateNotice() {
     try {
       await relaunchUpdatedApp();
     } catch {
-      setError("Restart ProofStack manually to finish applying the update.");
+      setError("Restart FlagForge AI manually to finish applying the update.");
     }
   };
 
@@ -161,14 +161,14 @@ export function UpdateNotice() {
         <div className="update-notice__heading">
           <p className="update-notice__eyebrow">New update available</p>
           <h2 className="update-notice__title">
-            ProofStack <span>v{update.version}</span>
+            FlagForge AI <span>v{update.version}</span>
           </h2>
         </div>
       </div>
       <p className="update-notice__copy">
         {installed
           ? "Installed — restart to finish updating."
-          : "Download now to get the latest ProofStack improvements."}
+          : "Download now to get the latest FlagForge AI improvements."}
       </p>
       {error !== null ? (
         <p className="update-notice__error" role="alert">

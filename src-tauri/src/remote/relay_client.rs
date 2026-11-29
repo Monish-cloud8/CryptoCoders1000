@@ -1,4 +1,4 @@
-//! Outbound ProofStack desktop connection to the Cloudflare relay.
+//! Outbound FlagForge AI desktop connection to the Cloudflare relay.
 //!
 //! The relay client is deliberately the only network-aware part of the remote
 //! module. It owns no agent logic: requests are decoded here, authorized with

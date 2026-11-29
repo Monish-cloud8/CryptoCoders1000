@@ -1108,8 +1108,8 @@ fn no_assignment_ever_claims_a_model_that_was_not_launched() {
             "nothing has launched yet"
         );
         assert_eq!(task.model.confirmed_reasoning_level, None);
-        assert_eq!(task.model.source, "ProofStack local model catalog");
-        // Codex now documents model names, so ProofStack recommends one — but
+        assert_eq!(task.model.source, "FlagForge AI local model catalog");
+        // Codex now documents model names, so FlagForge AI recommends one — but
         // only ever one of its own catalog entries, and still as a
         // recommendation: the CLI validates account access at session start,
         // so nothing is claimed as confirmed before a launch.
@@ -1525,7 +1525,7 @@ fn a_cli_that_has_not_settled_waits_unless_the_user_says_otherwise() {
         PromptDispatchStatus::StartingSession
     );
 
-    // The person can always override; ProofStack never overrides itself.
+    // The person can always override; FlagForge AI never overrides itself.
     unsettled.user_confirmed_ready = true;
     assert_eq!(dispatch_block(&unsettled), None);
 }
@@ -2277,7 +2277,7 @@ fn nothing_is_written_while_the_cli_is_asking_the_user_something() {
 
     // A fresh Codex or Claude Code sits on a trust dialog: it has printed, and
     // gone quiet, and looks exactly like a settled composer. Pasting into it
-    // would end with ProofStack's own return selecting the highlighted option,
+    // would end with FlagForge AI's own return selecting the highlighted option,
     // which is auto-approving a permission prompt.
     let mut asking = dispatch_for(&approved, &proposal.graph, &id, &[]);
     asking.cli_awaiting_user = true;
@@ -2337,7 +2337,7 @@ fn a_change_with_a_trailing_test_clause_gets_one_agent() {
         objective.contains("existing behaviour") || objective.contains("change"),
         "{objective}"
     );
-    // And nothing is waiting on an answer ProofStack does not need.
+    // And nothing is waiting on an answer FlagForge AI does not need.
     assert!(!proposal.refinement.clarification_required);
 }
 

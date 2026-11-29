@@ -3,7 +3,7 @@
  *
  * The rules here are almost all negative. One active Manager source at a time
  * and never two contradictory ones; no model described as launched that
- * ProofStack only recommended; no percentage; a process that exited is awaiting
+ * FlagForge AI only recommended; no percentage; a process that exited is awaiting
  * verification rather than complete; and no message that could carry a model's
  * reasoning, because nothing stores it.
  *
@@ -39,7 +39,7 @@ import { ROLE_LABELS, orderedTasks } from "./manager.ts";
 export const EMPTY_HEADING = "What are you building?";
 
 export const EMPTY_BODY =
-  "Describe a feature, bug, error, or change. ProofStack will understand the task, choose the smallest useful agent team, create each assignment, and run the approved work.";
+  "Describe a feature, bug, error, or change. FlagForge AI will understand the task, choose the smallest useful agent team, create each assignment, and run the approved work.";
 
 /** Compact starters. Each one is a beginning, not a finished request. */
 export const STARTER_CHIPS: ReadonlyArray<{ label: string; seed: string }> = [
@@ -50,7 +50,7 @@ export const STARTER_CHIPS: ReadonlyArray<{ label: string; seed: string }> = [
 ];
 
 export const COMPOSER_PLACEHOLDER =
-  "Describe a feature, paste an error, or ask ProofStack to change something…";
+  "Describe a feature, paste an error, or ask FlagForge AI to change something…";
 
 /* --- labels --- */
 
@@ -219,7 +219,7 @@ export interface ManagerSource {
 /**
  * Exactly one active Manager, described once.
  *
- * The bug this exists to prevent is showing "ProofStack's own planner" and
+ * The bug this exists to prevent is showing "FlagForge AI's own planner" and
  * "uses your Claude allowance" on the same screen. Which source is active is
  * decided here, and every line returned agrees with it.
  */
@@ -232,7 +232,7 @@ export function managerSource(
 
   if (runtimeId === null) {
     return {
-      label: "ProofStack's own planner",
+      label: "FlagForge AI's own planner",
       usageNote:
         "Runs on this machine. No CLI session is started and none of your account allowance is used.",
       usesCli: false,
@@ -251,13 +251,13 @@ export function managerSource(
     usesCli: true,
     apiKeyNote: view.options.apiKeyNotice,
     attention: needsSignIn
-      ? `${displayName(runtimeId)} requires attention. Open the Manager terminal and sign in there — ProofStack never signs in for you and never reads your credentials.`
+      ? `${displayName(runtimeId)} requires attention. Open the Manager terminal and sign in there — FlagForge AI never signs in for you and never reads your credentials.`
       : null,
   };
 }
 
 /**
- * The Manager's model, described as honestly as ProofStack can.
+ * The Manager's model, described as honestly as FlagForge AI can.
  *
  * Never "launched": Claude Code takes an alias for "the latest model" and does
  * not report which model that resolved to, so the recommendation and the alias
@@ -275,7 +275,7 @@ export function managerModelLine(model: ModelConfirmation): string {
  * The compact line under the composer: what is planning, the autonomy mode, and
  * the agent ceiling.
  *
- * Takes a label rather than a model, because when ProofStack's own planner is
+ * Takes a label rather than a model, because when FlagForge AI's own planner is
  * active there is no model — and naming one there is exactly the contradiction
  * this screen must not show.
  */
@@ -414,7 +414,7 @@ export function proposalCard(
 /* --- agent activity --- */
 
 /**
- * Every state ProofStack can honestly report.
+ * Every state FlagForge AI can honestly report.
  *
  * `completed` is only ever reached by a person confirming the acceptance
  * criteria; a session that exited is `awaitingVerification`, which is the whole
@@ -529,7 +529,7 @@ export function verificationLines(
 /**
  * The checks that are waiting on a person, and only those.
  *
- * A criterion ProofStack ran is never offered for confirmation: its result is
+ * A criterion FlagForge AI ran is never offered for confirmation: its result is
  * the command's to report. Offering one would let a green button overrule a
  * failing build.
  */
@@ -576,7 +576,7 @@ export interface ActivityRow {
   promptVersion: number;
   /** What the agent claimed, marked as a claim. Null when it claimed nothing. */
   reportLabel: string | null;
-  /** One line per check ProofStack really ran. */
+  /** One line per check FlagForge AI really ran. */
   verificationLines: string[];
   /** The verdict from those checks, in the Manager's own words. */
   verificationLabel: string;
@@ -754,7 +754,7 @@ export function activityRows(
       detail:
         view.state.blockedReasons[task.id] ??
         (state === "awaitingVerification"
-          ? "The session ended. ProofStack does not treat that as proof the work is done."
+          ? "The session ended. FlagForge AI does not treat that as proof the work is done."
           : ACTIVITY_LABELS[state]),
       terminalConfigurationId: task.assignedTerminalConfigurationId,
       taskId: task.id,
@@ -1067,7 +1067,7 @@ export function allocationSummary(
 /**
  * What the prompt itself is doing, for the activity row.
  *
- * "Sent" and "confirmed" stay separate words for separate facts: ProofStack
+ * "Sent" and "confirmed" stay separate words for separate facts: FlagForge AI
  * knows it wrote the bytes, and only sometimes has evidence the CLI took them.
  */
 export const SUBMIT_LABELS: Record<SubmitStatus, string> = {

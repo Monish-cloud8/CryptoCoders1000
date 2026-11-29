@@ -35,7 +35,7 @@ pub const DISCOVERY_TIMEOUT_SECS: u64 = 15;
 #[serde(rename_all = "camelCase")]
 pub struct AgentTool {
     pub provider_id: String,
-    /// The MCP server name ProofStack registered the provider under.
+    /// The MCP server name FlagForge AI registered the provider under.
     pub server_name: String,
     pub tool_name: String,
     pub description: String,
@@ -504,7 +504,7 @@ pub(crate) fn verify_stdio(provider_id: &str, command: &[String]) -> VerifyOutco
     let init = json!({
         "protocolVersion": PROTOCOL_VERSION,
         "capabilities": {},
-        "clientInfo": {"name": "ProofStack", "version": env!("CARGO_PKG_VERSION")},
+        "clientInfo": {"name": "FlagForge AI", "version": env!("CARGO_PKG_VERSION")},
     });
     match server.request("initialize", init) {
         Ok(_) => VerifyOutcome::Reachable,
@@ -544,7 +544,7 @@ impl HttpMcpSession {
         let init_params = json!({
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": {"name": "ProofStack", "version": env!("CARGO_PKG_VERSION")},
+            "clientInfo": {"name": "FlagForge AI", "version": env!("CARGO_PKG_VERSION")},
         });
         let response = session.request_raw("initialize", init_params)?;
         if let Some(session_id) = response

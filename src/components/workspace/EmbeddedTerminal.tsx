@@ -215,14 +215,14 @@ function create(
   const fit = new FitAddon();
   terminal.loadAddon(fit);
 
-  // A URL an agent prints opens in ProofStack's own browser rather than
+  // A URL an agent prints opens in FlagForge AI's own browser rather than
   // handing the window to Safari: the page an agent just started is a thing to
   // look at *beside* the pane that started it.
   terminal.loadAddon(
     new WebLinksAddon((_event, uri) => currentLinks().onOpenUrl(uri)),
   );
 
-  // File paths are ProofStack's own matcher rather than the addon's, because
+  // File paths are FlagForge AI's own matcher rather than the addon's, because
   // what counts as a path here is a decision — see `terminalLinks` — and it is
   // one worth testing separately from a terminal.
   const paths = terminal.registerLinkProvider({

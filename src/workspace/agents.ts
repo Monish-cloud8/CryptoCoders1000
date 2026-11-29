@@ -3,7 +3,7 @@
  *
  * Pure and dependency-free (types only) so it can be unit tested with
  * `node --test`. Every judgement here is a reading of what Rust detected —
- * nothing upgrades a detection into a claim ProofStack cannot back. In
+ * nothing upgrades a detection into a claim FlagForge AI cannot back. In
  * particular `launchable` is deliberately wider than `ready`: an agent whose
  * sign-in state could not be confirmed still launches, because its own first
  * screen is the honest place to find out.
@@ -61,7 +61,7 @@ export const AGENT_STATE_TONES: Record<AgentState, AgentTone> = {
  *
  * `unverified` is included on purpose. Fifteen of the seventeen CLIs document
  * no sign-in status command, so refusing them would leave the app able to
- * start two agents while listing seventeen. What ProofStack does confirm
+ * start two agents while listing seventeen. What FlagForge AI does confirm
  * before this returns true is that a real, runnable executable was found.
  */
 export function launchable(detection: RuntimeDetection): boolean {
@@ -86,7 +86,7 @@ export function agentChatCapable(detection: RuntimeDetection): boolean {
 
 /**
  * Every CLI an agent may run through. Agent Mode is a chat product, so a CLI
- * is offered only after ProofStack has a native structured adapter for it.
+ * is offered only after FlagForge AI has a native structured adapter for it.
  */
 export function agentProvider(detection: RuntimeDetection): boolean {
   return agentChatCapable(detection);
@@ -142,12 +142,12 @@ export function remediation(detection: RuntimeDetection): string | null {
         : `Sign in with \`${detection.loginCommand}\`, then refresh detection.`;
     case "notInstalled":
       return needsConfiguration(detection)
-        ? "ProofStack has no confirmed executable for this agent. Set one below and it will launch exactly what you name."
+        ? "FlagForge AI has no confirmed executable for this agent. Set one below and it will launch exactly what you name."
         : "Install this CLI, then refresh detection.";
     case "unverified":
       return isInstalled(detection)
-        ? "Runnable, but ProofStack could not confirm its sign-in. It will ask you itself when it starts."
-        : "ProofStack could not confirm this agent. Check it before assigning it a pane.";
+        ? "Runnable, but FlagForge AI could not confirm its sign-in. It will ask you itself when it starts."
+        : "FlagForge AI could not confirm this agent. Check it before assigning it a pane.";
   }
 }
 
@@ -273,7 +273,7 @@ export function draftObjection(
   );
   if (badName !== undefined) {
     return badName.includes("=")
-      ? "Name the variable only — ProofStack reads its value from your shell and never stores it."
+      ? "Name the variable only — FlagForge AI reads its value from your shell and never stores it."
       : `\`${badName}\` is not a variable name. Use capitals, digits and underscores.`;
   }
   if (detection.kind !== "custom" && splitList(draft.environmentText).length > 0) {

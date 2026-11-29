@@ -277,7 +277,7 @@ export function StepLayout({
               <ChevronIcon size={12} />
             </summary>
             <p className="sqdiscovered__hint">
-              ProofStack detected these on your PATH. Pick one to run the workspace through it.
+              FlagForge AI detected these on your PATH. Pick one to run the workspace through it.
             </p>
             <div
               className="sqdiscovered__list"

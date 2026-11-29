@@ -106,7 +106,7 @@ export function Updates() {
     try {
       await relaunchUpdatedApp();
     } catch {
-      if (mounted.current) setError("Restart ProofStack manually to finish applying the update.");
+      if (mounted.current) setError("Restart FlagForge AI manually to finish applying the update.");
     } finally {
       busy.current = false;
       if (mounted.current) setRestarting(false);
@@ -128,14 +128,14 @@ export function Updates() {
     : status === "installed" ? "Ready to restart"
     : status === "error" ? "Unable to check for updates"
     : "Keep your workspace up to date";
-  const description = !desktop ? "Open ProofStack on your computer to check for and install the latest version."
-    : installing ? "ProofStack will restart automatically when installation is complete."
-    : status === "checking" ? "Looking for the latest version of ProofStack."
-    : status === "current" ? "You’re running the latest version of ProofStack."
+  const description = !desktop ? "Open FlagForge AI on your computer to check for and install the latest version."
+    : installing ? "FlagForge AI will restart automatically when installation is complete."
+    : status === "checking" ? "Looking for the latest version of FlagForge AI."
+    : status === "current" ? "You’re running the latest version of FlagForge AI."
     : status === "available" ? `Version ${update?.version} is ready. Review what’s new below before installing.`
-    : status === "installed" ? "Your update is installed. Restart ProofStack to finish."
+    : status === "installed" ? "Your update is installed. Restart FlagForge AI to finish."
     : status === "error" ? "Your installed version is still available to use."
-    : "Check for the latest improvements and fixes for ProofStack.";
+    : "Check for the latest improvements and fixes for FlagForge AI.";
 
   return (
     <div className="updates">
@@ -144,11 +144,11 @@ export function Updates() {
         <p>The latest for your workspace.</p>
       </header>
 
-      <section className="updates__panel" aria-label="ProofStack software update">
+      <section className="updates__panel" aria-label="FlagForge AI software update">
         <div className="updates__identity">
           <Mark size={72} variant="container" thinking={status === "checking" || installing} />
           <div className="updates__product">
-            <h2>ProofStack</h2>
+            <h2>FlagForge AI</h2>
             <p>Your workspace for AI agents.</p>
           </div>
           <VersionDetails version={version} preview={!desktop} />
@@ -176,7 +176,7 @@ export function Updates() {
               </Button>
             ) : status === "installed" ? (
               <Button className="updates__primary" icon={<ArrowUpIcon size={16} />} loading={restarting} onClick={() => void handleRestart()}>
-                {restarting ? "Restarting…" : "Restart ProofStack"}
+                {restarting ? "Restarting…" : "Restart FlagForge AI"}
               </Button>
             ) : (
               <Button className="updates__primary" icon={<RefreshIcon size={16} />} loading={status === "checking"} disabled={!desktop} onClick={() => void handleCheck()}>
@@ -188,7 +188,7 @@ export function Updates() {
               {!desktop ? "Desktop app required" : lastChecked === null ? "Not checked yet" : `Last checked at ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(lastChecked)}`}
             </span>
           </div>
-          {status === "available" && !installing ? <p className="updates__restart-note">Save your work first. ProofStack restarts after installation.</p> : null}
+          {status === "available" && !installing ? <p className="updates__restart-note">Save your work first. FlagForge AI restarts after installation.</p> : null}
         </div>
         <div className="updates__verification"><ShieldCheckIcon size={15} /><span>Every update is verified before installation.</span></div>
       </section>
@@ -198,7 +198,7 @@ export function Updates() {
       <details className="updates__help">
         <summary>How updates work</summary>
         <ol>
-          <li><strong>Check for updates.</strong> ProofStack looks for a newer release.</li>
+          <li><strong>Check for updates.</strong> FlagForge AI looks for a newer release.</li>
           <li><strong>Review what changed.</strong> Read the release notes before installing.</li>
           <li><strong>Download and restart.</strong> The app verifies the update, installs it, and relaunches.</li>
         </ol>

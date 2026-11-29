@@ -251,7 +251,7 @@ function OfficeAsset({ projectName }: { projectName: string }) {
         style={{ pointerEvents: "none" }}
       >
         <div className="sworld-wall-display" aria-hidden="true">
-          <span>PROOFSTACK · SWARM WORLD</span>
+          <span>FLAGFORGE AI · SWARM WORLD</span>
           <strong>{projectName}</strong>
           <small>LIVE OPERATIONS FLOOR</small>
         </div>
@@ -1119,7 +1119,7 @@ function WorldContextEvents({ onError }: { onError: (message: string) => void })
 
 function senderLabel(message: AgentMessage, agents: SwarmAgentRecord[]): string {
   if (message.userOrigin) return "You";
-  if (message.senderAgentId === null) return "ProofStack";
+  if (message.senderAgentId === null) return "FlagForge AI";
   const sender = agents.find((agent) => agent.id === message.senderAgentId);
   return sender ? handleOf(sender) : "Agent";
 }
@@ -1349,7 +1349,7 @@ export function SwarmWorld({
     setSendError(null);
     const sent = await onSendMessage(selectedAgent.id, content);
     if (sent) setWorldDraft("");
-    else setSendError("ProofStack could not confirm the send. Check Chat before retrying.");
+    else setSendError("FlagForge AI could not confirm the send. Check Chat before retrying.");
   }, [onSendMessage, reconciled, selectedAgent, sending, worldDraft]);
 
   if (agents.length === 0) {

@@ -215,7 +215,7 @@ export function swarmWorldActivityStatus(
 }
 
 /**
- * ProofStack's quiet-terminal detector already treats eight seconds without
+ * FlagForge AI's quiet-terminal detector already treats eight seconds without
  * PTY output as the point where a pane has settled and is waiting. Reuse the
  * same rule here, but only for output observed after the real swarm briefing
  * was dispatched. Startup banners therefore cannot make a World agent type.
@@ -237,5 +237,5 @@ export function projectFolderName(canonicalPath: string, fallback: string): stri
   const folder = parts[parts.length - 1]?.trim();
   if (folder) return folder;
   const safeFallback = fallback.trim();
-  return safeFallback || "ProofStack Project";
+  return safeFallback || "FlagForge AI Project";
 }

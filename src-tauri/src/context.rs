@@ -399,7 +399,7 @@ pub fn resolve_within(root: &Path, relative: &str) -> Result<PathBuf, String> {
     Ok(resolved)
 }
 
-/// The only way ProofStack reads a project file: inside the root, not excluded,
+/// The only way FlagForge AI reads a project file: inside the root, not excluded,
 /// not a secret, not a lock file, not binary, and under the size ceiling.
 pub fn read_text_file(
     root: &Path,
@@ -552,7 +552,7 @@ fn package_manager(root_names: &BTreeSet<String>) -> &'static str {
     }
 }
 
-/// Suggestions only. ProofStack never runs these.
+/// Suggestions only. FlagForge AI never runs these.
 fn likely_commands(
     root: &Path,
     state: &Walk,
@@ -573,7 +573,7 @@ fn likely_commands(
 
         // `start` and `dev` first: they are how the project is *run*, which is
         // what the final "how to check this yourself" instructions need. Without
-        // them ProofStack could only ever offer a build command for a project
+        // them FlagForge AI could only ever offer a build command for a project
         // that has a perfectly good start script.
         for script in ["start", "dev", "build", "typecheck", "lint"] {
             if scripts.contains_key(script) {
@@ -1269,7 +1269,7 @@ pub fn build(root: &Path, prompt: &str, limits: &ContextLimits) -> ProjectContex
     context_warnings.extend(git.repository_warnings.iter().cloned());
     if !likely_build_commands.is_empty() || !likely_test_commands.is_empty() {
         context_warnings.push(
-            "Build and test commands are suggestions only — ProofStack never runs them."
+            "Build and test commands are suggestions only — FlagForge AI never runs them."
                 .to_string(),
         );
     }

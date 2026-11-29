@@ -317,7 +317,7 @@ pub fn classify(prompt: &str, context: &ProjectContext) -> TaskClassification {
 
     let complexity = if touches_sensitive_area {
         reasons.push(format!(
-            "The request touches {}, which ProofStack always treats as high complexity.",
+            "The request touches {}, which FlagForge AI always treats as high complexity.",
             sensitive_areas.join(", ")
         ));
         TaskComplexity::High
@@ -339,7 +339,7 @@ pub fn classify(prompt: &str, context: &ProjectContext) -> TaskClassification {
         TaskComplexity::Medium
     } else {
         reasons.push(
-            "No strong complexity signal was found, so ProofStack assumes a medium task."
+            "No strong complexity signal was found, so FlagForge AI assumes a medium task."
                 .to_string(),
         );
         TaskComplexity::Medium
@@ -467,7 +467,7 @@ pub fn route_tier(
         let previous = tier;
         tier = tier.upgraded();
         reasons.push(format!(
-            "Estimated complete planning context of {estimated_context_size} characters exceeds the {} limit of {}, so ProofStack upgraded to {}.",
+            "Estimated complete planning context of {estimated_context_size} characters exceeds the {} limit of {}, so FlagForge AI upgraded to {}.",
             previous.label(),
             previous.context_limit(),
             tier.label()
@@ -538,7 +538,7 @@ pub fn route(
 
     if selected.tier != tier {
         reasons.push(format!(
-            "No enabled {} model could hold the context, so ProofStack routed to the {} tier.",
+            "No enabled {} model could hold the context, so FlagForge AI routed to the {} tier.",
             tier.label(),
             selected.tier.label()
         ));

@@ -65,7 +65,7 @@ function task(overrides: Partial<ManagerTask> = {}): ManagerTask {
       confidence: 0.8,
       estimatedContextSize: 20_000,
       upgradeConditions: [],
-      source: "ProofStack local model catalog",
+      source: "FlagForge AI local model catalog",
       confirmedModelId: null,
       confirmedReasoningLevel: null,
       launchNotes: [],

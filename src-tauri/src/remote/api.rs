@@ -1,4 +1,4 @@
-//! Transport-neutral ProofStack backend facade.
+//! Transport-neutral FlagForge AI backend facade.
 //!
 //! No method here calls a Tauri command. Tauri and a future relay can construct
 //! this facade with the same app-data root, live session manager, and event hub.
@@ -4330,7 +4330,7 @@ mod tests {
         workspace.projects.push(records::ProjectRecord {
             id: "prj_code".into(),
             canonical_path: project_root.to_string_lossy().into_owned(),
-            name: "ProofStack".into(),
+            name: "FlagForge AI".into(),
             created_at: 1,
             last_opened_at: 1,
             languages: vec!["Rust".into()],
@@ -4749,7 +4749,7 @@ mod tests {
     #[test]
     fn codex_model_catalog_accepts_current_large_vendor_payloads() {
         // Current Codex catalogs include large instruction/template fields that
-        // ProofStack intentionally ignores. The real 0.155.1 output is already
+        // FlagForge AI intentionally ignores. The real 0.155.1 output is already
         // larger than 256 KiB, so keep a regression fixture above that old cap.
         let ignored = "x".repeat(360 * 1024);
         let catalog = serde_json::json!({

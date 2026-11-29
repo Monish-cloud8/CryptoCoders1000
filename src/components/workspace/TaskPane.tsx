@@ -156,7 +156,7 @@ export function TaskPane({
         ) : trimmed.length === 0 ? (
           <PaneEmptyState
             title="No active task"
-            description="Describe the change you want and ProofStack will plan it — read-only, without touching your files."
+            description="Describe the change you want and FlagForge AI will plan it — read-only, without touching your files."
           />
         ) : (
           <blockquote className="task-quote">{draft}</blockquote>

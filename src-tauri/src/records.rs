@@ -1,7 +1,7 @@
 //! The local workspace: stable-id records for projects, tasks and plans, plus
 //! the empty tables the future multi-agent workspace will fill.
 //!
-//! Everything lives in ProofStack's own app-data folder. Nothing is ever written
+//! Everything lives in FlagForge AI's own app-data folder. Nothing is ever written
 //! into a user's project.
 
 use crate::brain;
@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 /// 6 adds the CLI Manager Brain's records, again empty on an older file.
 /// 7 adds the Manager conversation and its messages, empty the same way.
 /// 8 adds the Manager's clarification questions, again empty on an older file.
-/// 9 adds what agents claimed and what ProofStack actually checked, which start
+/// 9 adds what agents claimed and what FlagForge AI actually checked, which start
 /// empty the same way — an assignment stored before verification existed is
 /// unverified rather than retroactively complete.
 /// 10 adds approved-proposal worktree isolation and exact-HEAD acknowledgements.
@@ -136,7 +136,7 @@ pub struct AgentRunRecord {
     pub task_id: String,
     pub role: AgentRole,
     pub status: RunStatus,
-    /// The tier ProofStack routed to. `None` for a run ProofStack did not route
+    /// The tier FlagForge AI routed to. `None` for a run FlagForge AI did not route
     /// — an interactive CLI session picks its own model.
     #[serde(default)]
     pub selected_model_tier: Option<ModelTier>,
@@ -184,7 +184,7 @@ pub struct AgentEventRecord {
 }
 
 /// Rust-owned Agent Mode conversation. `frontend_chat_key` remains only as a
-/// compatibility bridge; it is not this record's ProofStack id. Current Agent
+/// compatibility bridge; it is not this record's FlagForge AI id. Current Agent
 /// Mode is global, so `project_id` is optional until the UI supplies one.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -197,7 +197,7 @@ pub struct AgentConversationRecord {
     pub project_id: Option<String>,
     /// Project-relative folder selected for a Code chat. Absolute paths never
     /// leave the Desktop process and older Agent Mode records remain rooted in
-    /// ProofStack's private runtime folder when this is absent.
+    /// FlagForge AI's private runtime folder when this is absent.
     #[serde(default)]
     pub working_directory: Option<String>,
     pub agent_id: Option<String>,
@@ -363,7 +363,7 @@ pub struct Workspace {
     ///
     /// None of these holds a credential, a token, an environment variable, a
     /// transcript, or anything a model was thinking — only what was asked, what
-    /// came back, what ProofStack made of it, and when.
+    /// came back, what FlagForge AI made of it, and when.
     #[serde(default)]
     pub manager_brain_sessions: Vec<brain::ManagerBrainSession>,
     #[serde(default)]
@@ -378,7 +378,7 @@ pub struct Workspace {
     /// loads as empty rather than as a failure — the same migration every
     /// Manager record got.
     ///
-    /// A message holds only text ProofStack already showed on screen: no
+    /// A message holds only text FlagForge AI already showed on screen: no
     /// transcript, no terminal output, no reasoning, and nothing that looked
     /// like a credential, which is removed before a message is ever stored.
     #[serde(default)]
@@ -403,7 +403,7 @@ pub struct Workspace {
     /// proof, and an assignment is never completed because one says so.
     #[serde(default)]
     pub agent_completion_reports: Vec<crate::verify::AgentCompletionReport>,
-    /// What ProofStack actually checked, and what the check said. The only
+    /// What FlagForge AI actually checked, and what the check said. The only
     /// thing that may move an assignment to completed.
     #[serde(default)]
     pub verification_results: Vec<crate::verify::VerificationResult>,
@@ -528,7 +528,7 @@ impl Default for Workspace {
     }
 }
 
-/// Everything ProofStack knows about one assignment's ending: what the agent
+/// Everything FlagForge AI knows about one assignment's ending: what the agent
 /// claimed, and what was really checked.
 pub fn assignment_outcome<'a>(
     workspace: &'a Workspace,
@@ -572,7 +572,7 @@ fn read_legacy<T: serde::de::DeserializeOwned + Default>(
 ) -> Result<T, String> {
     let unreadable = |error: &dyn std::fmt::Display| {
         format!(
-            "{label} could not be read ({error}). It was left untouched on disk and nothing was imported from it; ProofStack will try again next launch."
+            "{label} could not be read ({error}). It was left untouched on disk and nothing was imported from it; FlagForge AI will try again next launch."
         )
     };
     let text = match fs::read_to_string(file) {
@@ -600,7 +600,7 @@ fn unreadable_workspace(file: &Path, reason: &str) -> Workspace {
         version: WORKSPACE_VERSION,
         read_only: true,
         migration_warnings: vec![format!(
-            "The stored workspace could not be read ({reason}). ProofStack is running without it and has not changed it — your file is still at {}.",
+            "The stored workspace could not be read ({reason}). FlagForge AI is running without it and has not changed it — your file is still at {}.",
             file.display()
         )],
         ..Workspace::default()
@@ -868,7 +868,7 @@ fn stage_save_inner(
 ) -> Result<StagedWorkspaceSave, String> {
     if workspace.read_only {
         return Err(
-            "The stored workspace could not be read, so ProofStack will not write over it. Your existing file is untouched."
+            "The stored workspace could not be read, so FlagForge AI will not write over it. Your existing file is untouched."
                 .to_string(),
         );
     }
@@ -896,7 +896,7 @@ fn stage_save_inner(
         if let Err(error) = serde_json::from_str::<Workspace>(&written) {
             let _ = fs::remove_file(&temporary);
             return Err(format!(
-                "The workspace ProofStack was about to write did not parse ({error}). Nothing was changed."
+                "The workspace FlagForge AI was about to write did not parse ({error}). Nothing was changed."
             ));
         }
     }
@@ -1011,7 +1011,7 @@ pub fn touch_project(
     }
 }
 
-/// The newest task for a project. ProofStack keeps one per project today; the
+/// The newest task for a project. FlagForge AI keeps one per project today; the
 /// schema already allows more.
 fn latest_task<'a>(workspace: &'a Workspace, project_id: &str) -> Option<&'a TaskRecord> {
     workspace

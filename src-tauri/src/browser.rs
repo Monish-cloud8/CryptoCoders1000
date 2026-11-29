@@ -1,16 +1,16 @@
 //! The built-in browser, and the design tool that picks elements out of it.
 //!
 //! The page is a real child webview rather than an iframe, because an iframe
-//! of a dev server is cross-origin: ProofStack could show it but never inspect
+//! of a dev server is cross-origin: FlagForge AI could show it but never inspect
 //! it, and an element picker that cannot reach the page is not a feature.
 //!
 //! ## How the picker talks back
 //!
-//! ProofStack drives the page with `eval`, and reads its answer back through
-//! `eval_with_callback`. It deliberately does *not* grant the page ProofStack's
+//! FlagForge AI drives the page with `eval`, and reads its answer back through
+//! `eval_with_callback`. It deliberately does *not* grant the page FlagForge AI's
 //! IPC: that would hand every site you browse a callable surface into the app,
 //! which is the opposite of how the rest of this codebase treats untrusted
-//! input. The page cannot call ProofStack; ProofStack asks the page a question
+//! input. The page cannot call FlagForge AI; FlagForge AI asks the page a question
 //! and gets one JSON string back.
 //!
 //! Everything that comes out of that channel is treated exactly like any other
@@ -26,7 +26,7 @@ use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url, Webv
 /// Prefix for isolated browser tabs. These pages receive no application IPC.
 pub const BROWSER_LABEL: &str = "proofstack-browser";
 
-/// How long ProofStack waits for a page to answer. A page busy in a long
+/// How long FlagForge AI waits for a page to answer. A page busy in a long
 /// script should make the picker feel unresponsive, not hang the app.
 const READ_TIMEOUT: Duration = Duration::from_millis(1_500);
 
@@ -59,7 +59,7 @@ pub struct DesignSelection {
 
 #[derive(Default)]
 pub struct BrowserState {
-    /// The last page ProofStack was asked to show, so a reopened dock returns
+    /// The last page FlagForge AI was asked to show, so a reopened dock returns
     /// to it rather than to a blank webview.
     pub active: Mutex<Option<String>>,
 }
@@ -80,7 +80,7 @@ fn remember(app: &AppHandle, label: Option<String>) {
 
 /// Only http(s). A `file://` URL would turn the browser into an unrestricted
 /// local file reader, and the app's own scheme would let a page reach the
-/// ProofStack UI itself.
+/// FlagForge AI UI itself.
 pub fn validate_url(raw: &str) -> Result<String, String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -90,7 +90,7 @@ pub fn validate_url(raw: &str) -> Result<String, String> {
         return Err("That address is too long.".to_string());
     }
     if trimmed.chars().any(|c| c.is_control()) {
-        return Err("That address contains characters ProofStack will not open.".to_string());
+        return Err("That address contains characters FlagForge AI will not open.".to_string());
     }
 
     let lowered = trimmed.to_ascii_lowercase();
@@ -188,7 +188,7 @@ fn picker_script(enabled: bool) -> String {
     if (!current) return;
     e.preventDefault();
     e.stopPropagation();
-    // Parked on the picker for ProofStack to collect. The page never calls
+    // Parked on the picker for FlagForge AI to collect. The page never calls
     // out; it only leaves an answer where the next question can find it.
     window.__proofstackPicker.pending = {{
       selector: selectorFor(current),
@@ -437,8 +437,8 @@ pub fn set_picker(app: &AppHandle, enabled: bool) -> Result<(), String> {
 
 /// Asks the page for a pending selection and clears it in the same breath.
 ///
-/// Polled rather than pushed: the page has no way to call ProofStack, so
-/// ProofStack asks. Taking and clearing in one expression is what makes one
+/// Polled rather than pushed: the page has no way to call FlagForge AI, so
+/// FlagForge AI asks. Taking and clearing in one expression is what makes one
 /// click yield exactly one selection, even if two polls overlap.
 pub fn take_selection(app: &AppHandle) -> Result<Option<DesignSelection>, String> {
     let Some(view) = webview(app) else {

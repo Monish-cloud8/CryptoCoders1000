@@ -219,7 +219,7 @@ pub struct RuntimeRoutingDecision {
     pub runtime_capabilities_used: Vec<String>,
 }
 
-/// What ProofStack recommends, and separately what it can actually put on the
+/// What FlagForge AI recommends, and separately what it can actually put on the
 /// command line. `confirmed_model_id` stays empty until a launch really used a
 /// model, so nothing in the UI can claim a model that was never sent.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -602,7 +602,7 @@ fn detect_scope(request: &str, classification: &TaskClassification) -> Scope {
 pub struct WorkspaceCapacity {
     /// Panes with a ready runtime assigned and no live session.
     pub available_terminals: usize,
-    /// Panes ProofStack could still create for this plan.
+    /// Panes FlagForge AI could still create for this plan.
     ///
     /// Approval creates the panes a plan is short of, so sizing the team by
     /// what already exists made a workspace with one terminal permanently a
@@ -665,7 +665,7 @@ pub fn capacity_for(
 pub struct ManagerProposal {
     pub request: ManagerRequest,
     pub classification: TaskClassification,
-    /// What ProofStack made of the request: the intent it read, the objective
+    /// What FlagForge AI made of the request: the intent it read, the objective
     /// it wrote, what it assumed, and what it still needs to ask.
     pub refinement: crate::refine::PromptRefinementResult,
     pub team: TeamSizeDecision,
@@ -1181,7 +1181,7 @@ impl Default for RoutingPolicy {
     }
 }
 
-/// Whether a runtime lets ProofStack ask for more deliberate thinking. Work
+/// Whether a runtime lets FlagForge AI ask for more deliberate thinking. Work
 /// that earned the strongest tier is worth putting where that means something.
 fn supports_reasoning_control(runtime_id: &str) -> bool {
     model_for_tier(runtime_id, ModelTier::Advanced)
@@ -1244,7 +1244,7 @@ fn route_runtime(
             return RuntimeRoutingDecision {
                 selected_runtime_id: capable.clone(),
                 selected_runtime_reason:
-                    "This work earned the strongest tier, and this is the runtime ProofStack can actually ask for it on."
+                    "This work earned the strongest tier, and this is the runtime FlagForge AI can actually ask for it on."
                         .to_string(),
                 fallback_runtime_id: available.iter().find(|id| **id != capable).cloned(),
                 confidence: 0.8,
@@ -1336,7 +1336,7 @@ fn route_tier(
     }
     if budget == BudgetPreference::Economical && tier == ModelTier::Advanced && !scope.security {
         tier = ModelTier::Balanced;
-        reasons.push("You asked ProofStack to keep usage down.".to_string());
+        reasons.push("You asked FlagForge AI to keep usage down.".to_string());
     }
 
     (tier, reasons)
@@ -1362,7 +1362,7 @@ fn route_model(
 
     if recommended.is_none() {
         reasons.push(
-            "This runtime documents no model ProofStack can name, so it launches with its own default."
+            "This runtime documents no model FlagForge AI can name, so it launches with its own default."
                 .to_string(),
         );
     }
@@ -1381,7 +1381,7 @@ fn route_model(
         upgrade_conditions: vec![
             "Raise the tier or the effort level before adding another agent.".to_string(),
         ],
-        source: "ProofStack local model catalog".to_string(),
+        source: "FlagForge AI local model catalog".to_string(),
         confirmed_model_id: None,
         confirmed_reasoning_level: None,
         launch_notes: Vec::new(),
@@ -1498,7 +1498,7 @@ pub fn generate_prompt(
     let inspect = if files.selected_files.is_empty() {
         // Honest: nothing was identified, so nothing is asserted. The search
         // section below is what the agent actually works from.
-        "ProofStack could not identify the exact file before dispatch. Use SEARCH IF NEEDED below."
+        "FlagForge AI could not identify the exact file before dispatch. Use SEARCH IF NEEDED below."
             .to_string()
     } else {
         bullets(&files.selected_files)
@@ -1533,7 +1533,7 @@ pub fn generate_prompt(
 
     format!(
         "ROLE\n\
-         You are the {role} for this ProofStack assignment.\n\n\
+         You are the {role} for this FlagForge AI assignment.\n\n\
          REFINED OBJECTIVE\n\
          {objective}\n\n\
          USER'S ORIGINAL REQUEST\n\
@@ -2363,7 +2363,7 @@ pub fn propose(
     let mut risks = Vec::new();
     if requires_acknowledgement {
         risks.push(
-            "Several agents that write files will share one project folder. ProofStack cannot isolate them and does not merge their changes."
+            "Several agents that write files will share one project folder. FlagForge AI cannot isolate them and does not merge their changes."
                 .to_string(),
         );
     }
@@ -2375,7 +2375,7 @@ pub fn propose(
     }
     if context.relevance_confidence_low {
         risks.push(
-            "ProofStack is not confident it found the right files, so check the scope on each agent."
+            "FlagForge AI is not confident it found the right files, so check the scope on each agent."
                 .to_string(),
         );
     }
@@ -2459,7 +2459,7 @@ fn apply_shared_folder_safety(tasks: &mut [ManagerTask]) -> (bool, Vec<String>) 
         .count();
     if parallel_writers > 1 {
         notes.push(
-            "Shared-folder mode is not isolated. ProofStack will not claim these agents cannot conflict."
+            "Shared-folder mode is not isolated. FlagForge AI will not claim these agents cannot conflict."
                 .to_string(),
         );
     }
@@ -2564,7 +2564,7 @@ fn commander_plan_for(
 
         lines.push("Model:".to_string());
         lines.push(match task.model.recommended_model_id.as_deref() {
-            // Honest: what ProofStack will ask for, not what will answer.
+            // Honest: what FlagForge AI will ask for, not what will answer.
             Some(model) => format!(
                 "{model} · recommended{}",
                 task.model
@@ -2672,8 +2672,8 @@ pub struct DispatchContext<'a> {
     /// This is the most important gate in the file. A settled CLI and a CLI
     /// waiting for a keypress look identical from the outside — both have
     /// printed and gone quiet — and pasting an assignment into the second one
-    /// ends with ProofStack's own carriage return selecting whatever option was
-    /// highlighted. That is auto-approving a permission prompt, which ProofStack
+    /// ends with FlagForge AI's own carriage return selecting whatever option was
+    /// highlighted. That is auto-approving a permission prompt, which FlagForge AI
     /// must never do, so it is refused here rather than hoped against.
     pub cli_awaiting_user: bool,
     /// The user pressed "Send assignment now" rather than waiting.
@@ -2757,7 +2757,7 @@ pub fn dispatch_block(context: &DispatchContext<'_>) -> Option<String> {
     // Before anything about duplicates or readiness: never type into a question.
     if context.cli_awaiting_user {
         return Some(
-            "That agent is waiting for you to answer something in its own terminal. Open it and answer there — ProofStack never answers a CLI's prompt for you."
+            "That agent is waiting for you to answer something in its own terminal. Open it and answer there — FlagForge AI never answers a CLI's prompt for you."
                 .to_string(),
         );
     }

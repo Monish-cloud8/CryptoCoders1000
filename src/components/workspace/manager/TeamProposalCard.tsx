@@ -142,7 +142,7 @@ export function TeamProposalCard({
                         Prompt check: {agent.task.promptQuality.score} / 100.
                         {planningOnly
                           ? " Saved exactly; launch submits it only after workspace preparation."
-                          : " ProofStack sends this for you — you never copy it."}
+                          : " FlagForge AI sends this for you — you never copy it."}
                       </p>
                     </>
                   ) : null}
@@ -195,7 +195,7 @@ export function TeamProposalCard({
       <p className="mcv__quiet">
         {planningOnly
           ? "Approval saves this exact version. Next, prepare isolated workspaces and launch visible agents; approval alone starts nothing."
-          : "Each CLI asks you for its own permissions in its own terminal. ProofStack never answers one for you, and never calls work done because a process exited."}
+          : "Each CLI asks you for its own permissions in its own terminal. FlagForge AI never answers one for you, and never calls work done because a process exited."}
       </p>
 
       {card.requiresAcknowledgement && !planningOnly ? (
@@ -206,7 +206,7 @@ export function TeamProposalCard({
             onChange={(event) => onAcknowledge(event.currentTarget.checked)}
           />
           <span>
-            I understand these agents share one project folder, that ProofStack
+            I understand these agents share one project folder, that FlagForge AI
             does not isolate them, and that it will not merge their changes.
           </span>
         </label>

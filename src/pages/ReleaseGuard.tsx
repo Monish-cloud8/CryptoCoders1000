@@ -389,7 +389,7 @@ function ReleaseWorkflow({projects}: {projects:ProjectRecord[]}) {
           <div className="rg-actions"><button className="btn rg-primary" disabled={blocked || (!demo && !request.trim())} onClick={plan}>{demo ? 'Review sample rollout' : 'Draft with Codex'}</button></div>
           {!demo && !flags.some(row => row.name === 'checkout_v2') && <p className="rg-note">Need a rollout-ready demo flag? Use <strong>Prepare demo flag</strong> under Flags and settings.</p>}
           {!demo && <details className="rg-details"><summary>Repository context</summary>
-            <label>ProofStack repository<select value={projectId} disabled={blocked} onChange={event => {setProjectId(event.target.value); setRepo(null);}}>
+            <label>FlagForge AI repository<select value={projectId} disabled={blocked} onChange={event => {setProjectId(event.target.value); setRepo(null);}}>
               <option value="">No repository metadata</option>{projects.filter(row => row.isGitRepository && row.folderAccessible).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
             </select></label>
             <p>Codex receives file names and Git status for the selected repository. Record actual test results before approval.</p>

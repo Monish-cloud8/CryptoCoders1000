@@ -850,7 +850,7 @@ pub fn dedupe(findings: Vec<ProofCheckFinding>) -> Vec<ProofCheckFinding> {
 
 /// Closes out runs the previous process abandoned, and reports how many.
 ///
-/// ProofStack exiting mid-run leaves a record that says `Testing` forever.
+/// FlagForge AI exiting mid-run leaves a record that says `Testing` forever.
 /// A run with no terminal state is the one outcome this feature is not
 /// allowed to produce, so startup ends them as failed — findings collected
 /// before the stop are kept, and no score or verdict is invented for tests
@@ -861,7 +861,7 @@ pub fn abandon_live_runs(runs: &mut [ProofCheckRunRecord], now: u64) -> usize {
         run.status = ProofCheckRunStatus::Failed;
         run.finished_at = Some(now);
         run.failure_reason = Some(
-            "ProofStack stopped while this run was executing, so it ends here rather than pretending to continue."
+            "FlagForge AI stopped while this run was executing, so it ends here rather than pretending to continue."
                 .to_string(),
         );
         finalize_findings(run);

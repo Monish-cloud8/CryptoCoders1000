@@ -153,7 +153,7 @@ export function sendChatMessage(
   ) {
     for (const listener of entry.listeners) listener();
   }
-  // The provider may receive a ProofStack skill envelope, but activity labels
+  // The provider may receive a FlagForge AI skill envelope, but activity labels
   // and terminal replay must retain only the short user-visible command.
   runtime.rememberSubmittedPrompt(sessionId, meta?.displayText ?? text);
   runtime.sendInput(sessionId, userMessageLine(text));

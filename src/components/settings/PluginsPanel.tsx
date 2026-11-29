@@ -603,7 +603,7 @@ function AuthorizeConnect({
   oauthConfig: OAuthConfigView | null;
   onStartOAuth: () => void;
 }) {
-  // The scopes ProofStack will actually request, when the config already knows them.
+  // The scopes FlagForge AI will actually request, when the config already knows them.
   const scopes = oauthConfig?.scopes ?? [];
   // A redirect URI the provider may ask the user to register on their own
   // OAuth client (Google Workspace, HubSpot, and the like).
@@ -612,13 +612,13 @@ function AuthorizeConnect({
   return (
     <div className="plug__connect">
       <p className="plug__card-line">
-        ProofStack opens {entry.displayName}&apos;s sign-in page in your
+        FlagForge AI opens {entry.displayName}&apos;s sign-in page in your
         browser. Approve it there, and the grant is stored in your OS secure credential store —
-        ProofStack never sees or stores your {entry.displayName} password.
+        FlagForge AI never sees or stores your {entry.displayName} password.
       </p>
       {scopes.length > 0 ? (
         <div className="plug__perms">
-          <p className="plug__detail-label">ProofStack will request</p>
+          <p className="plug__detail-label">FlagForge AI will request</p>
           <ul>
             {scopes.map((scope) => (
               <li key={scope}>
@@ -629,7 +629,7 @@ function AuthorizeConnect({
         </div>
       ) : entry.permissions.length > 0 ? (
         <div className="plug__perms">
-          <p className="plug__detail-label">ProofStack will request</p>
+          <p className="plug__detail-label">FlagForge AI will request</p>
           <ul>
             {entry.permissions.map((permission) => (
               <li key={permission}>{permission}</li>
@@ -683,7 +683,7 @@ function OauthClientConnect({
     <div className="plug__connect">
       <p className="plug__card-line">
         {entry.displayName} signs you in through its own page, using an OAuth
-        client you register once. ProofStack keeps both parts in your OS
+        client you register once. FlagForge AI keeps both parts in your OS
         secure credential store, then opens the sign-in the moment you save them.
       </p>
       <SetupSteps entry={entry} />
@@ -718,7 +718,7 @@ function OauthClientConnect({
         </>
       ) : (
         <p className="muted">
-          Connecting needs secure storage, which is unavailable. ProofStack
+          Connecting needs secure storage, which is unavailable. FlagForge AI
           never falls back to plain text.
         </p>
       )}
@@ -791,7 +791,7 @@ function PasteKeyConnect({
         </label>
       ) : (
         <p className="muted">
-          Connecting needs secure storage, which is unavailable. ProofStack
+          Connecting needs secure storage, which is unavailable. FlagForge AI
           never falls back to plain text.
         </p>
       )}
@@ -931,7 +931,7 @@ function DatabaseConnect({
         </>
       ) : (
         <p className="muted">
-          Connecting needs secure storage, which is unavailable. ProofStack
+          Connecting needs secure storage, which is unavailable. FlagForge AI
           never falls back to plain text.
         </p>
       )}
@@ -1054,7 +1054,7 @@ function ConfigurableConnect({
         </label>
       ) : (
         <p className="muted">
-          Connecting needs secure storage, which is unavailable. ProofStack
+          Connecting needs secure storage, which is unavailable. FlagForge AI
           never falls back to plain text.
         </p>
       )}
@@ -1212,7 +1212,7 @@ function ConnectedDetail({
           <p>
             {status === "reauthorizationRequired"
               ? `Legacy authentication detected. ${entry.displayName} now signs in through its own page.`
-              : `ProofStack can't reach this ${entry.displayName} credential.`}
+              : `FlagForge AI can't reach this ${entry.displayName} credential.`}
           </p>
           <Button variant="secondary" disabled={busy} onClick={onReconnect}>
             {busy ? "Connecting…" : "Reconnect"}
@@ -1628,7 +1628,7 @@ export function PluginsPanel({
       .catch((cause: unknown) => setLoadError(errorMessage(cause)));
   }, []);
 
-  // Ask the native layer, once, which providers ProofStack can run OAuth for.
+  // Ask the native layer, once, which providers FlagForge AI can run OAuth for.
   // Both `authorize` and `oauthClient` flows sign in through it; the lookup
   // also yields the redirect URI a user-owned client may need to register.
   useEffect(() => {
@@ -1790,7 +1790,7 @@ export function PluginsPanel({
     [startOAuth],
   );
 
-  /** One reconnect path for a degraded connection. A provider ProofStack runs
+  /** One reconnect path for a degraded connection. A provider FlagForge AI runs
    * OAuth for tries a silent refresh before falling back to the full flow;
    * anything else just re-opens its connect card. */
   const handleReconnect = useCallback(
@@ -1979,7 +1979,7 @@ export function PluginsPanel({
   const gatewayNote =
     capableAgents.length === 0
       ? "No installed agent loads plugins yet. Connect anyway — connections are remembered, and injection starts the moment one that can is detected."
-      : `Plugins connect once to ProofStack and work with every supported agent. ${capableAgents
+      : `Plugins connect once to FlagForge AI and work with every supported agent. ${capableAgents
           .map((agent) => agent.displayName)
           .join(" and ")} receive them through one MCP config at launch; secret values ride the process environment resolved from your secure credential store, never an engine's configuration.`;
 
@@ -2164,7 +2164,7 @@ export function PluginsPanel({
               <span className="plug__row-main">
                 <span className="plug__name">Custom MCP server</span>
                 <span className="plug__summary">
-                  Connect an MCP server that isn&apos;t in the ProofStack
+                  Connect an MCP server that isn&apos;t in the FlagForge AI
                   catalog.
                 </span>
               </span>

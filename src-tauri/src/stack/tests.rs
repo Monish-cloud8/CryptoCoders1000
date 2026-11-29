@@ -24,7 +24,7 @@ fn repository() -> TempDir {
         dir.path(),
         &["config", "user.email", "proofstack@example.test"],
     );
-    git(dir.path(), &["config", "user.name", "ProofStack Test"]);
+    git(dir.path(), &["config", "user.name", "FlagForge AI Test"]);
     fs::write(dir.path().join("README.md"), "hello\n").unwrap();
     fs::write(dir.path().join("doomed.txt"), "short\nlife\n").unwrap();
     fs::write(dir.path().join(".gitignore"), ".env\nnode_modules/\n").unwrap();
@@ -332,7 +332,7 @@ fn history_reads_the_branch_and_marks_the_dirty_present() {
     assert!(fresh.checkpoints[0].is_head);
     assert!(!fresh.dirty);
 
-    // A ProofStack checkpoint and an agent's own commit both count.
+    // A FlagForge AI checkpoint and an agent's own commit both count.
     fs::write(worktree.join("a.txt"), "one\n").unwrap();
     checkpoint(&task, "Add the first thing").unwrap();
     fs::write(worktree.join("b.txt"), "two\n").unwrap();
@@ -705,7 +705,7 @@ fn accept_lands_on_a_checked_out_default_branch_and_cleans_up() {
     assert!(!branch_exists(repo, &task.branch));
     // Fast-forward: main sits exactly on the attempt's commit.
     let subject = git_ok(repo, &["log", "-1", "--format=%s"], "subject").unwrap();
-    assert_eq!(subject, "ProofStack: accepted work");
+    assert_eq!(subject, "FlagForge AI: accepted work");
 }
 
 #[test]

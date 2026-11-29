@@ -90,7 +90,7 @@ pub struct DisabledCredentialStore;
 
 #[cfg(test)]
 const UNAVAILABLE: &str =
-    "Secure credential storage is not enabled in this build, so ProofStack will not store API keys. It never falls back to plain-text storage.";
+    "Secure credential storage is not enabled in this build, so FlagForge AI will not store API keys. It never falls back to plain-text storage.";
 
 #[cfg(test)]
 impl CredentialStore for DisabledCredentialStore {
@@ -147,12 +147,12 @@ const VAULT_KEY_FILE: &str = "vault.key";
 const VAULT_NONCE_LEN: usize = 12;
 #[cfg(target_os = "macos")]
 const KEYCHAIN_UNAVAILABLE: &str =
-    "ProofStack could not open its credential vault, so it will not store API keys.";
+    "FlagForge AI could not open its credential vault, so it will not store API keys.";
 #[cfg(target_os = "windows")]
 const KEYCHAIN_UNAVAILABLE: &str =
-    "Windows Credential Manager is unavailable, so ProofStack will not store API keys.";
+    "Windows Credential Manager is unavailable, so FlagForge AI will not store API keys.";
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-const KEYCHAIN_UNAVAILABLE: &str = "Secure credential storage is not available on this platform, so ProofStack will not store API keys.";
+const KEYCHAIN_UNAVAILABLE: &str = "Secure credential storage is not available on this platform, so FlagForge AI will not store API keys.";
 #[cfg(target_os = "macos")]
 const ERR_SEC_ITEM_NOT_FOUND: i32 = -25300;
 /// Maximum secret payload accepted by the active native credential backend.
@@ -347,7 +347,7 @@ fn protected_password_options(service: &str, account: &str) -> PasswordOptions {
     options.use_protected_keychain();
     options.set_access_group(KEYCHAIN_ACCESS_GROUP);
     options.set_access_synchronized(Some(false));
-    options.set_label("ProofStack");
+    options.set_label("FlagForge AI");
     options
 }
 

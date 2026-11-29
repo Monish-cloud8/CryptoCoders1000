@@ -19,7 +19,7 @@ export function RelevantFiles({ files, confidenceLow }: RelevantFilesProps) {
     return (
       <p className="muted">
         No candidate files matched yet. Describe the change in the task field
-        and ProofStack will match names, folders and declarations against it.
+        and FlagForge AI will match names, folders and declarations against it.
       </p>
     );
   }

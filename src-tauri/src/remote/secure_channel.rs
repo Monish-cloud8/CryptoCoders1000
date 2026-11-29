@@ -1,4 +1,4 @@
-//! Transcript-bound X25519 secure channel shared by ProofStack remote transports.
+//! Transcript-bound X25519 secure channel shared by FlagForge AI remote transports.
 
 use super::identity::DesktopIdentity;
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};

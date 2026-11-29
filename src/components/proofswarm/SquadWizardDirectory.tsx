@@ -10,7 +10,7 @@ const RECENT_LIMIT = 5;
 
 type SquadWizardDirectoryProps = {
   draft: SquadWizardDraft;
-  /** Everything ProofStack has already validated, for the recents list. */
+  /** Everything FlagForge AI has already validated, for the recents list. */
   projects: ProjectRecord[];
   /** The chosen folder's record, or null if it is no longer among them. */
   chosen: ProjectRecord | null;
@@ -22,7 +22,7 @@ type SquadWizardDirectoryProps = {
 /**
  * Screen C: the one folder the whole squad runs in.
  *
- * The folder arrives through the OS picker or a project ProofStack already
+ * The folder arrives through the OS picker or a project FlagForge AI already
  * validated — the same rule as the workspace wizard, and the reason there is no
  * field to type a path into. A typed path would reach Rust without ever having
  * been resolved, and every agent here is started in it.

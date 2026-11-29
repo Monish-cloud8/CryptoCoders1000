@@ -38,7 +38,7 @@ impl FileGrants {
             .contains(&canonical)
         {
             return Err(
-                "Choose this file in the native picker or drop it into ProofStack first.".into(),
+                "Choose this file in the native picker or drop it into FlagForge AI first.".into(),
             );
         }
         Ok(canonical)

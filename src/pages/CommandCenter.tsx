@@ -270,7 +270,7 @@ export function CommandCenter({
   /**
    * What clicking something an agent printed does.
    *
-   * A URL opens in ProofStack's own browser, beside the pane that printed it.
+   * A URL opens in FlagForge AI's own browser, beside the pane that printed it.
    * A path opens in the editor — but only when it is genuinely inside this
    * project, because that is all the editor is allowed to reach; anything else
    * stays plain text rather than becoming a link that fails when clicked.

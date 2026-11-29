@@ -1,6 +1,6 @@
 //! Account session and billing, for the desktop app.
 //!
-//! Sign-in happens on ProofStack's website. This module opens the site with a
+//! Sign-in happens on FlagForge AI's website. This module opens the site with a
 //! one-time loopback callback. The browser returns only a short-lived random
 //! handoff code to localhost; Rust exchanges that code directly with the site,
 //! validates the returned session against the account endpoint, and stores the
@@ -30,7 +30,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_opener::OpenerExt;
 use uuid::Uuid;
 
-/// The Supabase project that owns ProofStack accounts. The publishable key is
+/// The Supabase project that owns FlagForge AI accounts. The publishable key is
 /// public by design — it is what the site ships to every browser — so both
 /// values live here and can be overridden for development with
 /// `PROOFSTACK_SUPABASE_URL` / `PROOFSTACK_SUPABASE_KEY`.
@@ -412,7 +412,7 @@ fn supabase_key() -> String {
     )
 }
 
-/// Remote Access commands that require a verified ProofStack Pro subscription.
+/// Remote Access commands that require a verified FlagForge AI Pro subscription.
 fn command_requires_pro(command: &str) -> bool {
     matches!(
         command,
@@ -439,7 +439,7 @@ pub async fn require_pro(app: &AppHandle) -> Result<(), String> {
         Ok(())
     } else {
         Err(
-            "An active ProofStack Pro subscription is required. Sign in or refresh your plan."
+            "An active FlagForge AI Pro subscription is required. Sign in or refresh your plan."
                 .into(),
         )
     }
@@ -492,7 +492,7 @@ fn http_client() -> Result<reqwest::blocking::Client, String> {
         .timeout(HTTP_TIMEOUT)
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|cause| format!("ProofStack could not reach the network: {cause}"))
+        .map_err(|cause| format!("FlagForge AI could not reach the network: {cause}"))
 }
 
 /*
@@ -634,7 +634,7 @@ pub async fn auth_sign_out(app: AppHandle) -> SessionView {
 fn open_in_browser(app: &AppHandle, url: &str) -> Result<(), String> {
     app.opener()
         .open_url(url, None::<&str>)
-        .map_err(|cause| format!("ProofStack could not open your browser: {cause}"))
+        .map_err(|cause| format!("FlagForge AI could not open your browser: {cause}"))
 }
 
 fn open_browser_auth(app: &AppHandle, page: &str) -> Result<(), String> {
@@ -648,13 +648,13 @@ fn open_browser_auth(app: &AppHandle, page: &str) -> Result<(), String> {
 
 fn start_browser_auth(app: &AppHandle, page: &str) -> Result<(String, String), String> {
     let listener = TcpListener::bind(("127.0.0.1", 0))
-        .map_err(|cause| format!("ProofStack could not start the sign-in handoff: {cause}"))?;
+        .map_err(|cause| format!("FlagForge AI could not start the sign-in handoff: {cause}"))?;
     listener
         .set_nonblocking(true)
-        .map_err(|cause| format!("ProofStack could not prepare the sign-in handoff: {cause}"))?;
+        .map_err(|cause| format!("FlagForge AI could not prepare the sign-in handoff: {cause}"))?;
     let port = listener
         .local_addr()
-        .map_err(|cause| format!("ProofStack could not read the sign-in handoff port: {cause}"))?
+        .map_err(|cause| format!("FlagForge AI could not read the sign-in handoff port: {cause}"))?
         .port();
     let state = Uuid::new_v4().simple().to_string();
     app.state::<AuthState>().begin_browser_auth(state.clone());
@@ -667,7 +667,7 @@ fn start_browser_auth(app: &AppHandle, page: &str) -> Result<(String, String), S
         .is_err()
     {
         app.state::<AuthState>().clear_browser_auth_if(&state);
-        return Err("ProofStack could not start the sign-in handoff.".into());
+        return Err("FlagForge AI could not start the sign-in handoff.".into());
     }
 
     let callback = format!("http://127.0.0.1:{port}/auth/callback");
@@ -689,7 +689,7 @@ fn browser_auth_handoff_url(
         site.trim_end_matches('/'),
         page.trim_start_matches('/')
     ))
-    .map_err(|cause| format!("ProofStack's account page is invalid: {cause}"))?;
+    .map_err(|cause| format!("FlagForge AI's account page is invalid: {cause}"))?;
     url.query_pairs_mut()
         .append_pair("next", "/desktop/complete")
         .append_pair("callback", callback)
@@ -802,7 +802,7 @@ fn handle_browser_auth_connection(
             Ok(_) => write_browser_html_response(
                 &mut stream,
                 200,
-                "You’re signed in. You can close this tab and return to ProofStack.",
+                "You’re signed in. You can close this tab and return to FlagForge AI.",
             ),
             Err(error) => {
                 #[cfg(debug_assertions)]
@@ -810,7 +810,7 @@ fn handle_browser_auth_connection(
                 write_browser_html_response(
                     &mut stream,
                     502,
-                    "ProofStack could not verify this sign-in. Return to the app and try again.",
+                    "FlagForge AI could not verify this sign-in. Return to the app and try again.",
                 )
             }
         }
@@ -872,7 +872,7 @@ fn handle_browser_auth_connection(
         Err(_) => write_browser_response(
             &mut stream,
             502,
-            r#"{"ok":false,"error":"ProofStack could not verify this sign-in."}"#,
+            r#"{"ok":false,"error":"FlagForge AI could not verify this sign-in."}"#,
             origin,
         ),
     }
@@ -1020,7 +1020,7 @@ fn write_browser_html_response(stream: &mut TcpStream, status: u16, message: &st
         .replace('>', "&gt;")
         .replace('"', "&quot;");
     let body = format!(
-        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>ProofStack sign-in</title></head><body style=\"font-family:system-ui;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0\"><main style=\"max-width:520px;padding:32px;text-align:center\"><h1>ProofStack</h1><p>{escaped}</p></main></body></html>"
+        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>FlagForge AI sign-in</title></head><body style=\"font-family:system-ui;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0\"><main style=\"max-width:520px;padding:32px;text-align:center\"><h1>FlagForge AI</h1><p>{escaped}</p></main></body></html>"
     );
     let response = format!(
         "HTTP/1.1 {status} {reason}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
@@ -1156,7 +1156,7 @@ struct VerifiedIdentity {
 
 /// Verify an access token against Supabase without involving Stripe or the
 /// website's entitlement endpoint. This answers only "is this a real signed-in
-/// ProofStack account?" so a billing outage cannot break authentication.
+/// FlagForge AI account?" so a billing outage cannot break authentication.
 fn verify_access_token(access_token: &str) -> Result<VerifiedIdentity, String> {
     let client = http_client()?;
     let response = client

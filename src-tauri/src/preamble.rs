@@ -76,7 +76,7 @@ fn render_context(items: &[SwarmContextItem]) -> String {
     items
         .iter()
         .map(|item| match item.kind.as_str() {
-            // Said out loud, because ProofStack itself never fetches one: if
+            // Said out loud, because FlagForge AI itself never fetches one: if
             // the agent does not open it, nothing has read it.
             "url" => format!("- {} — a URL. Fetch it yourself.", item.value),
             _ => format!("- {} — a path in the working directory.", item.value),
@@ -350,7 +350,7 @@ mod tests {
 
     #[test]
     fn the_briefing_typed_into_a_pane_cannot_come_back_as_a_message_from_it() {
-        // ProofStack types the whole briefing into the agent's own terminal.
+        // FlagForge AI types the whole briefing into the agent's own terminal.
         // Whatever the pane echoes used to be attributed to that agent, so a
         // complete valid envelope inside a briefing was a message ProofSwarm
         // sent to itself in that agent's name — a real `assignment` to

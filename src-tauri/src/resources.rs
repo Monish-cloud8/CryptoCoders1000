@@ -2,7 +2,7 @@
 //!
 //! This is a status bar, not a profiler. Everything here is shaped by that:
 //! one long-lived `System` refreshed in place rather than a fresh scan per
-//! call, only the pids ProofStack itself spawned, and no disk, network or
+//! call, only the pids FlagForge AI itself spawned, and no disk, network or
 //! sensor probing at all.
 //!
 //! ## Why the whole tree, not just the pid
@@ -183,7 +183,7 @@ mod tests {
     #[test]
     fn a_pid_that_is_not_running_is_absent_rather_than_zero() {
         let sampler = ResourceSampler::new();
-        // Pid 0 is never a process ProofStack spawned on any supported
+        // Pid 0 is never a process FlagForge AI spawned on any supported
         // platform, so it stands in for "this session's process has gone".
         let report = sampler.sample(&[("sess_gone".to_string(), 0)]);
         assert!(

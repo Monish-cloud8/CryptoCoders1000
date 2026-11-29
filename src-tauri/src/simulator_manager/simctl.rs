@@ -113,7 +113,7 @@ pub fn validate_udid(udid: &str) -> Result<(), String> {
         .any(|alias| trimmed.eq_ignore_ascii_case(alias))
     {
         return Err(format!(
-            "`{trimmed}` is not a simulator UDID. ProofStack only accepts an exact device identifier."
+            "`{trimmed}` is not a simulator UDID. FlagForge AI only accepts an exact device identifier."
         ));
     }
     if trimmed.contains('/') || trimmed.contains('\\') || trimmed.contains('\0') {
@@ -507,7 +507,7 @@ pub fn ensure_iphone() -> Result<SimulatorDevice, String> {
         .or_else(|| types.iter().find(|entry| entry.name.contains("iPhone")))
         .ok_or_else(|| "Xcode did not list an iPhone simulator type.".to_string())?;
     let udid = create(
-        "ProofStack iPhone 17 Pro",
+        "FlagForge AI iPhone 17 Pro",
         &device_type.identifier,
         &runtime.identifier,
     )?;
@@ -820,10 +820,10 @@ mod tests {
         assert_eq!(ok.len(), 1);
         assert_eq!(ok[0].os_version, "18.5");
         let noisy = parse_device_list(
-            "xcodebuild warning\n{\"devices\":{\"iOS 26.5\":[{\"udid\":\"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE\",\"name\":\"ProofStack iPhone 17 Pro\",\"state\":\"Booted\",\"isAvailable\":true}]}}",
+            "xcodebuild warning\n{\"devices\":{\"iOS 26.5\":[{\"udid\":\"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE\",\"name\":\"FlagForge AI iPhone 17 Pro\",\"state\":\"Booted\",\"isAvailable\":true}]}}",
         )
         .unwrap();
-        assert_eq!(noisy[0].name, "ProofStack iPhone 17 Pro");
+        assert_eq!(noisy[0].name, "FlagForge AI iPhone 17 Pro");
         assert_eq!(noisy[0].os_version, "26.5");
     }
 

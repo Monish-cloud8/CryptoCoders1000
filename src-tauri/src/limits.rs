@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextLimits {
-    /// Largest single file ProofStack will ever open.
+    /// Largest single file FlagForge AI will ever open.
     pub max_read_bytes: u64,
     /// How deep the scan walks looking for candidate files.
     pub max_walk_depth: usize,

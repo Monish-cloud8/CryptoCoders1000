@@ -88,9 +88,9 @@ export function Home({
         {/* The mark in a tile, then the wordmark under it. This is the only
             surface in the app where the mark is the largest thing on screen. */}
         <div className="home__tile">
-          <Mark size={44} label="ProofStack" idle={focused} />
+          <Mark size={44} label="FlagForge AI" idle={focused} />
         </div>
-        <span className="home__wordmark">ProofStack</span>
+        <span className="home__wordmark">FlagForge AI</span>
 
         <p className="home__lede">{HOME_HEADLINE}</p>
 

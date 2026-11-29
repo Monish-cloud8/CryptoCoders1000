@@ -7,7 +7,7 @@
 //! `auto_start` exists so the shape is stable when parallel sessions arrive; it
 //! is forced to false here and the renderer cannot set it.
 //!
-//! Everything lives in ProofStack's own app data, beside the rest of the
+//! Everything lives in FlagForge AI's own app data, beside the rest of the
 //! workspace. Nothing is ever written into a user's project folder.
 
 use crate::records::Workspace;
@@ -71,13 +71,13 @@ pub enum StartupMode {
 #[serde(rename_all = "camelCase")]
 pub enum IsolationMode {
     /// Every session runs in the selected project folder. Agents can edit the
-    /// same files; ProofStack says so rather than implying isolation.
+    /// same files; FlagForge AI says so rather than implying isolation.
     SharedProjectFolder,
     /// Reserved. Refused by [`validate_policy`] until it actually exists.
     GitWorktree,
 }
 
-/// Longest stagger accepted between launches, so a draft cannot ask ProofStack
+/// Longest stagger accepted between launches, so a draft cannot ask FlagForge AI
 /// to sit in a startup loop for minutes.
 const MAX_STARTUP_DELAY_MS: u32 = 5_000;
 
@@ -236,7 +236,7 @@ fn clean_name(raw: &str) -> Result<String, String> {
     Ok(trimmed.to_string())
 }
 
-/// Whether ProofStack knows how to launch this runtime *at all*. Readiness is
+/// Whether FlagForge AI knows how to launch this runtime *at all*. Readiness is
 /// deliberately not checked here: a saved configuration outlives an install, and
 /// `session::plan_launch` re-checks readiness at the moment a session starts.
 fn is_known_runtime(runtime_id: &str) -> bool {
@@ -264,7 +264,7 @@ pub fn validate_inside_project(project_root: &Path, claimed: &str) -> Result<Str
         return Err("That path is not a folder.".to_string());
     }
     std::fs::read_dir(&canonical)
-        .map_err(|_| "ProofStack does not have permission to read that folder.".to_string())?;
+        .map_err(|_| "FlagForge AI does not have permission to read that folder.".to_string())?;
     if !canonical.starts_with(&canonical_root) {
         return Err("That folder is not inside this workspace's project.".to_string());
     }
@@ -365,7 +365,7 @@ fn build_terminals(
 }
 
 /// Saves a new configuration. Creates no process, reads no project file and
-/// writes nothing outside ProofStack's own app data.
+/// writes nothing outside FlagForge AI's own app data.
 pub fn create(
     workspace: &mut Workspace,
     project_id: &str,

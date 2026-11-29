@@ -8,7 +8,7 @@
  *
  * - it is not available everywhere, so `voiceSupported` gates the button
  *   entirely rather than offering one that fails on click;
- * - the browser engine may perform recognition on a server. ProofStack does
+ * - the browser engine may perform recognition on a server. FlagForge AI does
  *   not send the audio anywhere itself, but it cannot promise the engine does
  *   not, which is why the button says "Dictate" and is never on by default.
  *
@@ -103,9 +103,9 @@ export function voiceSupported(): boolean {
 export function voiceErrorMessage(code: string | undefined): string {
   switch (code) {
     case "not-allowed":
-      return "Microphone access is off for ProofStack. Turn it on in System Settings › Privacy & Security › Microphone.";
+      return "Microphone access is off for FlagForge AI. Turn it on in System Settings › Privacy & Security › Microphone.";
     case "service-not-allowed":
-      return "Speech recognition is off for ProofStack. Turn it on in System Settings › Privacy & Security › Speech Recognition.";
+      return "Speech recognition is off for FlagForge AI. Turn it on in System Settings › Privacy & Security › Speech Recognition.";
     case "no-speech":
       return "Nothing was heard.";
     case "audio-capture":
@@ -193,7 +193,7 @@ export function micAccessMessage(access: MicAccess): string {
     case "noDevice":
       return "No microphone was found.";
     case "cannotAsk":
-      return "This build of ProofStack cannot ask for the microphone.";
+      return "This build of FlagForge AI cannot ask for the microphone.";
     case "unsupported":
       return "This platform has no microphone access.";
   }

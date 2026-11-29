@@ -3,7 +3,7 @@
 //! Hosted MCP servers authenticate with the stack the MCP spec prescribes:
 //! Protected Resource Metadata discovery (RFC 9728) names the authorization
 //! server, whose own metadata (RFC 8414) supplies the endpoints, and Dynamic
-//! Client Registration (RFC 7591) obtains the client ProofStack signs in
+//! Client Registration (RFC 7591) obtains the client FlagForge AI signs in
 //! with. The authorization-code + PKCE exchange itself belongs to `oauth.rs`
 //! and `oauth_session.rs`.
 //!
@@ -369,7 +369,7 @@ fn mcp_resource_params(resource_url: &str) -> BTreeMap<String, String> {
     BTreeMap::from([("resource".to_string(), resource_url.to_string())])
 }
 
-/* --- the client ProofStack signs in with --- */
+/* --- the client FlagForge AI signs in with --- */
 
 /// The user's own registered OAuth client, saved on the connect screen
 /// before sign-in started. Its secret rides under its own keychain entry so
@@ -412,7 +412,7 @@ fn user_client_auth_method(
         return Ok(TokenEndpointAuthMethod::ClientSecretPost);
     }
     Err(OAuthError::Unavailable(
-        "The provider does not support an OAuth client authentication method ProofStack can use."
+        "The provider does not support an OAuth client authentication method FlagForge AI can use."
             .to_string(),
     ))
 }
@@ -428,7 +428,7 @@ struct StoredRegistration {
     #[serde(rename = "registeredAt")]
     registered_at: u64,
     /// The token endpoint authentication method returned by RFC 7591.
-    /// Registrations written by older ProofStack builds omit this field. Those
+    /// Registrations written by older FlagForge AI builds omit this field. Those
     /// builds always requested `token_endpoint_auth_method = none`, so a
     /// missing value is safely treated as a public client and avoids an
     /// unnecessary Keychain read on every reconnect.
@@ -462,7 +462,7 @@ fn save_registration(plugin_id: &str, registration: &StoredRegistration) -> Resu
 
 /// Reuse the redirect URI that created an existing dynamically registered
 /// OAuth client. Refresh tokens are bound to that client registration, so a
-/// later global callback-port change must not make ProofStack silently create
+/// later global callback-port change must not make FlagForge AI silently create
 /// a different client before attempting refresh. OAuthClient providers are
 /// different: the user owns that registration, so they continue to use the
 /// one stable app-level redirect URI shown in the UI.
@@ -539,7 +539,7 @@ fn registered_client(
         .ok_or_else(|| {
             OAuthError::Unavailable(format!(
             "UNVERIFIED — CONFIGURATION REQUIRED: {} publishes no client registration endpoint, \
-             so ProofStack cannot obtain a client automatically.",
+             so FlagForge AI cannot obtain a client automatically.",
             plugin_id
         ))
         })?;
@@ -599,7 +599,7 @@ fn registered_client(
         "client_secret_post" => TokenEndpointAuthMethod::ClientSecretPost,
         _ => {
             return Err(OAuthError::Unavailable(
-                "The provider registered an OAuth client authentication method ProofStack does not support."
+                "The provider registered an OAuth client authentication method FlagForge AI does not support."
                     .to_string(),
             ))
         }
@@ -639,7 +639,7 @@ fn port_file() -> Result<PathBuf, OAuthError> {
 
 /// The port every flow's loopback listener uses. Persisted so a registered
 /// redirect URI stays valid across launches. Once a port has been published
-/// to an OAuth provider it must not silently change just because ProofStack's
+/// to an OAuth provider it must not silently change just because FlagForge AI's
 /// own callback listener currently owns it. A genuine conflict is reported by
 /// `oauth_session` when it tries to bind the listener, rather than rewriting
 /// the registered redirect URI behind the provider's back.

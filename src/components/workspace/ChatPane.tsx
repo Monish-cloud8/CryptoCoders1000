@@ -526,7 +526,7 @@ function Composer({
             <details className="chat-pick">
               <summary
                 className="chat-pick__face"
-                title="ProofStack never weakens the CLI's permission prompts: edits always ask."
+                title="FlagForge AI never weakens the CLI's permission prompts: edits always ask."
               >
                 <SlidersIcon size={11} />
                 Ask to edit
@@ -539,7 +539,7 @@ function Composer({
                 <button
                   type="button"
                   disabled
-                  title="Refused by ProofStack: nothing may weaken a permission prompt."
+                  title="Refused by FlagForge AI: nothing may weaken a permission prompt."
                 >
                   Auto edits <small>not offered</small>
                 </button>
@@ -941,7 +941,7 @@ export function ChatPane({
       <div className="term-bar" data-phase={phase}>
         <span className="term-brand" data-phase={phase} title={meta}>
           <span className="term-brand__lamp" aria-hidden="true" />
-          proofstack
+          FlagForge AI
         </span>
         {/* The pane's starting folder, shared with the terminal view: flipping
             views changes nothing about where a session starts. */}

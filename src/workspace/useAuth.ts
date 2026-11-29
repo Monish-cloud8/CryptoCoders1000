@@ -188,7 +188,7 @@ export function useAuth(): AuthController {
       .catch(() => {
         // A failed sign-out leaves the session; the UI says so rather than
         // showing a signed-out screen over a live token.
-        setError("ProofStack could not sign you out. Try again.");
+        setError("FlagForge AI could not sign you out. Try again.");
       });
   }, [apply]);
 
@@ -201,7 +201,7 @@ export function useAuth(): AuthController {
       setError(
         typeof cause === "string"
           ? cause
-          : "ProofStack could not open checkout in your browser.",
+          : "FlagForge AI could not open checkout in your browser.",
       );
     });
   }, []);

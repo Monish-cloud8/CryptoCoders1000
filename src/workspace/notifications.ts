@@ -1,7 +1,7 @@
 /**
  * Deciding when an agent has stopped working, and what to say about it.
  *
- * A CLI agent does not announce that it is done in any way ProofStack could
+ * A CLI agent does not announce that it is done in any way FlagForge AI could
  * rely on — every one of them prints something different, and the same one
  * prints something different next release. What is reliable is the shape of
  * the output: a burst while it works, then silence while it waits for you.
@@ -16,7 +16,7 @@
  * to this pane*, and *the output that followed has now been quiet for a
  * while*. Nothing the user did not ask for is ever announced. It is a prompt
  * to go and look, never a claim that the work succeeded — nothing in
- * ProofStack treats a quiet terminal as proof of anything, and this must not
+ * FlagForge AI treats a quiet terminal as proof of anything, and this must not
  * either.
  */
 
@@ -137,7 +137,7 @@ export interface FinishedNotice {
    * Why the pane needs attention. Missing means the legacy quiet/waiting case.
    *
    * `completed` is a verified result. `ended` is a process that stopped — it
-   * may have finished the work, and it may have given up silently; ProofStack
+   * may have finished the work, and it may have given up silently; FlagForge AI
    * does not know. Collapsing the two is what let a squad announce five
    * successes when what actually happened was five exits.
    */
@@ -167,12 +167,12 @@ export function appNotice(
   message: string,
   kind: "failed" | "attention" = "failed",
 ): FinishedNotice {
-  const text = message.trim() || "ProofStack reported an issue.";
+  const text = message.trim() || "FlagForge AI reported an issue.";
   const key = `app:${kind}:${text}`;
   return {
     id: key,
     terminalId: key,
-    paneName: "ProofStack",
+    paneName: "FlagForge AI",
     workspaceId: "",
     workspaceName: "",
     elsewhere: false,
@@ -207,7 +207,7 @@ export function shouldChimeForNotice(
 /**
  * The one line the notification bell shows.
  *
- * Says where, and says "waiting" rather than "done": ProofStack does not know
+ * Says where, and says "waiting" rather than "done": FlagForge AI does not know
  * that the work finished, only that the pane stopped talking.
  */
 export function noticeText(notice: FinishedNotice): string {
@@ -226,7 +226,7 @@ export function noticeText(notice: FinishedNotice): string {
       // had gone wrong when nothing had.
       return `${notice.paneName} was stopped${suffix}`;
     case "stalled":
-      // Not about one pane: ProofStack has stopped being able to advance the
+      // Not about one pane: FlagForge AI has stopped being able to advance the
       // whole swarm, so nothing in it is being briefed, delivered or parsed.
       return `${notice.paneName} is not responding — its agents are not being updated`;
     case "failed":

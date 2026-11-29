@@ -164,7 +164,7 @@ export function SwarmSetupWizard({
           <div className="swarm-setup__screen">
             <span className="swarm-setup__icon">T</span>
             <h1 id="swarm-setup-title">Name your swarm</h1>
-            <p>Short name identifies this run in ProofStack.</p>
+            <p>Short name identifies this run in FlagForge AI.</p>
             <input className="swarm-name-input" value={name} onChange={(event) => setName(event.currentTarget.value)} placeholder="Release readiness" autoFocus />
             <div className="swarm-launch-summary"><span>{maximumAgents} max agents</span><span>{rules.length} rules</span><span>{project.name}</span></div>
             {error ? <p className="mcv__error" role="alert">{error}</p> : null}

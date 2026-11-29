@@ -1,5 +1,5 @@
 /**
- * Every runtime session ProofStack has open, keyed by the pane that owns it.
+ * Every runtime session FlagForge AI has open, keyed by the pane that owns it.
  *
  * There is no "active session" here. A pane looks its session up by its own
  * terminal id, and every event is matched against the session id it names
@@ -176,7 +176,7 @@ export function useRuntimeSessions(
    * Takes on a session started somewhere else in the app.
    *
    * Rust is asked what that session really is rather than the event being
-   * trusted to describe it, so a pane only ever adopts a record ProofStack
+   * trusted to describe it, so a pane only ever adopts a record FlagForge AI
    * itself produced.
    */
   const adopt = useCallback(
@@ -558,7 +558,7 @@ export function useRuntimeSessions(
   );
 
   const sendInput = useCallback((sessionId: string, data: string) => {
-    // Enter is submit in every CLI ProofStack runs; the rest is typing.
+    // Enter is submit in every CLI FlagForge AI runs; the rest is typing.
     if (data.includes("\r") || data.includes("\n")) {
       submittedAt.current.set(sessionId, Date.now());
     }

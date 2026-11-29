@@ -16,7 +16,7 @@ import type { RuntimeDetection, WorkspaceConfiguration } from "../types";
  * The short, name-like form of each agent. The manifest's own display names
  * are phrases ("Claude Code", "GitHub Copilot CLI"); a workspace name reads as
  * a name, so the known agents get a short form and anything unknown falls back
- * to the display name ProofStack already reports.
+ * to the display name FlagForge AI already reports.
  */
 const RUNTIME_SHORT_NAMES: Readonly<Record<string, string>> = {
   "claude-code": "Claude",
@@ -38,7 +38,7 @@ export function runtimeShortName(runtimeId: string, fallback: string): string {
 }
 
 /**
- * Whether a stored name is one ProofStack suggested rather than one the user
+ * Whether a stored name is one FlagForge AI suggested rather than one the user
  * typed. Suggested names are "6 terminals" (the current form) or the older
  * "proofstack web — 6 terminals"; both end in a bare count. A name that does
  * not is the user's own and is never rewritten.

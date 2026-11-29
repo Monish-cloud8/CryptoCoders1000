@@ -213,7 +213,7 @@ test("the Manager's model is only called launched when Rust confirmed it", () =>
     brainModelLabel(session({ confirmedLaunchModel: "opus" })),
     "opus · launched",
   );
-  // A runtime ProofStack has no model name for says so, rather than naming one.
+  // A runtime FlagForge AI has no model name for says so, rather than naming one.
   assert.equal(
     brainModelLabel(
       session({
@@ -252,7 +252,7 @@ test("the usage notice never promises free or unlimited, and never quotes money"
   assert.ok(!/\$|usd|cost|price/.test(lower), "a currency estimate appeared");
 });
 
-test("ProofStack's own planner consumes no session at all", () => {
+test("FlagForge AI's own planner consumes no session at all", () => {
   const plan = usagePlan(null, []);
   assert.equal(plan.managerSessions, 0);
   assert.deepEqual(plan.byRuntime, []);
@@ -265,8 +265,8 @@ test("repairs are concise decision summaries, never reasoning", () => {
     comparison: {
       ...version().comparison,
       reconciliationActions: [
-        "ProofStack reduced the proposed team from 5 to 3 because two assignments covered the same writable scope.",
-        "ProofStack added an independent security review.",
+        "FlagForge AI reduced the proposed team from 5 to 3 because two assignments covered the same writable scope.",
+        "FlagForge AI added an independent security review.",
       ],
     },
     validation: {
@@ -291,7 +291,7 @@ test("a rejected proposal is reported as a fallback rather than a plan", () => {
       ...version().validation,
       valid: false,
       fallbackRequired: true,
-      errors: ["An agent prompt asked for something ProofStack will not send."],
+      errors: ["An agent prompt asked for something FlagForge AI will not send."],
     },
   });
 
@@ -330,7 +330,7 @@ test("opening the Manager terminal is always offered while a session exists", ()
   assert.ok(!none.canOpenTerminal);
 });
 
-test("falling back to ProofStack's own planner is offered whenever the CLI did not deliver", () => {
+test("falling back to FlagForge AI's own planner is offered whenever the CLI did not deliver", () => {
   const failed = brainActions(
     view({ session: session({ status: "failed" }), canFallBack: true, canRetry: true }),
   );
@@ -359,7 +359,7 @@ test("questions are only answerable when the Manager actually asked one", () => 
   assert.ok(!none.canAnswerQuestions);
 });
 
-test("no action is offered when ProofStack's own planner made the plan", () => {
+test("no action is offered when FlagForge AI's own planner made the plan", () => {
   const actions = brainActions(view({ session: null }));
   assert.deepEqual(actions, {
     canRetry: false,
@@ -398,7 +398,7 @@ test("every failure names a cause and something to do about it", () => {
   assert.equal(failureAdvice(null), null);
 });
 
-test("signing in is described as the user's job, never ProofStack's", () => {
+test("signing in is described as the user's job, never FlagForge AI's", () => {
   const advice = failureAdvice(
     session({ failureCode: "authenticationRequired", status: "authenticationRequired" }),
   );
@@ -409,16 +409,16 @@ test("signing in is described as the user's job, never ProofStack's", () => {
 
 /* --- honesty about read-only --- */
 
-test("ProofStack never claims the Manager could not have edited the project", () => {
+test("FlagForge AI never claims the Manager could not have edited the project", () => {
   const lower = READ_ONLY_NOTICE.toLowerCase();
   assert.ok(lower.includes("not a guarantee"));
   assert.ok(!lower.includes("cannot edit"));
   assert.ok(!lower.includes("prevents"));
-  // And it says what ProofStack does instead of promising.
+  // And it says what FlagForge AI does instead of promising.
   assert.ok(lower.includes("before and after"));
 });
 
-test("the runtime choice reads as a name, and ProofStack's own planner says so", () => {
+test("the runtime choice reads as a name, and FlagForge AI's own planner says so", () => {
   const names: Record<string, string> = {
     "claude-code": "Claude Code",
     "codex-cli": "Codex CLI",
@@ -447,6 +447,6 @@ test("the runtime choice reads as a name, and ProofStack's own planner says so",
       },
       display,
     ),
-    "ProofStack's own planner",
+    "FlagForge AI's own planner",
   );
 });

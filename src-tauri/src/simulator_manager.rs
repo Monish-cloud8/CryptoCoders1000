@@ -175,7 +175,7 @@ pub fn simulator_workspace() -> SimulatorWorkspace {
         } else if runtimes.is_empty() {
             "No iOS Simulator runtime is installed. In Xcode: Settings → Components → iOS.".into()
         } else {
-            "No iOS simulator devices were found. ProofStack can create one from a runtime.".into()
+            "No iOS simulator devices were found. FlagForge AI can create one from a runtime.".into()
         });
     }
     SimulatorWorkspace {

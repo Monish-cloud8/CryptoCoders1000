@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     // Nothing leaves the machine; this is what the user can quote to us.
-    console.error("ProofStack render failure", error, info.componentStack);
+    console.error("FlagForge AI render failure", error, info.componentStack);
   }
 
   render() {

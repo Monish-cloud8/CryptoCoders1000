@@ -1070,7 +1070,7 @@ export function SquadWorkspace({
           unreachableReason={
             reconciled
               ? undefined
-              : "Checking which agents are still running. Messages can be sent once ProofStack knows."
+              : "Checking which agents are still running. Messages can be sent once FlagForge AI knows."
           }
         />
       ) : null}

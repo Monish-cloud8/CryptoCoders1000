@@ -18,13 +18,13 @@ type MessageBubbleProps = {
  *
  * A user message is what the person wrote, kept whole — pasted logs render as
  * code so a stack trace stays readable, and the files it named are surfaced
- * back. A Manager message is what ProofStack decided to show: there is nothing
+ * back. A Manager message is what FlagForge AI decided to show: there is nothing
  * to render here that could hold reasoning, because nothing stores it.
  */
 export function MessageBubble({
   message,
   children,
-  managerLabel = "ProofStack Manager",
+  managerLabel = "FlagForge AI Manager",
 }: MessageBubbleProps) {
   const [copied, setCopied] = useState(false);
   const blocks = messageBlocks(message.content);
@@ -52,7 +52,7 @@ export function MessageBubble({
             ? "You"
             : message.author === "manager"
               ? managerLabel
-              : "ProofStack"}
+              : "FlagForge AI"}
         </span>
         <span className="mcv__msg-kind">
           {MESSAGE_KIND_LABELS[message.messageType]}

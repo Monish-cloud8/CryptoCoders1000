@@ -142,7 +142,7 @@ export function BrowserPanel({
   }, []);
 
   // The picker's answers. Polled because the page cannot call back into the
-  // app — deliberately, so a site you browse has no way to reach ProofStack.
+  // app — deliberately, so a site you browse has no way to reach FlagForge AI.
   useEffect(() => {
     if (!picking || !visible || !pageVisible) return;
     let cancelled = false;

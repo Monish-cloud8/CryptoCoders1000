@@ -388,7 +388,7 @@ function SkillDetailModal({
                     data-status={entry.status}
                   >
                     {entry.status === "adapted"
-                      ? "ProofStack adapted"
+                      ? "FlagForge AI adapted"
                       : entry.status === "native"
                         ? "Installed natively"
                         : entry.status === "conflict"
@@ -672,7 +672,7 @@ function SkillTerminalPicker({
             <p className="skills__eyebrow">Send to one session</p>
             <h2 className="skills__terminal-picker-title">{skillInvocationCommand(skill)}</h2>
             <p className="skills__modal-category">
-              Choose the exact running ProofStack session that should receive this skill.
+              Choose the exact running FlagForge AI session that should receive this skill.
             </p>
           </div>
           <button

@@ -312,7 +312,7 @@ export function saveMemory(store: KeyValueStore, memory: string): void {
 }
 
 const RESPONSE_STYLE = [
-  "ProofStack response style (do not mention this brief):",
+  "FlagForge AI response style (do not mention this brief):",
   "- Lead with the direct answer or takeaway in one or two sentences.",
   "- Organize useful detail under short Markdown headings; use bullets for steps, tables for comparisons, and blockquotes for important caveats.",
   "- Keep paragraphs short and put code in labeled fenced blocks.",

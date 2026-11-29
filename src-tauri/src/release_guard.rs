@@ -362,14 +362,14 @@ pub async fn release_guard_list(project: String, environment: String) -> Result<
     })
     .await
 }
-/// Inspect only an explicitly selected registered ProofStack project. No file contents
+/// Inspect only an explicitly selected registered FlagForge AI project. No file contents
 /// or secret configuration are collected; the planner receives file metadata only.
 fn repo_context(app: &AppHandle, id: &str) -> Result<Value, String> {
     let project = crate::load_workspace(app)?
         .projects
         .into_iter()
         .find(|p| p.id == id)
-        .ok_or("Select a registered ProofStack project.")?;
+        .ok_or("Select a registered FlagForge AI project.")?;
     let repo = git2::Repository::open(&project.canonical_path)
         .map_err(|_| "The selected project is not an accessible Git repository.")?;
     let mut options = git2::StatusOptions::new();

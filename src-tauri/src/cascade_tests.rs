@@ -40,7 +40,7 @@ use std::fs;
 /// coordinator has something to decompose and a reviewer something to check.
 const MISSION: &str = "Build a one-page marketing site in ./site: an index.html, a styles.css, and a README saying how to open it.";
 
-/// The shipped squad, on the two CLIs ProofStack actually detects. Two runtimes
+/// The shipped squad, on the two CLIs FlagForge AI actually detects. Two runtimes
 /// rather than one because delivery formats the block per runtime, and a squad
 /// the operator mixed is the normal case rather than the exotic one.
 const ROSTER: [(ManagerRole, &str); 5] = [
@@ -587,7 +587,7 @@ fn a_launched_squad_briefs_every_pane_with_something_it_can_act_on() {
         );
         assert!(briefing.contains(&squad.boards_root), "{handle}");
         // And the supporting context, said out loud as something to fetch,
-        // because ProofStack's binary never fetches one.
+        // because FlagForge AI's binary never fetches one.
         assert!(briefing.contains("https://example.test/brand"), "{handle}");
         assert!(briefing.contains("Fetch it yourself."), "{handle}");
     }
@@ -1395,7 +1395,7 @@ fn the_board_path_a_squad_agent_names_reaches_the_agent_it_named_it_to() {
 fn a_briefing_echoed_back_by_its_own_pane_sends_nothing() {
     // This was a finding first. The briefing has to show a complete, valid
     // envelope or nothing will emit one, and a complete valid envelope is
-    // exactly what the parser looks for. ProofStack types the briefing into the
+    // exactly what the parser looks for. FlagForge AI types the briefing into the
     // agent's own terminal and then reads that terminal with the same parser,
     // so a runtime that echoes the paste rather than collapsing it had its own
     // examples read back as messages it sent — a phantom assignment to

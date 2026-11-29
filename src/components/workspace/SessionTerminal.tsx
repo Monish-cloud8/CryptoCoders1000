@@ -696,7 +696,7 @@ export function SessionTerminal({
         <SessionBarActions
           activityOpen={activityOpen}
           onToggleActivity={toggleActivity}
-          name={name ?? "proofstack"}
+          name={name ?? "FlagForge AI"}
           identity={identity}
           statusLabel={SESSION_STATUS_LABELS[session.status]}
           elapsed={elapsed}
@@ -814,7 +814,7 @@ export function SessionTerminal({
             <SessionBarActions
               activityOpen={activityOpen}
               onToggleActivity={toggleActivity}
-              name={name ?? "proofstack"}
+              name={name ?? "FlagForge AI"}
               identity={identity}
               statusLabel={SESSION_STATUS_LABELS[session.status]}
               elapsed={elapsed}

@@ -179,5 +179,5 @@ test("project display name comes from the active folder with a safe fallback", (
   assert.equal(projectFolderName("/Users/example/Desktop/proofstack-tauri/", "Friendly name"), "proofstack-tauri");
   assert.equal(projectFolderName("C:\\work\\ProofStack", "Friendly name"), "ProofStack");
   assert.equal(projectFolderName("", "Friendly name"), "Friendly name");
-  assert.equal(projectFolderName("", ""), "ProofStack Project");
+  assert.equal(projectFolderName("", ""), "FlagForge AI Project");
 });

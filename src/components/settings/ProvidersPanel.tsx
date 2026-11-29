@@ -157,7 +157,7 @@ function ProviderBlock({
               </button>
             </div>
             <span className="prov__field-hint">
-              Stored securely by your operating system. ProofStack never writes keys to disk or sends them to third parties.
+              Stored securely by your operating system. FlagForge AI never writes keys to disk or sends them to third parties.
             </span>
           </div>
           <div className="prov__actions">
@@ -187,7 +187,7 @@ function ProviderBlock({
       ) : provider.requiresCredentials ? (
         <div className="prov__blocked">
           <p>
-            Secure credential storage is unavailable on this system. ProofStack refuses to store secrets unencrypted.
+            Secure credential storage is unavailable on this system. FlagForge AI refuses to store secrets unencrypted.
           </p>
         </div>
       ) : null}

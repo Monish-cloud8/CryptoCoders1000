@@ -1,6 +1,6 @@
 //! Direct LAN WebSocket server for paired mobile clients.
 //!
-//! The listener itself knows nothing about ProofStack request routing. After a
+//! The listener itself knows nothing about FlagForge AI request routing. After a
 //! client completes the secure-channel handshake, decrypted payload bytes are
 //! handed to the injected callback and any callback response is re-encrypted.
 
@@ -921,7 +921,7 @@ mod tests {
             mode,
             device_id,
             credential,
-            "ProofStack iPhone",
+            "FlagForge AI iPhone",
             "ios",
         );
         socket

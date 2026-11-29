@@ -314,9 +314,9 @@ export function RemoteAccess() {
         <section className="remote__section">
           <div className="remote__setting-row">
             <div className="remote__text-block">
-              <h3 className="remote__heading">ProofStack Remote Access</h3>
+              <h3 className="remote__heading">FlagForge AI Remote Access</h3>
               <p className="remote__copy">
-                Connect Proofstack Mobile to this computer over the local network. Relay availability is shown separately for remote access away from this network.
+                Connect the iPhone companion app to this computer over the local network. Relay availability is shown separately for remote access away from this network.
               </p>
             </div>
             <button
@@ -359,7 +359,7 @@ export function RemoteAccess() {
         <section className="remote__section">
           <h3 className="remote__heading">GPT-Live OpenAI key</h3>
           <p className="remote__copy">
-            The iPhone never stores this key. Proofstack Desktop uses it to
+            The iPhone never stores this key. FlagForge AI Desktop uses it to
             open GPT-Live 1 for the Voice tab.
           </p>
           <p className="remote__copy">
@@ -416,7 +416,7 @@ export function RemoteAccess() {
             <div className="remote__mobile-body">
               <h3 className="remote__heading">Pair Mobile Device</h3>
               <p className="remote__copy">
-                Scan a secure, single-use QR code from Proofstack Mobile on iOS to pair this computer.
+                Scan a secure, single-use QR code from the iPhone companion app on iOS to pair this computer.
               </p>
               <p className="remote__copy">{pairingAvailabilityLabel}</p>
             </div>
@@ -531,7 +531,7 @@ export function RemoteAccess() {
               <div>
                 <p className="remote__eyebrow">Secure Pairing</p>
                 <h2 id="pair-proofstack-mobile" className="remote__modal-title">
-                  Pair Proofstack Mobile
+                  Pair iPhone companion app
                 </h2>
               </div>
               <button
@@ -545,7 +545,7 @@ export function RemoteAccess() {
             </div>
 
             <p className="remote__modal-lede">
-              Open the Proofstack Mobile app on your iPhone and tap <strong>Scan Desktop QR</strong>.
+              Open the iPhone companion app on your iPhone and tap <strong>Scan Desktop QR</strong>.
             </p>
 
             <div className="remote__qr-shell">
@@ -556,7 +556,7 @@ export function RemoteAccess() {
                   ref={canvasRef}
                   className="remote__qr"
                   role="img"
-                  aria-label="Proofstack Mobile pairing QR code"
+                  aria-label="iPhone companion app pairing QR code"
                 />
               ) : expired ? (
                 <div className="remote__qr-placeholder remote__qr-placeholder--expired">

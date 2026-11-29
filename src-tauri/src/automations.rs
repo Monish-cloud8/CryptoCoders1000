@@ -20,7 +20,7 @@ pub const MAX_RETRIES: u8 = 5;
 pub const DEFAULT_RETRIES: u8 = 2;
 pub const DEFAULT_MAX_RUNTIME_MS: u64 = 30 * 60 * 1000;
 pub const DEFAULT_PRECHECK_TIMEOUT_MS: u64 = 60 * 1000;
-/// A missed schedule younger than this still runs when ProofStack comes back.
+/// A missed schedule younger than this still runs when FlagForge AI comes back.
 pub const DEFAULT_GRACE_MS: u64 = 12 * 60 * 60 * 1000;
 /// The shortest recurring interval. Anything faster is a loop, not a schedule.
 pub const MIN_INTERVAL_MINUTES: u32 = 5;
@@ -141,7 +141,7 @@ pub struct AutomationRecord {
     pub name: String,
     pub prompt: String,
     pub runtime_id: String,
-    /// When the prompt starts with a ProofStack skill command, these pin the
+    /// When the prompt starts with a FlagForge AI skill command, these pin the
     /// exact source selected by the user. A later run refuses to silently use
     /// a different skill with the same slash command.
     #[serde(default)]

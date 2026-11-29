@@ -50,7 +50,7 @@ pub enum PkcePolicy {
     /// The provider requires S256 PKCE.
     #[default]
     Required,
-    /// The provider accepts PKCE; ProofStack uses it by default.
+    /// The provider accepts PKCE; FlagForge AI uses it by default.
     Supported,
     /// The provider documents that PKCE is not applicable.
     Disabled,
@@ -640,8 +640,8 @@ pub fn validate_callback(
     })?;
     validate_secret_field(code, "authorization code")?;
     if let Some(pkce) = pending.pkce.as_ref() {
-        // The verifier is generated and retained by ProofStack; the callback
-        // cannot supply one. ProofStack still re-checks that its own pair is
+        // The verifier is generated and retained by FlagForge AI; the callback
+        // cannot supply one. FlagForge AI still re-checks that its own pair is
         // consistent before releasing the verifier, so a corrupted pending
         // request can never reach the token endpoint.
         if config.pkce.enabled() {

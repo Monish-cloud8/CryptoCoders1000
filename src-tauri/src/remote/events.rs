@@ -147,7 +147,7 @@ impl EventHub {
                 // client subscription when Codex/runtime PTY output burst on
                 // pane start; connection_loop then saw a closed event channel
                 // and tore down the desktop socket mid-request, so the phone
-                // reported "Connection to Proofstack Desktop was lost."
+                // reported "Connection to FlagForge AI Desktop was lost."
                 Err(TrySendError::Full(_)) => true,
             });
         }

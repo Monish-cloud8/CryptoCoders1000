@@ -53,7 +53,7 @@ test("statusLabel names the missing grant", () => {
       status({
         enabled: true,
         driverPath: "/usr/local/bin/cua-driver",
-        reason: "Grant Accessibility to ProofStack in System Settings.",
+        reason: "Grant Accessibility to FlagForge AI in System Settings.",
       }),
     ),
     "Needs Accessibility and Screen Recording",
@@ -64,7 +64,7 @@ test("statusLabel names the missing grant", () => {
         enabled: true,
         driverPath: "/usr/local/bin/cua-driver",
         accessibility: true,
-        reason: "Grant Screen Recording to ProofStack in System Settings.",
+        reason: "Grant Screen Recording to FlagForge AI in System Settings.",
       }),
     ),
     "Needs Screen Recording",
@@ -135,6 +135,6 @@ test("computerUseActive requires a ready host and an allowing agent", () => {
 
 test("copy helpers keep the settings and composer wording", () => {
   assert.match(COMPUTER_USE_LEDE, /Accessibility and Screen Recording/);
-  assert.match(COMPUTER_USE_REMOTE_LABEL, /Proofstack Mobile/);
+  assert.match(COMPUTER_USE_REMOTE_LABEL, /iPhone companion app/);
   assert.equal(COMPUTER_USE_COMPOSER_HINT, "Computer use is on for this agent.");
 });

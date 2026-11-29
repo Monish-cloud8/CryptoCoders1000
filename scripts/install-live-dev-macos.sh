@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Builds an installed ProofStack that serves this checkout through Vite.
+# Builds an installed FlagForge AI that serves this checkout through Vite.
 # The running app is not stopped; after replacement, one normal restart moves
 # it to the new binary. App support data and Keychain records are untouched.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILT_APP="$ROOT/src-tauri/target/debug/bundle/macos/proofstack.app"
+BUILT_APP="$ROOT/src-tauri/target/debug/bundle/macos/FlagForge AI.app"
 DEV_BINARY="$ROOT/src-tauri/target/debug/proofstack"
-INSTALLED_APP="/Applications/proofstack.app"
+INSTALLED_APP="/Applications/FlagForge AI.app"
 STAGING_OLD="/Applications/.proofstack-before-live-dev-$$.app"
 USER_HOME_DIR="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory | awk '{print $2}')"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -17,7 +17,7 @@ LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchS
 cd "$ROOT"
 PROOFSTACK_NODE_BINARY="$(command -v node)"
 if [[ ! -x "$PROOFSTACK_NODE_BINARY" ]]; then
-  echo "error: Node is required to install ProofStack live development" >&2
+  echo "error: Node is required to install FlagForge AI live development" >&2
   exit 1
 fi
 export PROOFSTACK_NODE_BINARY
@@ -83,4 +83,4 @@ fi
 trap - EXIT
 
 echo "installed live development app at $INSTALLED_APP"
-echo "restart ProofStack once; frontend edits will then hot-reload automatically"
+echo "restart FlagForge AI once; frontend edits will then hot-reload automatically"

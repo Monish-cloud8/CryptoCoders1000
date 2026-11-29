@@ -883,7 +883,7 @@ mod tests {
         };
         let offer = build_pairing_offer_v2(
             "desktop_00000000-0000-0000-0000-000000000001".into(),
-            Some("ProofStack Mac".into()),
+            Some("FlagForge AI Mac".into()),
             direct,
             None,
             None,

@@ -207,7 +207,7 @@ export function useAgentNotifications(
         elsewhere: workspace.id !== currentWorkspaceId,
         // A runtime session reaching `completed` means the process exited, not
         // that the assignment succeeded — nothing has checked what it left.
-        // Only ProofStack's own verification produces a `completed` notice.
+        // Only FlagForge AI's own verification produces a `completed` notice.
         kind: record.status === "failed" ? "failed" : "ended",
         at: now,
       };

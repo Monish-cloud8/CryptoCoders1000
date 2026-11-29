@@ -1,6 +1,6 @@
 //! Host-owned computer use for Agent Mode.
 //!
-//! ProofStack embeds cua-driver as a daemon child so Accessibility and Screen
+//! FlagForge AI embeds cua-driver as a daemon child so Accessibility and Screen
 //! Recording stay attributed to this app. Agent CLIs receive only an MCP proxy
 //! pointed at that daemon's private socket — they never spawn `serve`.
 
@@ -464,19 +464,19 @@ pub fn status() -> ComputerUseStatus {
         (
             false,
             Some(
-                "Grant Accessibility and Screen Recording to ProofStack in System Settings."
+                "Grant Accessibility and Screen Recording to FlagForge AI in System Settings."
                     .to_string(),
             ),
         )
     } else if !accessibility {
         (
             false,
-            Some("Grant Accessibility to ProofStack in System Settings.".to_string()),
+            Some("Grant Accessibility to FlagForge AI in System Settings.".to_string()),
         )
     } else if !screen_recording {
         (
             false,
-            Some("Grant Screen Recording to ProofStack in System Settings.".to_string()),
+            Some("Grant Screen Recording to FlagForge AI in System Settings.".to_string()),
         )
     } else if !daemon_running {
         (
@@ -1037,7 +1037,7 @@ fn strip_mcp_args(args: &mut Vec<String>) {
 
 const SKILL_BODY: &str = r#"---
 name: computer-use
-description: Operate the user's Mac through ProofStack's computer-use MCP tools. Use when the user asks to click, type, open apps, fill UI, or do anything that requires looking at or controlling the screen.
+description: Operate the user's Mac through FlagForge AI's computer-use MCP tools. Use when the user asks to click, type, open apps, fill UI, or do anything that requires looking at or controlling the screen.
 ---
 
 # Computer use

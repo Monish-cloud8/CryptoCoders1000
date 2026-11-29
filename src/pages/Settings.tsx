@@ -95,7 +95,7 @@ const HEADINGS: Record<SectionId, { title: string; category: string; lede: strin
   remote: {
     category: "System & Interface",
     title: "Remote Access",
-    lede: "Control and monitor your running agents and sessions securely from Proofstack Mobile.",
+    lede: "Control and monitor your running agents and sessions securely from the iPhone companion app.",
   },
   agents: {
     category: "AI capabilities",
@@ -110,7 +110,7 @@ const HEADINGS: Record<SectionId, { title: string; category: string; lede: strin
   computerUse: {
     category: "AI capabilities",
     title: "Computer Use",
-    lede: "Let a directed Agent operate this Mac: open apps, click, type, and read the screen. Off until you enable it and grant Accessibility and Screen Recording to ProofStack.",
+    lede: "Let a directed Agent operate this Mac: open apps, click, type, and read the screen. Off until you enable it and grant Accessibility and Screen Recording to FlagForge AI.",
   },
   simulator: {
     category: "AI capabilities",

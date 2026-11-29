@@ -21,7 +21,7 @@
 //!   json` returns cost and tokens only. What it does do is pass
 //!   `rate_limits.five_hour` and `rate_limits.seven_day` — each a
 //!   `used_percentage` and a `resets_at` — to whatever `statusLine` command is
-//!   configured, every turn. So ProofStack asks for one. See below.
+//!   configured, every turn. So FlagForge AI asks for one. See below.
 //! - **Grok Build** — yes. Grok's authenticated client records a billing event
 //!   in `~/.grok/logs/unified.jsonl` with `creditUsagePercent` and the current
 //!   billing-period end. This module reads only those quota fields; it never
@@ -35,23 +35,23 @@
 //! `~/.claude/settings.json`. This module does not do that, and the choice is
 //! deliberate: that file is shared with every other tool the user runs, it
 //! frequently already holds somebody else's status line, and a change there
-//! outlives the app that made it. So instead ProofStack passes `--settings`
+//! outlives the app that made it. So instead FlagForge AI passes `--settings`
 //! when *it* launches a Claude pane. The setting lives for that process and no
-//! other, and a machine that never runs ProofStack is untouched.
+//! other, and a machine that never runs FlagForge AI is untouched.
 //!
 //! Two consequences worth knowing:
 //!
-//! - Usage is recorded only while a Claude pane runs inside ProofStack. Between
+//! - Usage is recorded only while a Claude pane runs inside FlagForge AI. Between
 //!   sessions the number ages, which is why every reading carries the instant it
 //!   was captured and the meter's tooltip says so.
-//! - `--settings` layers over the user's own, so ProofStack's status line
+//! - `--settings` layers over the user's own, so FlagForge AI's status line
 //!   replaces theirs inside those panes. Rather than leave the pane blank, the
 //!   generated script hands the same payload to the command they already had —
 //!   read from whichever settings file that launch will actually use.
 //!
 //! What lands on disk is Claude Code's own status payload: working directory,
 //! model, cost, context size and the quota block. No message content and no
-//! credentials — the status line is never given any. It sits in ProofStack's
+//! credentials — the status line is never given any. It sits in FlagForge AI's
 //! data folder, owner-readable only, replaced on every turn.
 //!
 //! ## How the number reaches the bar
@@ -378,7 +378,7 @@ const GROK_BILLING_TAIL_BYTES: u64 = 2 * 1024 * 1024;
 /// The last account-level allowance Grok recorded locally.
 ///
 /// This is deliberately a file reader, not a second billing client. Grok has
-/// already authenticated and fetched this data itself; ProofStack only reads
+/// already authenticated and fetched this data itself; FlagForge AI only reads
 /// the two quota fields needed to draw the weekly meter and the event timestamp
 /// needed to tell the user how fresh it is.
 fn grok_usage(log: &Path) -> Option<UsageSample> {
@@ -432,17 +432,17 @@ fn grok_usage(log: &Path) -> Option<UsageSample> {
  * Mirrors `accounts.rs`: the app-data root is published once at startup so the
  * launch path can reach it without an `AppHandle`. */
 
-/// Where ProofStack keeps its own files. `None` before startup publishes it.
+/// Where FlagForge AI keeps its own files. `None` before startup publishes it.
 static CAPTURE_ROOT: RwLock<Option<PathBuf>> = RwLock::new(None);
 
-/// Names ProofStack owns inside its capture folder.
+/// Names FlagForge AI owns inside its capture folder.
 const CAPTURE_DIR: &str = "usage";
 const STATUS_LINE_SCRIPT: &str = "claude-statusline.sh";
 const STATUS_LINE_SETTINGS: &str = "claude-settings.json";
 const STATUS_LINE_DELEGATE: &str = "claude-delegate.sh";
 const CAPTURED_STATUS: &str = "claude-status.json";
 
-/// The status line ProofStack asks Claude Code to run.
+/// The status line FlagForge AI asks Claude Code to run.
 ///
 /// Every path it touches is derived from `$0`, so nothing about the install
 /// location is baked into the text and a data folder with a space in its name —
@@ -452,15 +452,15 @@ const CAPTURED_STATUS: &str = "claude-status.json";
 /// or is deleted cannot cost the reading. `exit 0` for the same reason: Claude
 /// Code should never see this as a failing command.
 const STATUS_LINE_BODY: &str = r#"#!/bin/sh
-# Written by ProofStack, and rewritten whenever it launches a Claude Code pane.
+# Written by FlagForge AI, and rewritten whenever it launches a Claude Code pane.
 #
 # Claude Code hands its status line a JSON payload that includes the usage this
-# machine has left. ProofStack keeps a copy of that payload next to this script
+# machine has left. FlagForge AI keeps a copy of that payload next to this script
 # so its status bar can show the number, then passes the payload on to the
 # status line that was already configured, so this pane looks the way it always
 # did. Nothing here is sent anywhere.
 #
-# Deleting this file only costs ProofStack the Claude Code meter.
+# Deleting this file only costs FlagForge AI the Claude Code meter.
 dir=$(dirname "$0")
 payload=$(cat)
 
@@ -474,7 +474,7 @@ fi
 exit 0
 "#;
 
-/// Publishes the folder ProofStack may write to. Called once, at startup.
+/// Publishes the folder FlagForge AI may write to. Called once, at startup.
 pub fn publish_capture_root(root: &Path) {
     if let Ok(mut stored) = CAPTURE_ROOT.write() {
         *stored = Some(root.join(CAPTURE_DIR));
@@ -524,7 +524,7 @@ fn launch_args_in(root: &Path) -> Option<Vec<String>> {
 /// Writes the script, the settings that point at it, and the delegate.
 ///
 /// Rewritten on every launch rather than once: the user may have changed their
-/// own status line since, and ProofStack's own path changes between a dev build
+/// own status line since, and FlagForge AI's own path changes between a dev build
 /// and an installed one.
 fn install_status_line(root: &Path) -> Result<PathBuf, String> {
     fs::create_dir_all(root).map_err(|error| format!("{error}"))?;
@@ -551,7 +551,7 @@ fn install_status_line(root: &Path) -> Result<PathBuf, String> {
 /// The `statusLine.command` the launch would have used, if there is one.
 ///
 /// Read from the same config home the launch runs under, because an active
-/// ProofStack account moves `CLAUDE_CONFIG_DIR` and with it the settings file
+/// FlagForge AI account moves `CLAUDE_CONFIG_DIR` and with it the settings file
 /// that would have applied.
 fn existing_status_line(ours: &Path) -> Option<String> {
     let home = match crate::accounts::active_config_home(crate::agents::AGENT_CLAUDE_CODE) {
@@ -1278,7 +1278,7 @@ mod tests {
     ///
     /// This user's own status line was `~/.orca/agent-hooks/claude-statusline.sh`
     /// — the same file name this module generates. A `contains(file_name)` guard
-    /// matched it, decided it was ProofStack's own script, and quietly dropped
+    /// matched it, decided it was FlagForge AI's own script, and quietly dropped
     /// the status line it was supposed to preserve.
     #[test]
     fn a_status_line_that_merely_shares_our_file_name_is_still_delegated_to() {

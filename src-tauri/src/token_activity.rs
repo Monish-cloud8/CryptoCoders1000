@@ -1,7 +1,7 @@
 //! Token activity collected from the local histories written by installed CLIs.
 //!
 //! This module intentionally reads provider-owned records instead of trying to
-//! infer usage from prompt length, process output, or ProofStack's own chats.
+//! infer usage from prompt length, process output, or FlagForge AI's own chats.
 //! Each supported provider has a small adapter because their on-disk formats are
 //! different. A provider with no readable history is returned as installed but
 //! unavailable, so the UI never presents an invented zero as real usage.

@@ -6,7 +6,7 @@ import OrbitImages from "./OrbitImages";
 import { BrandMark } from "./BrandMarks";
 
 /**
- * The brands on the ring — the AI agents and models ProofStack drives, in
+ * The brands on the ring — the AI agents and models FlagForge AI drives, in
  * riding order. Real marks, official colours; see BrandMarks for the source.
  */
 const ORBIT_BRANDS = [
@@ -29,7 +29,7 @@ const ORBIT_BRANDS = [
  *
  * Owns the whole window, the way first run does: no shell behind it, because
  * there is no session to shell yet. The landing is one composition — the
- * agents orbiting the ProofStack mark, the name, the plan in five words, and
+ * agents orbiting the FlagForge AI mark, the name, the plan in five words, and
  * the two doors. Both doors open the hosted account flow; its completion page
  * hands the browser session back to the app over a one-time local callback.
  *
@@ -66,7 +66,7 @@ export function AuthGate({ auth }: { auth: AuthController }) {
       setBrowserError(
         typeof cause === "string"
           ? cause
-          : "ProofStack could not open the account page in your browser.",
+          : "FlagForge AI could not open the account page in your browser.",
       );
     } finally {
       setOpening(null);
@@ -93,7 +93,7 @@ export function AuthGate({ auth }: { auth: AuthController }) {
               <span className="gate-orbit__center">
                 <span className="gate-orbit__halo" aria-hidden="true" />
                 <span className="gate-orbit__ring" aria-hidden="true" />
-                <Mark size={84} label="ProofStack" />
+                <Mark size={84} label="FlagForge AI" />
               </span>
             }
           />
@@ -102,7 +102,7 @@ export function AuthGate({ auth }: { auth: AuthController }) {
         {signInStep === "landing" ? (
           <>
             <p className="gate__eyebrow">
-              Proofstack
+              FlagForge AI
               <span className="gate__eyebrow-dot" aria-hidden="true">
                 •
               </span>
@@ -115,7 +115,7 @@ export function AuthGate({ auth }: { auth: AuthController }) {
         ) : (
           <>
             <p className="gate__eyebrow">
-              Proofstack
+              FlagForge AI
               <span className="gate__eyebrow-dot" aria-hidden="true">
                 •
               </span>
@@ -123,7 +123,7 @@ export function AuthGate({ auth }: { auth: AuthController }) {
             </p>
             <h1 className="gate__headline">Continue in browser</h1>
             <p className="gate__browser-copy">
-              Sign in at proofstack.org. When you finish, ProofStack will detect
+              Sign in at proofstack.org. When you finish, FlagForge AI will detect
               your account automatically and continue here.
             </p>
           </>

@@ -84,7 +84,7 @@ export const TEAM_PRESET: SquadPreset = {
 export const PLATOON_PRESET: SquadPreset = {
   id: "platoon",
   name: "Platoon",
-  detail: "Everything ProofStack can run at once, bar one terminal.",
+  detail: "Everything FlagForge AI can run at once, bar one terminal.",
   shape: [
     { role: "coordinator", count: 1 },
     { role: "builder", count: 8 },
@@ -188,7 +188,7 @@ export function launchableRuntimeIds(
  *
  * A discovered CLI — one the machine scan found but no manifest claims — is a
  * thing an operator picks on purpose for one agent, never a thing the wizard
- * silently assigns to five. So defaults are chosen from the agents ProofStack
+ * silently assigns to five. So defaults are chosen from the agents FlagForge AI
  * actually knows, and a discovered CLI stays opt-in.
  */
 export function defaultRuntimeCandidates(
@@ -260,9 +260,9 @@ export interface RuntimeChoice {
  * Every detected CLI, launchable or not.
  *
  * The unlaunchable ones stay in the list and say why: dropping them would leave an
- * installed CLI looking like one ProofStack never found, and offering them
+ * installed CLI looking like one FlagForge AI never found, and offering them
  * silently would produce a squad that dies on spawn. Launchable is wider than
- * signed-in — a CLI whose sign-in ProofStack cannot confirm still starts, and
+ * signed-in — a CLI whose sign-in FlagForge AI cannot confirm still starts, and
  * says so itself (`note`), rather than being locked out of the roster.
  */
 export function runtimeChoices(
@@ -538,7 +538,7 @@ const ABSOLUTE_PATH = /^(\/|~|[A-Za-z]:[\\/])/;
  * What one typed entry is: a path in the project, or a link.
  *
  * A link is kept exactly as typed and handed to the agents as text for their
- * own tools to fetch — ProofStack's binary makes no network call, so anything
+ * own tools to fetch — FlagForge AI's binary makes no network call, so anything
  * it "resolved" here would be a claim it cannot back.
  */
 export function classifyContextItem(value: string): ContextItemOutcome {
@@ -887,7 +887,7 @@ export interface SquadContext {
   /** Null while detection is still running. */
   runtimes: RuntimeDetection[] | null;
   /**
-   * How many of ProofStack's sessions are already running, and the ceiling.
+   * How many of FlagForge AI's sessions are already running, and the ceiling.
    * Null while it is still being read. A squad is five processes at once, and
    * this was the one start control in the app with no capacity gate — Launch
    * stayed fully enabled and the refusal arrived from Rust after the fact.
@@ -945,7 +945,7 @@ export function squadIssues(
   if (draft.members.length > MAX_TERMINALS) {
     issues.push({
       step: "roster",
-      message: `A squad of ${draft.members.length} needs ${draft.members.length} terminals, and ProofStack runs at most ${MAX_TERMINALS} at once.`,
+      message: `A squad of ${draft.members.length} needs ${draft.members.length} terminals, and FlagForge AI runs at most ${MAX_TERMINALS} at once.`,
     });
   } else if (capacity != null) {
     const free = Math.max(0, capacity.maximum - capacity.live);
@@ -957,7 +957,7 @@ export function squadIssues(
         step: "name",
         message:
           free === 0
-            ? `All ${capacity.maximum} of ProofStack's terminals are in use. Stop some before starting a squad.`
+            ? `All ${capacity.maximum} of FlagForge AI's terminals are in use. Stop some before starting a squad.`
             : `A squad of ${draft.members.length} needs ${draft.members.length} terminals and only ${free} ${free === 1 ? "is" : "are"} free. Stop some before starting it.`,
       });
     }

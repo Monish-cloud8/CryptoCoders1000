@@ -3,7 +3,7 @@ import { PluginsPanel } from "../components/settings/PluginsPanel";
 import { useRuntimes } from "../workspace/useRuntimes";
 
 /**
- * The full-page plugins destination: every service ProofStack's agents can
+ * The full-page plugins destination: every service FlagForge AI's agents can
  * act through, connected here once and then available to supported CLIs.
  *
  * The connect experience is the one component — the settings section renders
@@ -22,7 +22,7 @@ export function Plugins() {
           <h1>Plugins</h1>
           <p className="plugins__intro">
             Connect the accounts and services your agents act through. Each one
-            connects once to ProofStack and works with every supported agent.
+            connects once to FlagForge AI and works with every supported agent.
           </p>
         </div>
         <button

@@ -38,7 +38,7 @@ export type SessionPhase = "inactive" | "starting" | "running" | "finished";
 /** Shown in the pane so the milestone's edges are never a surprise. */
 export const SESSION_LIMITATIONS: ReadonlyArray<string> = [
   "One terminal session at a time.",
-  "Sessions are not resumed after ProofStack restarts.",
+  "Sessions are not resumed after FlagForge AI restarts.",
   "Terminal output is kept in bounded memory for scrollback and never saved to disk.",
   "No task is sent to the CLI automatically — type it yourself.",
   "No proof is created from terminal output yet.",
@@ -84,7 +84,7 @@ export function shellEscapePath(path: string): string {
  *
  * Bracketed paste survives the split: the opening marker is in the first
  * piece and the closing one in the last, and a terminal joins a paste that
- * spans several writes — which is exactly how ProofStack already dispatches
+ * spans several writes — which is exactly how FlagForge AI already dispatches
  * long prompts to an agent. The pieces must arrive in order for that to hold.
  */
 export function inputMessages(data: string): string[] {
@@ -128,7 +128,7 @@ export function sessionPhase(
 }
 
 /**
- * Only agents ProofStack found a real, runnable executable for may be
+ * Only agents FlagForge AI found a real, runnable executable for may be
  * launched. That includes the ones whose sign-in could not be confirmed — see
  * `agents.launchable`, which is the single definition of this rule.
  */
@@ -189,7 +189,7 @@ export function startAvailability(input: {
   ) {
     return {
       enabled: false,
-      reason: `ProofStack is already running ${input.applicationMaximum} sessions. Stop one before starting another.`,
+      reason: `FlagForge AI is already running ${input.applicationMaximum} sessions. Stop one before starting another.`,
     };
   }
   return { enabled: true, reason: null };
@@ -300,7 +300,7 @@ export function outcomeSummary(session: RuntimeSessionRecord): string {
   const suffix = code === null ? "" : ` (exit code ${code})`;
   switch (session.status) {
     case "stopped":
-      return `Stopped from ProofStack${suffix}. Nothing has been verified.`;
+      return `Stopped from FlagForge AI${suffix}. Nothing has been verified.`;
     case "completed":
       return `The runtime process exited${suffix}. That is not proof the work is done.`;
     case "failed":

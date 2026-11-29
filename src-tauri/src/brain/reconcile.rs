@@ -1,4 +1,4 @@
-//! Turning a validated CLI proposal into a plan ProofStack is willing to run.
+//! Turning a validated CLI proposal into a plan FlagForge AI is willing to run.
 //!
 //! The CLI is the better reader of an unusual request; the deterministic
 //! Manager is the better judge of what is safe. So the proposal supplies the
@@ -23,8 +23,8 @@ use crate::models::model_for_tier;
 use crate::workspaces::WorkspaceConfiguration;
 use serde::{Deserialize, Serialize};
 
-/// What the CLI proposed against what ProofStack would have done, and what
-/// ProofStack did about the difference.
+/// What the CLI proposed against what FlagForge AI would have done, and what
+/// FlagForge AI did about the difference.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ManagerProposalComparison {
@@ -61,7 +61,7 @@ fn complexity_of(raw: Option<&str>, fallback: TaskComplexity) -> TaskComplexity 
 
 /// Builds the plan the user reviews.
 ///
-/// `deterministic` is the plan ProofStack would have made on its own. It is not
+/// `deterministic` is the plan FlagForge AI would have made on its own. It is not
 /// discarded: it decides the ceiling, supplies any security role the CLI left
 /// out, and is what the whole thing falls back to when the proposal is unusable.
 pub fn reconcile(
@@ -81,7 +81,7 @@ pub fn reconcile(
 
     if comparison.cli_agent_count != comparison.deterministic_agent_count {
         comparison.major_differences.push(format!(
-            "The Manager proposed {} agent{}; ProofStack's own planner would have used {}.",
+            "The Manager proposed {} agent{}; FlagForge AI's own planner would have used {}.",
             comparison.cli_agent_count,
             if comparison.cli_agent_count == 1 {
                 ""
@@ -114,7 +114,7 @@ pub fn reconcile(
     for (index, assignment) in proposal.assignments.iter().enumerate() {
         let role = normalize_role(&assignment.role).unwrap_or(ManagerRole::GeneralBuilder);
 
-        // Runtime: the CLI's choice if it is ready, otherwise ProofStack's.
+        // Runtime: the CLI's choice if it is ready, otherwise FlagForge AI's.
         let deterministic_runtime = deterministic
             .graph
             .tasks
@@ -139,13 +139,13 @@ pub fn reconcile(
             None => {
                 if assignment.runtime_recommendation.is_some() {
                     comparison.runtime_disagreements.push(format!(
-                        "“{}” asked for a runtime that is not ready, so ProofStack used one that is.",
+                        "“{}” asked for a runtime that is not ready, so FlagForge AI used one that is.",
                         assignment.title
                     ));
                 }
                 (
                     deterministic_runtime,
-                    "ProofStack chose a runtime that is ready on this machine.".to_string(),
+                    "FlagForge AI chose a runtime that is ready on this machine.".to_string(),
                 )
             }
         };
@@ -162,7 +162,7 @@ pub fn reconcile(
             (_, true) => {
                 if cli_tier.is_some_and(|tier| tier != ModelTier::Advanced) {
                     comparison.model_tier_disagreements.push(format!(
-                        "“{}” touches a sensitive area, so ProofStack raised it to the strongest tier.",
+                        "“{}” touches a sensitive area, so FlagForge AI raised it to the strongest tier.",
                         assignment.title
                     ));
                 }
@@ -286,7 +286,7 @@ pub fn reconcile(
                 upgrade_conditions: vec![
                     "Raise the tier or the effort level before adding another agent.".to_string(),
                 ],
-                source: "Manager CLI proposal, checked against ProofStack's model catalog"
+                source: "Manager CLI proposal, checked against FlagForge AI's model catalog"
                     .to_string(),
                 confirmed_model_id: None,
                 confirmed_reasoning_level: None,
@@ -316,7 +316,7 @@ pub fn reconcile(
             validation.valid = false;
             validation.fallback_required = true;
             validation.errors.push(format!(
-                "The assembled prompt for “{}” asked for something ProofStack will not send: “{hit}”.",
+                "The assembled prompt for “{}” asked for something FlagForge AI will not send: “{hit}”.",
                 task.title
             ));
         }
@@ -328,7 +328,7 @@ pub fn reconcile(
             validation.valid = false;
             validation.fallback_required = true;
             validation.errors.push(format!(
-                "The prompt for “{}” is larger than ProofStack can send to a terminal.",
+                "The prompt for “{}” is larger than FlagForge AI can send to a terminal.",
                 task.title
             ));
         }
@@ -408,7 +408,7 @@ pub fn reconcile(
                         .missing_safety_roles
                         .push("Security review".to_string());
                     comparison.reconciliation_actions.push(
-                        "ProofStack added an independent security review, because this request touches a sensitive area and the Manager did not propose one."
+                        "FlagForge AI added an independent security review, because this request touches a sensitive area and the Manager did not propose one."
                             .to_string(),
                     );
                     tasks.push(added);
@@ -449,7 +449,7 @@ pub fn reconcile(
     }
     if parallel_writers > 1 {
         shared_folder_notes.push(
-            "Shared-folder mode is not isolated. ProofStack will not claim these agents cannot conflict."
+            "Shared-folder mode is not isolated. FlagForge AI will not claim these agents cannot conflict."
                 .to_string(),
         );
     }
@@ -500,7 +500,7 @@ pub fn reconcile(
             .map(|other| !other.dependencies.is_empty());
         if deterministic_waits == Some(true) && task.dependencies.is_empty() {
             comparison.dependency_disagreements.push(format!(
-                "ProofStack's own planner would have made “{}” wait for the build.",
+                "FlagForge AI's own planner would have made “{}” wait for the build.",
                 task.title
             ));
         }

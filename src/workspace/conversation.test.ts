@@ -231,7 +231,7 @@ const SONNET: ModelConfirmation = {
   recommendedLabel: "Claude Sonnet 5",
   requestedModelId: null,
   confirmedModelId: null,
-  note: "ProofStack asked for Claude Sonnet 5 by sending the documented `sonnet` alias.",
+  note: "FlagForge AI asked for Claude Sonnet 5 by sending the documented `sonnet` alias.",
 };
 
 function brainSession(
@@ -286,7 +286,7 @@ function view(overrides: Partial<ConversationView> = {}): ConversationView {
     options: {
       choice: {
         runtimeId: "claude-code",
-        reason: "Ready, and ProofStack can ask it to think harder for planning.",
+        reason: "Ready, and FlagForge AI can ask it to think harder for planning.",
         alternativeRuntimeId: null,
         authenticationMayBeRequired: false,
       },
@@ -454,14 +454,14 @@ test("the local planner never claims to use a CLI allowance", () => {
       ...view().options,
       choice: {
         runtimeId: null,
-        reason: "You chose ProofStack's own planner.",
+        reason: "You chose FlagForge AI's own planner.",
         alternativeRuntimeId: null,
         authenticationMayBeRequired: false,
       },
     },
   });
   const source = managerSource(local, name);
-  assert.equal(source.label, "ProofStack's own planner");
+  assert.equal(source.label, "FlagForge AI's own planner");
   assert.equal(source.usesCli, false);
   // The contradiction this test exists to prevent.
   assert.equal(source.apiKeyNote, null);
@@ -530,7 +530,7 @@ test("the local planner is named in the summary, and no model is", () => {
     },
   });
   const label = plannerLabel(managerSource(local, name), SONNET);
-  assert.equal(label, "ProofStack's own planner");
+  assert.equal(label, "FlagForge AI's own planner");
   // The contradiction this exists to prevent: a model beside the local planner.
   assert.ok(!/Sonnet|model/i.test(settingsSummary(local.conversation, label)));
 });
@@ -955,7 +955,7 @@ test("how a terminal was obtained is shown on its activity row", () => {
             ...allocation().decisions[0],
             allocationType: "createdNew",
             reuseReason: null,
-            creationReason: "No idle terminal was free, so ProofStack is creating one.",
+            creationReason: "No idle terminal was free, so FlagForge AI is creating one.",
           },
         ],
       }),
@@ -975,7 +975,7 @@ test("the prompt's own progress is reported separately from the dispatcher's", (
 });
 
 test("no message anywhere tells the user to press Enter", () => {
-  // The whole milestone: ProofStack submits, the user does not.
+  // The whole milestone: FlagForge AI submits, the user does not.
   const everything = [
     ...Object.values(SUBMIT_LABELS),
     ...Object.values(ACTIVITY_LABELS),
@@ -1071,7 +1071,7 @@ test("an agent claiming success is shown as a claim and nothing more", () => {
   assert.notEqual(row.state, "completed");
 });
 
-test("a completion report ProofStack could not read says so", () => {
+test("a completion report FlagForge AI could not read says so", () => {
   const rows = activityRows(
     ended([], { status: "malformed" }),
     (id) => id,
@@ -1138,7 +1138,7 @@ test("a check the project cannot run leaves the work unverified", () => {
   assert.equal(assignmentVerdict([]), "notStarted");
 });
 
-test("every check ProofStack ran is listed by name and outcome", () => {
+test("every check FlagForge AI ran is listed by name and outcome", () => {
   const lines = verificationLines([
     check("passed", "buildCommand", "npm run build"),
     check("failed"),
@@ -1285,7 +1285,7 @@ test("only checks waiting on a person are offered for confirmation", () => {
   const rows = activityRows(ended([manual, ran]), (id) => id, SONNET);
   const row = rows.at(-1)!;
 
-  // A command ProofStack ran is never offered: a button must not overrule a
+  // A command FlagForge AI ran is never offered: a button must not overrule a
   // failing test.
   assert.equal(row.awaitingConfirmation.length, 1);
   assert.equal(row.awaitingConfirmation[0].criterionId, "c_visual");
@@ -1308,7 +1308,7 @@ test("a person's decision is shown as theirs, with its note and history", () => 
   assert.equal(row.confirmationHistory.length, 1);
   assert.equal(row.confirmationHistory[0].note, "Exclamation mark is there.");
   // The line says who decided it, so a confirmation is never mistaken for a
-  // command ProofStack ran.
+  // command FlagForge AI ran.
   assert.match(row.verificationLines[0], /\(you\)$/);
 });
 

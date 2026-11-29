@@ -143,7 +143,7 @@ export function ProductSidebar({
       data-collapsed={collapsed}
       aria-hidden={hidden || undefined}
       inert={hidden}
-      aria-label="ProofStack navigation"
+      aria-label="FlagForge AI navigation"
     >
       {/* The rail keeps the glyph at its top; expanded, the titlebar carries
           the mark and name, so the panel starts straight in at Dashboard —

@@ -64,7 +64,7 @@ export function ManagerComposer({
           value={draft}
           rows={1}
           placeholder={COMPOSER_PLACEHOLDER}
-          aria-label="Message the ProofStack Manager"
+          aria-label="Message the FlagForge AI Manager"
           onChange={(event) => onDraft(event.currentTarget.value)}
           onKeyDown={(event) => {
             const action = composerAction({

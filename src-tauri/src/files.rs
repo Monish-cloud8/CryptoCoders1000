@@ -1,6 +1,6 @@
 //! Jailed project file access for the built-in editor.
 //!
-//! The renderer never sends a path ProofStack then trusts. It sends a project
+//! The renderer never sends a path FlagForge AI then trusts. It sends a project
 //! id and a path *relative to that project*, and every one of them is rebuilt
 //! here against the recorded project root, canonicalized, and proven to still
 //! be inside it before a single byte is read or written. A symlink that points
@@ -89,7 +89,7 @@ fn safe_relative(raw: &str) -> Result<PathBuf, String> {
         return Ok(PathBuf::new());
     }
     if trimmed.contains('\0') || trimmed.chars().any(|c| c.is_control()) {
-        return Err("That file name contains characters ProofStack will not open.".to_string());
+        return Err("That file name contains characters FlagForge AI will not open.".to_string());
     }
 
     let path = Path::new(trimmed);
@@ -192,7 +192,7 @@ pub fn list_directory(root: &Path, relative: &str) -> Result<DirectoryListing, S
     }
 
     let reader = fs::read_dir(&resolved)
-        .map_err(|_| "ProofStack does not have permission to read that folder.".to_string())?;
+        .map_err(|_| "FlagForge AI does not have permission to read that folder.".to_string())?;
 
     let mut entries: Vec<DirectoryEntry> = Vec::new();
     let mut truncated = false;
@@ -366,7 +366,7 @@ pub fn read_file(root: &Path, relative: &str) -> Result<FileContent, String> {
     }
 
     let bytes = fs::read(&resolved)
-        .map_err(|_| "ProofStack does not have permission to read that file.".to_string())?;
+        .map_err(|_| "FlagForge AI does not have permission to read that file.".to_string())?;
     if bytes.iter().take(SNIFF_BYTES).any(|byte| *byte == 0) {
         return Err("That looks like a binary file, so the editor will not open it.".to_string());
     }
@@ -423,7 +423,7 @@ fn write_checked(
     expected_revision: Option<&str>,
     before_commit: impl FnOnce(),
 ) -> Result<FileContent, String> {
-    // Serialize ProofStack writers; other processes need no cooperation for
+    // Serialize FlagForge AI writers; other processes need no cooperation for
     // hash checks, but can still race the final check/rename on ordinary FS APIs.
     static SAVES: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = SAVES.lock().map_err(|_| "File saves unavailable.")?;
@@ -457,7 +457,7 @@ fn write_checked(
             .write(true)
             .create_new(true)
             .open(&temporary)
-            .map_err(|_| "ProofStack does not have permission to write that file.".to_string())?;
+            .map_err(|_| "FlagForge AI does not have permission to write that file.".to_string())?;
         fs::set_permissions(&temporary, metadata.permissions())
             .map_err(|_| "Could not preserve file permissions.")?;
         staged
@@ -548,7 +548,7 @@ pub fn attach_file(root: &Path, source: &Path) -> Result<String, String> {
         .file_name()
         .map(|name| name.to_string_lossy().to_string())
         .filter(|name| !name.is_empty() && name != "." && name != "..")
-        .ok_or_else(|| "That file has no name ProofStack can use.".to_string())?;
+        .ok_or_else(|| "That file has no name FlagForge AI can use.".to_string())?;
     let safe_name: String = name
         .chars()
         .map(|c| match c {

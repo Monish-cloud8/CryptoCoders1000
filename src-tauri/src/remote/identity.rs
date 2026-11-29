@@ -209,7 +209,7 @@ fn import_protected_identity() -> Result<Option<DesktopIdentity>, IdentityError>
         Ok(Some(bytes)) => {
             let secret: [u8; 32] = bytes.try_into().map_err(|_| {
                 IdentityError::Unreadable(
-                    "The existing ProofStack desktop identity in macOS Keychain has an invalid length; refusing to regenerate it."
+                    "The existing FlagForge AI desktop identity in macOS Keychain has an invalid length; refusing to regenerate it."
                         .to_string(),
                 )
             })?;

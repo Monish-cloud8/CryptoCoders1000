@@ -1,7 +1,7 @@
 import "./AgentAvatar.css";
 import { agentPortraitIndex } from "../workspace/agentPersonas";
 
-/** Original ProofStack faces: a soft tile resting on a second, offset tile. */
+/** Original FlagForge AI faces: a soft tile resting on a second, offset tile. */
 const PORTRAITS = [
   { color: "teal", fill: "#12C8B0", edge: "#0B9184", shape: "M32 6C47 6 56 16 56 30C56 45 47 54 32 54C17 54 8 45 8 30C8 16 17 6 32 6Z" },
   { color: "pink", fill: "#F72E96", edge: "#B31F71", shape: "M22 8H42C51 8 57 15 57 24V36C57 47 48 54 36 54H25C14 54 7 46 7 35V26C7 16 13 8 22 8Z" },
