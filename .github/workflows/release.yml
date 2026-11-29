@@ -1,0 +1,246 @@
+name: Release desktop app
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag; it must match the app version, for example v0.1.8"
+        required: true
+        default: "v0.1.8"
+        type: string
+      release_draft:
+        description: "Keep a manually dispatched release as a draft for inspection"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  # The default token only checks out this private source repository. The
+  # separate release repository is written exclusively with RELEASES_TOKEN.
+  contents: read
+
+jobs:
+  validate:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            relay/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run verify
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+      - run: cargo check --manifest-path src-tauri/Cargo.toml --locked --lib
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked --lib -- --test-threads=4
+        timeout-minutes: 15
+      - run: npm ci
+        working-directory: relay
+      - run: npm run typecheck && npm test
+        working-directory: relay
+
+  release:
+    needs: validate
+    strategy:
+      fail-fast: false
+      # Each tauri-action job merges its platform entry into latest.json. Keep
+      # those writes ordered so a release cannot publish a manifest containing
+      # only whichever platform happened to finish last.
+      max-parallel: 1
+      matrix:
+        include:
+          - os: macos-latest
+            rust_target: aarch64-apple-darwin
+            tauri_args: --target aarch64-apple-darwin
+          - os: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            tauri_args: --target x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Validate release tag and app versions
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const tag = process.env.RELEASE_TAG;
+          const packageVersion = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+          const cargoVersion = fs.readFileSync("src-tauri/Cargo.toml", "utf8").match(/^version = "([^"]+)"/m)?.[1];
+          const tauriVersion = JSON.parse(fs.readFileSync("src-tauri/tauri.conf.json", "utf8")).version;
+          const expectedTag = `v${packageVersion}`;
+          if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error(`Invalid release tag: ${tag}`);
+          if (tag !== expectedTag || cargoVersion !== packageVersion || tauriVersion !== packageVersion) {
+            throw new Error(`Release ${tag} must match package.json, Cargo.toml, and tauri.conf.json version ${packageVersion}.`);
+          }
+          console.log(`Validated release ${tag}.`);
+          NODE
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Validate updater configuration
+        run: npm run release:check
+
+      - name: Validate native Windows compilation
+        if: ${{ matrix.os == 'windows-latest' }}
+        # The full lib-test executable loads every native desktop dependency,
+        # even when Cargo filters to credentials. GitHub's Windows image can
+        # reject that test binary before the harness starts with
+        # STATUS_ENTRYPOINT_NOT_FOUND. Compile the complete Windows library
+        # here; the following Tauri action performs the release build and
+        # installer packaging on the same native runner.
+        run: cargo check --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Import Apple Developer certificate
+        if: ${{ matrix.os == 'macos-latest' }}
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: "Developer ID Application: MADHURI ANNABHEEMOJU (C5L6LJRBL7)"
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          certificate_path="$RUNNER_TEMP/proofstack-developer-id.p12"
+          keychain_path="$RUNNER_TEMP/proofstack-build.keychain-db"
+
+          # Decode only into the ephemeral runner workspace; never print the
+          # certificate or its password.
+          printf '%s' "$APPLE_CERTIFICATE" | base64 -D > "$certificate_path"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$keychain_path"
+          security set-keychain-settings -lut 21600 "$keychain_path"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$keychain_path"
+          security import "$certificate_path" \
+            -k "$keychain_path" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -T /usr/bin/codesign \
+            -T /usr/bin/security
+          security list-keychains -d user -s "$keychain_path" "$HOME/Library/Keychains/login.keychain-db"
+          security default-keychain -s "$keychain_path"
+          security set-key-partition-list \
+            -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$keychain_path"
+          security find-identity -v -p codesigning "$keychain_path" \
+            | grep -F "$APPLE_SIGNING_IDENTITY" > /dev/null
+
+      - name: Build and attach signed macOS release artifacts
+        if: ${{ matrix.os == 'macos-latest' }}
+        uses: tauri-apps/tauri-action@v0.6.2
+        env:
+          # This token is scoped to the public release-only repository. Do not
+          # replace it with the private source repository's GITHUB_TOKEN.
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: "Developer ID Application: MADHURI ANNABHEEMOJU (C5L6LJRBL7)"
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          tagName: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          releaseName: ProofStack ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          releaseBody: |
+            ProofStack v0.1.8
+
+            Added
+            - Computer Use and Simulator controls: optional, permission-gated computer use in Agent Mode, with setup and status controls; discover and manage iOS simulators, displays, and input.
+            - Agent workspace improvements: saved agent-specific conversations and identity, model and effort selection, dashboard summaries, media support, and clearer runtime status.
+            - ProofSwarm controls: richer squad setup and roster management, saved dashboards, clearer task and agent status, and improved proposal, worktree, restart, and run flows.
+            - ProofCheck coverage: broader source and surface discovery, additional security analysis, adversarial investigation, safer analyzer tooling, and clearer triage and incomplete-coverage reporting.
+            - Remote Access: secure Tunnel V2 and direct transport, improved pairing and reconnect diagnostics, desktop-backed workspace and session actions, Git operations, and expanded Swarm, ProofCheck, Routines, Skills, Plugins, and usage access for paired clients.
+            - GPT-Live voice support: route paired voice sessions through the desktop while keeping the OpenAI credential on the desktop.
+            - Plugin sign-in: browser-based authorization for supported hosted MCP plugins.
+
+            Fixes and improvements
+            - Prevent background commands from flashing visible CMD windows on Windows; interactive terminal sessions remain inside ProofStack.
+            - Preserve OAuth state across provider redirects and strengthen credential handling.
+            - Improve Agent conversation persistence, synchronization, deletion, and runtime-session recovery.
+            - Improve terminal focus, session ownership, selection, and output pacing; refresh workspace state when returning to the app.
+            - Add clearer app-level error notices and improve status, usage, and activity details.
+            - Load ProofCheck and ProofSwarm on demand to reduce initial application loading.
+          # Manual runs default to a draft; an intentional version tag publishes
+          # the release so the public latest.json feed can see it.
+          releaseDraft: ${{ github.event_name == 'workflow_dispatch' && inputs.release_draft || false }}
+          prerelease: false
+          owner: Monish-cloud8
+          repo: proofstack-releases
+          # The release-only repository must have an initial main branch.
+          releaseCommitish: main
+          includeUpdaterJson: true
+          args: ${{ matrix.tauri_args }}
+
+      - name: Build and attach Windows release artifacts
+        if: ${{ matrix.os == 'windows-latest' }}
+        uses: tauri-apps/tauri-action@v0.6.2
+        env:
+          # This token is scoped to the public release-only repository. Do not
+          # replace it with the private source repository's GITHUB_TOKEN.
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          releaseName: ProofStack ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          releaseBody: |
+            ProofStack v0.1.8
+
+            Added
+            - Computer Use and Simulator controls: optional, permission-gated computer use in Agent Mode, with setup and status controls; discover and manage iOS simulators, displays, and input.
+            - Agent workspace improvements: saved agent-specific conversations and identity, model and effort selection, dashboard summaries, media support, and clearer runtime status.
+            - ProofSwarm controls: richer squad setup and roster management, saved dashboards, clearer task and agent status, and improved proposal, worktree, restart, and run flows.
+            - ProofCheck coverage: broader source and surface discovery, additional security analysis, adversarial investigation, safer analyzer tooling, and clearer triage and incomplete-coverage reporting.
+            - Remote Access: secure Tunnel V2 and direct transport, improved pairing and reconnect diagnostics, desktop-backed workspace and session actions, Git operations, and expanded Swarm, ProofCheck, Routines, Skills, Plugins, and usage access for paired clients.
+            - GPT-Live voice support: route paired voice sessions through the desktop while keeping the OpenAI credential on the desktop.
+            - Plugin sign-in: browser-based authorization for supported hosted MCP plugins.
+
+            Fixes and improvements
+            - Prevent background commands from flashing visible CMD windows on Windows; interactive terminal sessions remain inside ProofStack.
+            - Preserve OAuth state across provider redirects and strengthen credential handling.
+            - Improve Agent conversation persistence, synchronization, deletion, and runtime-session recovery.
+            - Improve terminal focus, session ownership, selection, and output pacing; refresh workspace state when returning to the app.
+            - Add clearer app-level error notices and improve status, usage, and activity details.
+            - Load ProofCheck and ProofSwarm on demand to reduce initial application loading.
+          releaseDraft: ${{ github.event_name == 'workflow_dispatch' && inputs.release_draft || false }}
+          prerelease: false
+          owner: Monish-cloud8
+          repo: proofstack-releases
+          releaseCommitish: main
+          includeUpdaterJson: true
+          args: ${{ matrix.tauri_args }}
+
+      - name: Clean up temporary Apple keychain
+        if: ${{ always() && matrix.os == 'macos-latest' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          security delete-keychain "$RUNNER_TEMP/proofstack-build.keychain-db" || true
+          rm -f "$RUNNER_TEMP/proofstack-developer-id.p12"
