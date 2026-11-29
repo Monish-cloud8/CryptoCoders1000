@@ -210,17 +210,6 @@ async fn dispatch_request(
     voice: &Arc<LiveVoiceManager>,
     request: &RequestEnvelope,
 ) -> WireEnvelope {
-    if !matches!(
-        request.operation,
-        Operation::RuntimeStop
-            | Operation::RuntimeInterrupt
-            | Operation::ManagerPlanCancel
-            | Operation::AgentConversationStop
-            | Operation::AutomationCancel
-    ) && crate::auth::require_pro(app).await.is_err()
-    {
-        return protocol::error(request, RemoteError::PermissionDenied);
-    }
     let result = match request.operation {
         Operation::ProjectsList => api
             .list_projects()

@@ -1,13 +1,10 @@
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useMemo,
   useState,
 } from "react";
 import { applyTheme, readPreference, systemTheme } from "../workspace/theme";
-import type { AuthController } from "../workspace/useAuth";
 import { Button } from "../components/Button";
 import { AgentsPanel } from "../components/settings/AgentsPanel";
 import { ComputerUsePanel } from "../components/settings/ComputerUsePanel";
@@ -53,10 +50,6 @@ import {
   type RuntimeDetection,
 } from "../types";
 
-const Profile = lazy(() =>
-  import("./Profile").then((module) => ({ default: module.Profile })),
-);
-
 /**
  * The settings sections, organized into logical groups.
  */
@@ -79,10 +72,6 @@ const SECTIONS = [
       { id: "notifications", label: "Notifications & Audio", badge: null },
       { id: "remote", label: "Remote Access", badge: null },
     ],
-  },
-  {
-    group: "Account",
-    items: [{ id: "profile", label: "Profile", badge: null }],
   },
 ] as const;
 
@@ -137,11 +126,6 @@ const HEADINGS: Record<SectionId, { title: string; category: string; lede: strin
     title: "Notifications & Audio",
     lede: "Audio cues and notification alerts when an agent finishes running or requests operator input.",
   },
-  profile: {
-    category: "Account",
-    title: "Profile",
-    lede: "Manage your account details, plan, and sign-in.",
-  },
 };
 
 function sectionIcon(id: SectionId) {
@@ -164,16 +148,12 @@ function sectionIcon(id: SectionId) {
       return <SunIcon size={16} />;
     case "notifications":
       return <BellIcon size={16} />;
-    case "profile":
-      return <UserIcon size={16} />;
   }
 }
 
 type SettingsProps = {
   /** Opens directly on the Remote Access panel. */
   initialSection?: "remote";
-  auth: AuthController;
-  workspacesCount: number;
   runtimes: RuntimeDetection[] | null;
   runtimesLoading: boolean;
   runtimesError: string | null;
@@ -184,8 +164,6 @@ type SettingsProps = {
 
 export function Settings({
   initialSection,
-  auth,
-  workspacesCount,
   runtimes,
   runtimesLoading,
   runtimesError,
@@ -193,11 +171,7 @@ export function Settings({
   onRuntimesChanged,
   onBack,
 }: SettingsProps) {
-  const firstSection: Exclude<SectionId, "profile"> = initialSection ?? "agents";
-  const [section, setSection] = useState<SectionId>(firstSection);
-  const [returnSection, setReturnSection] = useState<Exclude<SectionId, "profile">>(
-    firstSection,
-  );
+  const [section, setSection] = useState<SectionId>(initialSection ?? "agents");
   const [query, setQuery] = useState("");
   const [agentBusy, setAgentBusy] = useState(false);
   const [catalog, setCatalog] = useState<ModelCatalog | null>(null);
@@ -326,15 +300,7 @@ export function Settings({
                         className="sset__item"
                         data-current={isCurrent}
                         aria-current={isCurrent ? "page" : undefined}
-                        onClick={() => {
-                          if (item.id === "profile") {
-                            if (section !== "profile") setReturnSection(section);
-                            setSection("profile");
-                            return;
-                          }
-                          setReturnSection(item.id);
-                          setSection(item.id);
-                        }}
+                        onClick={() => setSection(item.id)}
                       >
                         <span className="sset__item-icon" aria-hidden="true">
                           {sectionIcon(item.id)}
@@ -354,17 +320,7 @@ export function Settings({
       </nav>
 
       <main className="sset__body">
-        {section === "profile" ? (
-          <Suspense fallback={<div className="sset__inner">Loading profile…</div>}>
-            <Profile
-              auth={auth}
-              workspacesCount={workspacesCount}
-              backLabel="Settings"
-              onBack={() => setSection(returnSection)}
-            />
-          </Suspense>
-        ) : null}
-        <div className="sset__inner" hidden={section === "profile"}>
+        <div className="sset__inner">
           <header className="sset__head">
             <div className="sset__head-eyebrow">
               <span>Settings</span>

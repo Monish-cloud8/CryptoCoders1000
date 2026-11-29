@@ -64,6 +64,12 @@ test("the removed Control route falls back to ProofSpace for links and saved rou
   assert.deepEqual(restoredProductRoute("/", "/control"), defaultRoute);
 });
 
+test("legacy account links and restored account routes open ProofSpace", () => {
+  const workspace = { mode: "proofspace", workspaceId: null };
+  assert.deepEqual(parseProductRoute("/account"), workspace);
+  assert.deepEqual(restoredProductRoute("/", "/account"), workspace);
+});
+
 test("proofcheck routes parse, print, and survive a restart", () => {
   assert.deepEqual(parseProductRoute("/proofcheck"), { mode: "proofcheck" });
   assert.equal(productRoutePath({ mode: "proofcheck" }), "/proofcheck");

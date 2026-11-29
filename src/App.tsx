@@ -9,9 +9,6 @@ import {
 } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { CommandPalette } from "./components/CommandPalette";
-import { Mark } from "./components/Mark";
-import { IntroSplash } from "./components/IntroSplash";
-import { Onboarding } from "./components/onboarding/Onboarding";
 import { SetupWizard } from "./components/setup/SetupWizard";
 import { AgentSidebar } from "./components/agent/AgentSidebar";
 import { CheckSidebar } from "./components/check/CheckSidebar";
@@ -54,16 +51,6 @@ const Skills = lazy(() =>
 const Plugins = lazy(() =>
   import("./pages/Plugins").then((module) => ({
     default: module.Plugins,
-  })),
-);
-const Profile = lazy(() =>
-  import("./pages/Profile").then((module) => ({
-    default: module.Profile,
-  })),
-);
-const Subscribe = lazy(() =>
-  import("./pages/Subscribe").then((module) => ({
-    default: module.Subscribe,
   })),
 );
 import {
@@ -114,18 +101,6 @@ import {
 import type { PaletteCommand } from "./workspace/palette";
 import { appNotice, type FinishedNotice } from "./workspace/notifications";
 import { isSessionLive } from "./workspace/session";
-import { hasOnboarded } from "./workspace/onboarding";
-import { accountDisplayName } from "./workspace/auth";
-import { useAuth, type AuthController } from "./workspace/useAuth";
-
-// The gate carries the orbit's motion library, and it is the one surface a
-// signed-in launch never needs — so it rides in its own chunk, off the
-// application budget, and the main bundle stays lean.
-const AuthGate = lazy(() =>
-  import("./components/auth/AuthGate").then((module) => ({
-    default: module.AuthGate,
-  })),
-);
 import { addPaneRefusal } from "./workspace/setup";
 import { attentionKind, type AgentAttentionKind } from "./workspace/swarm";
 import {
@@ -173,76 +148,11 @@ const RESTORE_ATTEMPTS = 3;
 type WorkspaceView = "commandCenter" | "plan";
 
 function App() {
-  const [onboarded, setOnboarded] = useState(hasOnboarded);
-
-  // Onboarding is a launch gate of its own. Keeping it outside the account
-  // controller means neither authentication nor the workspace can start while
-  // the first-run choices are still being answered.
-  return (
-    <>
-      {onboarded ? <AccountGate /> : <FirstRun onDone={() => setOnboarded(true)} />}
-    </>
-  );
-}
-
-function FirstRun({ onDone }: { onDone: () => void }) {
-  const runtimes = useRuntimes();
-
-  return <Onboarding runtimes={runtimes.runtimes} onDone={onDone} />;
-}
-
-function AccountGate() {
-  const auth = useAuth();
-
-  if (auth.status === "loading") {
-    return (
-      <div className="gate gate--boot">
-        <Mark size={26} thinking label="ProofStack" />
-      </div>
-    );
-  }
-  if (auth.status === "signedOut" || auth.status === "connecting") {
-    return (
-      <Suspense
-        fallback={
-          <div className="gate gate--boot">
-            <Mark size={26} thinking label="ProofStack" />
-          </div>
-        }
-      >
-        <AuthGate auth={auth} />
-      </Suspense>
-    );
-  }
-  if (auth.status === "free" || (auth.justUpgraded && !auth.entered)) {
-    return (
-      <Suspense fallback={<div className="gate gate--boot"><Mark size={26} thinking label="ProofStack" /></div>}>
-        <Subscribe auth={auth} onEnter={auth.enterApp} />
-      </Suspense>
-    );
-  }
-
-  // This branch is reached only after the stored session has been restored and
-  // the live account check has granted access. The workspace and its launch
-  // intro therefore cannot race a password prompt or an earlier first-run gate.
-  return (
-    <>
-      <AuthenticatedApp auth={auth} />
-      <IntroSplash />
-    </>
-  );
-}
-
-function AuthenticatedApp({ auth }: { auth: AuthController }) {
   // "workspaces" is the ordinary state of the shell: the route names the
   // product and the product's own surface is on screen. "setup" overlays a
   // creation wizard on the ProofSpace route; "settings" replaces the whole
   // window. Neither is a place — the titlebar's product tabs are.
   const [view, setView] = useState<View>("workspaces");
-  const [accountReturn, setAccountReturn] = useState<{
-    view: View;
-    route: ProductRoute;
-  } | null>(null);
   const [settingsSection, setSettingsSection] = useState<"agents" | "remote">(
     "agents",
   );
@@ -746,25 +656,6 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
     setSettingsSection("agents");
     navigate("settings");
   }, [navigate]);
-
-  const openAccount = useCallback(() => {
-    if (route.mode === "account") return;
-    setAccountReturn({ view, route });
-    setView("workspaces");
-    navigateProduct({ mode: "account" });
-  }, [navigateProduct, route, view]);
-
-  const closeAccount = useCallback(() => {
-    const destination = accountReturn;
-    setAccountReturn(null);
-    if (destination) {
-      setView(destination.view);
-      navigateProduct(destination.route, true);
-      return;
-    }
-    setView("workspaces");
-    navigateProduct({ mode: "dashboard" }, true);
-  }, [accountReturn, navigateProduct]);
 
   const openRemoteAccess = useCallback(() => {
     setSettingsSection("remote");
@@ -1759,7 +1650,7 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
   // Which product's sidebar the shell shows. Every product has its own —
   // ProofSpace and ProofSwarm share the workspace tree with different words,
   // Check and Agent bring their own lists — and the non-product routes
-  // (Dashboard, Routines, Skills, Plugins, the account page) keep ProofSpace's, since
+  // (Dashboard, Routines, Skills, Plugins) keep ProofSpace's, since
   // the sidebar belongs to the shell and one of the four must always show.
   const sidebarProduct = currentProductTab ?? "proofspace";
   const activeNav =
@@ -1797,9 +1688,6 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
       setView("workspaces");
       navigateProduct({ mode: "release" });
     },
-    // The account row leads to the account page — who, what plan, sign
-    // out — not into configuration.
-    onOpenAccount: openAccount,
     onOpenSkills: () => {
       setView("workspaces");
       navigateProduct({ mode: "skills" });
@@ -1813,13 +1701,6 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
       navigateProduct({ mode: "routines" });
     },
     onOpenRemoteAccess: openRemoteAccess,
-    // The footer's account row: who is signed in, and on what plan. The
-    // shell only renders past the gates, so the session is real here —
-    // the fallbacks are for the type, not for a state that occurs.
-    account: {
-      name: accountDisplayName(auth.session),
-      plan: auth.session?.plan ?? "free",
-    },
   } as const;
 
   const activeContentKey =
@@ -1829,8 +1710,6 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
         ? "dashboard"
         : route.mode === "updates"
           ? "updates"
-        : route.mode === "account"
-        ? "account"
         : route.mode === "agent"
           ? "agent"
           : route.mode === "routines"
@@ -2000,8 +1879,6 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
             {view === "settings" ? (
               <Settings
                 initialSection={settingsSection === "remote" ? "remote" : undefined}
-                auth={auth}
-                workspacesCount={saved.configurations.length}
                 // Settings is where an operator can opt a discovered CLI into
                 // the default-agent role, so keep the full machine roster
                 // here. Workspace launch surfaces still use the curated list.
@@ -2018,12 +1895,6 @@ function AuthenticatedApp({ auth }: { auth: AuthController }) {
               <ReleaseGuard projects={projects} />
             ) : route.mode === "updates" ? (
               <Updates />
-            ) : route.mode === "account" ? (
-              <Profile
-                auth={auth}
-                workspacesCount={saved.configurations.length}
-                onBack={closeAccount}
-              />
             ) : route.mode === "agent" ? (
               <AgentChat
                 runtimes={runtimes.runtimes}

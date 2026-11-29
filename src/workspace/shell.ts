@@ -23,7 +23,6 @@ export type NavId =
   | "skills"
   | "plugins"
   | "proofcheck"
-  | "account"
   | "settings";
 
 export interface NavItem {
@@ -59,7 +58,6 @@ export function navRoute(id: Exclude<NavId, "settings">): ProductRoute {
   if (id === "skills") return { mode: "skills" };
   if (id === "plugins") return { mode: "plugins" };
   if (id === "proofcheck") return { mode: "proofcheck" };
-  if (id === "account") return { mode: "account" };
   return { mode: "home" };
 }
 

@@ -5,6 +5,10 @@ ProofStack is one Tauri 2 desktop application with two modes:
 - **ProofSpace** — the existing visible multi-terminal workspace for Claude Code and Codex CLI sessions.
 - **ProofSwarm** — a squad of five agents in five visible terminals, working one mission in one folder, with every message they send each other in a live feed.
 
+## Download ProofStack
+
+Download the desktop installer from [CryptoCoders1000 Releases](https://github.com/Monish-cloud8/CryptoCoders1000/releases). ProofStack opens directly to the workspace. You can use the desktop app without a ProofStack account or subscription. Connect an AI provider or a local agent CLI when you need it.
+
 ## Routes and session preservation
 
 - `/` — two-choice home
@@ -127,10 +131,7 @@ npm run tauri -- dev
 
 Provider connections are documented in [docs/PLUGIN_AUTH_AUDIT.md](docs/PLUGIN_AUTH_AUDIT.md). ProofStack-owned OAuth (authorization-code + PKCE with a loopback callback) is configured per provider through `PROOFSTACK_OAUTH_<PROVIDER>_*` environment variables; copy [.env.example](.env.example) and fill in values taken from each provider's official documentation. An unconfigured provider keeps its manual or CLI-managed sign-in and is reported as `UNVERIFIED — CONFIGURATION REQUIRED` rather than guessing endpoints.
 
-Desktop update delivery is configured through the Tauri updater. Follow
-[docs/UPDATES.md](docs/UPDATES.md) to generate the signing key, set the release
-feed and GitHub Actions secrets, and publish signed updates to already-installed
-apps.
+The public app’s Updates page links to this repository’s GitHub Releases for manual downloads.
 
 ## Current limitations
 

@@ -8,8 +8,6 @@ import {
 } from "react";
 import { GearIcon, PlusIcon } from "../Icons";
 import { Wordmark } from "../Mark";
-import type { Plan } from "../../types";
-import { UpdateNotice } from "./UpdateNotice";
 
 export type SidebarNavId =
   | "release"
@@ -36,8 +34,6 @@ type ProductSidebarProps = {
   hidden: boolean;
   settingsOpen: boolean;
   onOpenSettings: () => void;
-  /** Opens the account page: who is signed in, on what plan, sign out. */
-  onOpenAccount: () => void;
   /** Active top navigation item (e.g. skills, plugins, routines, remote, dashboard). */
   activeNav?: SidebarNavId | null;
   onOpenDashboard?: () => void;
@@ -49,16 +45,6 @@ type ProductSidebarProps = {
   onOpenRoutines: () => void;
   /** Opens Settings on the development-only remote access panel. */
   onOpenRemoteAccess: () => void;
-  /**
-   * The signed-in account, for the footer's user row: the name to show and
-   * the plan it is on. The app shell only renders with a Pro session, so
-   * this is always present by the time this sidebar exists.
-  */
-  account: { name: string; plan: Plan };
-  /**
-   * The product's own list — workspace tree, check workspaces, agents. The
-   * shell owns the chrome around it and nothing about its contents.
-   */
   children: ReactNode;
 };
 
@@ -80,7 +66,6 @@ export function ProductSidebar({
   hidden,
   settingsOpen,
   onOpenSettings,
-  onOpenAccount,
   activeNav = null,
   onOpenDashboard,
   onOpenUpdates,
@@ -89,7 +74,6 @@ export function ProductSidebar({
   onOpenPlugins,
   onOpenRoutines,
   onOpenRemoteAccess,
-  account,
   children,
 }: ProductSidebarProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -287,31 +271,7 @@ export function ProductSidebar({
       </nav>
 
       <div className="wside__foot">
-        <UpdateNotice />
-
-        {/* Keep identity and plan together, with Settings one tap away at the
-            row's trailing edge. */}
         <div className="wside__account-controls">
-          {collapsed ? null : (
-            <button
-              type="button"
-              className="wside__user"
-              onClick={onOpenAccount}
-              title="Account"
-              aria-label={`Account for ${account.name}, ${account.plan === "pro" ? "Pro" : "Free"} plan`}
-            >
-              <span className="wside__user-avatar" aria-hidden="true">
-                {account.name.trim().charAt(0).toUpperCase() || "P"}
-              </span>
-              <span className="wside__user-name">{account.name}</span>
-              <span className="wside__user-separator" aria-hidden="true">
-                ·
-              </span>
-              <span className="wside__user-tier">
-                {account.plan === "pro" ? "Pro" : "Free"}
-              </span>
-            </button>
-          )}
           <button
             type="button"
             className="wside__settings-trigger"

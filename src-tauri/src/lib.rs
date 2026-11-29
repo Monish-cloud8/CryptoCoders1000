@@ -13348,12 +13348,7 @@ async fn start_provider_oauth(
     app: AppHandle,
     provider_id: String,
 ) -> Result<oauth::AuthorizationRequestView, String> {
-    // `protect_handler` deliberately executes protected commands from an
-    // async Tokio task after verifying the subscription. OAuth discovery uses
-    // reqwest's blocking client (metadata + RFC 7591 registration), so doing
-    // that work directly here can deadlock/stall the async worker before the
-    // browser is ever opened. Keep every blocking part on Tokio's blocking
-    // pool, exactly as the account network commands already do.
+    // OAuth discovery and registration use a blocking HTTP client.
     let start_provider_id = provider_id.clone();
     let request =
         tauri::async_runtime::spawn_blocking(move || oauth_session::start(&start_provider_id))
@@ -15364,9 +15359,6 @@ fn drive_automation_run<R: tauri::Runtime>(
 /// One scheduler pass: heal missing next-run stamps, fire what is due, skip
 /// what was missed by more than its grace window.
 fn automation_scheduler_tick(app: &AppHandle) {
-    if tauri::async_runtime::block_on(auth::require_pro(app)).is_err() {
-        return;
-    }
     let now = store::now_millis();
     let outcome = with_workspace_if_changed(app, |workspace| {
         let executing: Vec<String> = workspace
@@ -17105,7 +17097,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(auth::protect_handler(tauri::generate_handler![
+        .invoke_handler(tauri::generate_handler![
             list_projects,
             workspace_warnings,
             auth_session,
@@ -17378,7 +17370,7 @@ pub fn run() {
             release_guard::release_guard_approve,
             release_guard::release_guard_reject,
             release_guard::release_guard_history,
-        ]))
+        ])
         .setup(|app| {
             app.manage(file_access::FileGrants::default());
             if let Some(window) = app.get_webview_window("main") {

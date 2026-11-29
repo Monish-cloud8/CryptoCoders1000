@@ -9,8 +9,7 @@ export type ProductRoute =
   | { mode: "routines" }
   | { mode: "skills" }
   | { mode: "plugins" }
-  | { mode: "proofcheck" }
-  | { mode: "account" };
+  | { mode: "proofcheck" };
 
 export const LAST_ROUTE_KEY = "proofstack:last-route";
 
@@ -62,9 +61,6 @@ export function parseProductRoute(pathname: string): ProductRoute {
   if (parts[0] === "proofcheck") {
     return { mode: "proofcheck" };
   }
-  if (parts[0] === "account") {
-    return { mode: "account" };
-  }
   return DEFAULT_ROUTE;
 }
 
@@ -78,7 +74,6 @@ export function productRoutePath(route: ProductRoute): string {
   if (route.mode === "skills") return "/skills";
   if (route.mode === "plugins") return "/plugins";
   if (route.mode === "proofcheck") return "/proofcheck";
-  if (route.mode === "account") return "/account";
   const id = route.mode === "proofspace" ? route.workspaceId : route.swarmId;
   return `/${route.mode}${id === null ? "" : `/${encodeURIComponent(id)}`}`;
 }
@@ -152,8 +147,7 @@ export function restoredProductRoute(
     savedPath?.startsWith("/routines") ||
     savedPath?.startsWith("/skills") ||
     savedPath?.startsWith("/plugins") ||
-    savedPath?.startsWith("/proofcheck") ||
-    savedPath?.startsWith("/account")
+    savedPath?.startsWith("/proofcheck")
   ) {
     return parseProductRoute(savedPath);
   }

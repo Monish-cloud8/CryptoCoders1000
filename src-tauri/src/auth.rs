@@ -122,8 +122,6 @@ pub struct AuthState {
     session: Mutex<Option<StoredSession>>,
     changes: Mutex<()>,
     refresh: tokio::sync::Mutex<()>,
-    /// Server-verified, process-local lease. Never loaded from disk or IPC.
-    verified_pro: Mutex<Option<(String, std::time::Instant)>>,
     /// `None` is a valid loaded state: it means this machine has no account
     /// yet. Keep that distinct from "not looked up" so a fresh launch does
     /// not query the secure credential store repeatedly while the signed-out
@@ -145,7 +143,6 @@ impl Default for AuthState {
             session: Mutex::new(None),
             changes: Mutex::new(()),
             refresh: tokio::sync::Mutex::new(()),
-            verified_pro: Mutex::new(None),
             loaded: Mutex::new(false),
             load_gate: Mutex::new(()),
             browser_auth: Mutex::new(None),
@@ -306,7 +303,6 @@ impl AuthState {
     }
 
     fn store_locked(&self, stored: StoredSession) -> Result<SessionView, String> {
-        self.invalidate_pro();
         let raw = serde_json::to_string(&stored)
             .map_err(|_| "The account session could not be encoded securely.".to_string())?;
         MacOsKeychainCredentialStore
@@ -331,7 +327,6 @@ impl AuthState {
         let Ok(_change) = self.changes.lock() else {
             return SessionView::signed_out();
         };
-        self.invalidate_pro();
         if let Ok(mut pending) = self.browser_auth.lock() {
             *pending = None;
         }
@@ -346,12 +341,6 @@ impl AuthState {
             *loaded = true;
         }
         SessionView::signed_out()
-    }
-
-    fn invalidate_pro(&self) {
-        if let Ok(mut lease) = self.verified_pro.lock() {
-            *lease = None;
-        }
     }
 
     fn begin_browser_auth(&self, state: String) {
@@ -385,15 +374,6 @@ impl AuthState {
             }
         }
     }
-
-    pub fn has_verified_pro(&self) -> bool {
-        let token = self.access_token();
-        self.verified_pro.lock().ok().is_some_and(|lease| {
-            lease.as_ref().is_some_and(|(verified_token, at)| {
-                token.as_ref() == Some(verified_token) && at.elapsed() < Duration::from_secs(60)
-            })
-        })
-    }
 }
 
 fn supabase_url() -> String {
@@ -410,76 +390,6 @@ fn supabase_key() -> String {
         std::env::var(SUPABASE_KEY_ENV).ok(),
         cfg!(debug_assertions),
     )
-}
-
-/// All application IPC is paid unless explicitly needed for account access or stopping work.
-fn command_without_pro(command: &str) -> bool {
-    matches!(
-        command,
-        "auth_session"
-            | "auth_sign_in"
-            | "auth_refresh"
-            | "auth_sign_out"
-            | "auth_open_checkout"
-            | "auth_open_sign_in"
-            | "auth_open_sign_up"
-            | "auth_open_reset"
-            | "stop_runtime_session"
-            | "interrupt_runtime_session"
-            | "agent_chat_stop"
-            | "computer_use_stop_session"
-            | "cancel_proofcheck_scan"
-            | "cancel_proofcheck_run"
-            | "cancel_automation_run"
-            | "remote_access_disable"
-            | "hide_browser_view"
-            | "close_browser_view"
-    )
-}
-
-pub async fn require_pro(app: &AppHandle) -> Result<(), String> {
-    let state = app.state::<AuthState>();
-    if state.has_verified_pro() {
-        return Ok(());
-    }
-    let _refresh = state.refresh.lock().await;
-    if state.has_verified_pro() {
-        return Ok(());
-    }
-    refresh_with_retry(app).await?;
-    if state.has_verified_pro() {
-        Ok(())
-    } else {
-        Err(
-            "An active ProofStack Pro subscription is required. Sign in or refresh your plan."
-                .into(),
-        )
-    }
-}
-
-pub fn protect_handler<F>(
-    handler: F,
-) -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static
-where
-    F: Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static,
-{
-    let handler = std::sync::Arc::new(handler);
-    move |invoke| {
-        if command_without_pro(invoke.message.command()) {
-            return handler(invoke);
-        }
-        let app = invoke.message.webview().app_handle().clone();
-        let handler = handler.clone();
-        tauri::async_runtime::spawn(async move {
-            match require_pro(&app).await {
-                Ok(()) => {
-                    handler(invoke);
-                }
-                Err(error) => invoke.resolver.reject(error),
-            }
-        });
-        true
-    }
 }
 
 /// The site root, honouring the development override.
@@ -1481,7 +1391,6 @@ fn refresh_plan(app: &AppHandle) -> Result<SessionView, String> {
     let Some(stored) = state.session.lock().ok().and_then(|slot| slot.clone()) else {
         return Ok(SessionView::signed_out());
     };
-    state.invalidate_pro();
     match fetch_plan(&stored.access_token)? {
         PlanAnswer::Account(account) => {
             let token = stored.access_token.clone();
@@ -1496,11 +1405,6 @@ fn refresh_plan(app: &AppHandle) -> Result<SessionView, String> {
                     interval: account.interval,
                 },
             )?;
-            if view.plan == PLAN_PRO {
-                if let Ok(mut lease) = state.verified_pro.lock() {
-                    *lease = Some((token, std::time::Instant::now()));
-                }
-            }
             let _ = app.emit(EVENT_SESSION_CHANGED, view.clone());
             Ok(view)
         }
@@ -1665,34 +1569,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn product_commands_fail_closed_and_account_and_stop_controls_remain_available() {
-        for command in [
-            "start_runtime_session",
-            "agent_chat_turn",
-            "start_proofcheck_scan",
-            "write_project_file",
-            "run_automation_now",
-            "remote_access_enable",
-            "future_premium_command",
-        ] {
-            assert!(!command_without_pro(command), "{command}");
-        }
-        for command in [
-            "auth_sign_in",
-            "auth_refresh",
-            "auth_open_checkout",
-            "auth_open_sign_in",
-            "auth_open_sign_up",
-            "auth_sign_out",
-            "agent_chat_stop",
-            "computer_use_stop_session",
-            "cancel_proofcheck_scan",
-        ] {
-            assert!(command_without_pro(command), "{command}");
-        }
-    }
-
-    #[test]
     fn a_slow_session_read_does_not_hold_the_loaded_flag() {
         use std::sync::{Arc, Mutex as StdMutex};
 
@@ -1726,34 +1602,6 @@ mod tests {
         let payload = base64::engine::general_purpose::URL_SAFE_NO_PAD
             .encode(format!(r#"{{"exp":{exp}}}"#).as_bytes());
         format!("eyJhbGciOiJub25lIn0.{payload}.sig")
-    }
-
-    #[test]
-    fn disk_plan_and_expired_or_other_account_leases_cannot_unlock_native_commands() {
-        let state = AuthState::default();
-        *state.loaded.lock().unwrap() = true;
-        *state.session.lock().unwrap() = Some(StoredSession {
-            access_token: "test-account".into(),
-            refresh_token: "test-refresh".into(),
-            email: None,
-            name: None,
-            plan: PLAN_PRO.into(),
-            interval: None,
-        });
-        assert!(!state.has_verified_pro());
-        *state.verified_pro.lock().unwrap() =
-            Some(("other-account".into(), std::time::Instant::now()));
-        assert!(!state.has_verified_pro());
-        *state.verified_pro.lock().unwrap() = Some((
-            "test-account".into(),
-            std::time::Instant::now() - Duration::from_secs(61),
-        ));
-        assert!(!state.has_verified_pro());
-        *state.verified_pro.lock().unwrap() =
-            Some(("test-account".into(), std::time::Instant::now()));
-        assert!(state.has_verified_pro());
-        state.invalidate_pro();
-        assert!(!state.has_verified_pro());
     }
 
     #[test]

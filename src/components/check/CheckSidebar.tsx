@@ -2,7 +2,7 @@ import { PlusIcon, ShieldCheckIcon, TrashIcon } from "../Icons";
 import { ProductSidebar } from "../shell/ProductSidebar";
 import { relativeAge } from "../../workspace/evidence";
 import { isRunningWorkspace, reportableLaunchScore } from "../../workspace/proofcheck2";
-import type { Plan, ProofCheckWorkspace } from "../../types";
+import type { ProofCheckWorkspace } from "../../types";
 
 type CheckSidebarProps = {
   /** `null` while the first load is still answering. */
@@ -17,7 +17,6 @@ type CheckSidebarProps = {
   hidden: boolean;
   settingsOpen: boolean;
   onOpenSettings: () => void;
-  onOpenAccount: () => void;
   activeNav?:
     | "release"
     | "dashboard"
@@ -34,7 +33,6 @@ type CheckSidebarProps = {
   onOpenPlugins: () => void;
   onOpenRoutines: () => void;
   onOpenRemoteAccess: () => void;
-  account: { name: string; plan: Plan };
 };
 
 /**
@@ -69,7 +67,6 @@ export function CheckSidebar({
   hidden,
   settingsOpen,
   onOpenSettings,
-  onOpenAccount,
   activeNav,
   onOpenDashboard,
   onOpenUpdates,
@@ -78,7 +75,6 @@ export function CheckSidebar({
   onOpenPlugins,
   onOpenRoutines,
   onOpenRemoteAccess,
-  account,
 }: CheckSidebarProps) {
   const list = workspaces ?? [];
   return (
@@ -91,7 +87,6 @@ export function CheckSidebar({
       hidden={hidden}
       settingsOpen={settingsOpen}
       onOpenSettings={onOpenSettings}
-      onOpenAccount={onOpenAccount}
       activeNav={activeNav}
       onOpenDashboard={onOpenDashboard}
       onOpenUpdates={onOpenUpdates}
@@ -100,7 +95,6 @@ export function CheckSidebar({
       onOpenPlugins={onOpenPlugins}
       onOpenRoutines={onOpenRoutines}
       onOpenRemoteAccess={onOpenRemoteAccess}
-      account={account}
     >
       {workspaces !== null && list.length === 0 ? (
         <div className="wside__empty wside__empty--check">
