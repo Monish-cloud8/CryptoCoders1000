@@ -1,0 +1,955 @@
+/* Workspace creation uses the app's neutral surfaces and existing type scale. */
+.workspace-setup--check {
+  width: min(680px, 100%);
+  margin: var(--s-7) auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.workspace-setup__header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.workspace-setup__mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}
+.workspace-setup__heading { flex: 1; min-width: 0; }
+.workspace-setup__heading h1 {
+  margin: 0;
+  font: 650 var(--t-title)/var(--lh-tight) var(--display);
+  letter-spacing: var(--track-title);
+  color: var(--text-primary);
+}
+.workspace-setup__heading p {
+  margin: var(--s-1) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  line-height: 1.5;
+}
+.workspace-setup__close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.workspace-setup__close:hover:not(:disabled) { background: var(--surface-hover); color: var(--text-primary); }
+.workspace-setup__fields {
+  display: grid;
+  gap: var(--s-6);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-6);
+  border: 0;
+}
+.workspace-setup__field { display: grid; gap: var(--s-2); min-width: 0; }
+.workspace-setup__field > label { font-size: var(--t-compact); font-weight: 550; color: var(--text-primary); }
+.workspace-setup__folder {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  width: 100%;
+  padding: var(--s-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.workspace-setup__folder:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--line-control); }
+.workspace-setup__folder > svg { flex-shrink: 0; }
+.workspace-setup__folder-copy { display: grid; gap: var(--s-1); flex: 1; min-width: 0; }
+.workspace-setup__folder-copy strong { font-size: var(--t-compact); color: var(--text-primary); font-weight: 550; }
+.workspace-setup__folder-copy > span { font: var(--t-micro)/1.5 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-setup__folder-action { flex-shrink: 0; font-size: var(--t-meta); color: var(--text-primary); }
+.workspace-setup__recent { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
+.workspace-setup__caption { font-size: var(--t-micro); color: var(--text-tertiary); }
+.workspace-setup__project-list { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.workspace-setup__project-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 100%;
+  min-height: 32px;
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  cursor: pointer;
+}
+.workspace-setup__project-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-setup__project-list button svg { flex-shrink: 0; }
+.workspace-setup__project-list button:hover:not(:disabled),
+.workspace-setup__project-list button[aria-pressed="true"] { background: var(--bg-raised); color: var(--text-primary); border-color: var(--border-strong); }
+.workspace-setup__input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--t-compact);
+}
+.workspace-setup__input::placeholder { color: var(--text-tertiary); }
+.workspace-setup__hint { margin: 0; color: var(--text-tertiary); font-size: var(--t-meta); line-height: 1.5; }
+.workspace-setup__note {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  margin: 0 var(--s-6) var(--s-6);
+  padding: var(--s-4);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}
+.workspace-setup__note svg { flex-shrink: 0; margin-top: 2px; }
+.workspace-setup__note p { margin: 0; font-size: var(--t-meta); line-height: 1.6; }
+.workspace-setup__note strong { color: var(--text-primary); font-weight: 550; }
+.workspace-setup__error { margin: 0 var(--s-6) var(--s-4); color: var(--bad-text); font-size: var(--t-meta); }
+.workspace-setup__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-6);
+  border-top: 1px solid var(--border-subtle);
+}
+.workspace-setup__actions { display: flex; gap: var(--s-2); margin-left: auto; }
+.workspace-setup__button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 550 var(--t-meta) var(--sans);
+  cursor: pointer;
+}
+.workspace-setup__button--primary { background: var(--text-primary); color: var(--bg-app); border-color: var(--text-primary); }
+.workspace-setup__button:hover:not(:disabled) { background: var(--surface-hover); color: var(--text-primary); }
+.workspace-setup__button--primary:hover:not(:disabled) { background: var(--text-secondary); color: var(--bg-app); border-color: var(--text-secondary); }
+.workspace-setup button:disabled { opacity: .45; cursor: default; }
+.workspace-setup :is(button, input):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; box-shadow: none; }
+
+/* ==========================================================================
+   Swarm setup — the ProofSwarm wizard.
+
+   It is a document, not a dashboard: one column on the app's own ground, a
+   quiet rail, four hairline-separated questions, and one filled button at the
+   floor. Nothing on the page is boxed, because a card around every field put
+   nine boxes where there is one decision; the rule between two questions is
+   the whole of the structure, and selection is a lift in surface rather than a
+   hue. Every value is a token from styles.css.
+
+   `.wiz--swarm-setup` is only on this surface, so no rule below can reach the
+   agent or workspace wizards, which share the `.wiz*` / `.wstep*` skeleton.
+   ========================================================================== */
+
+.wiz.wiz--swarm-setup {
+  container-type: inline-size;
+  background: var(--bg-app);
+}
+
+/* --- the rail ------------------------------------------------------------ */
+
+.wiz.wiz--swarm-setup .sqwiz__header {
+  min-height: 52px;
+  padding: 0 clamp(var(--s-4), 3vw, var(--s-6));
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+}
+
+.wiz.wiz--swarm-setup .sqwiz__glyph {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}
+
+/* The one place this page spends the display face: the rail says what the
+   surface is, in the brand's own type, and nothing below competes with it. */
+.wiz.wiz--swarm-setup .sqwiz__title {
+  margin: 0;
+  color: var(--text-primary);
+  font: 600 var(--t-body-l)/1.2 var(--display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.wiz.wiz--swarm-setup .sqwiz__subtitle {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wiz.wiz--swarm-setup .wiz__close {
+  flex: 0 0 auto;
+  margin-left: var(--s-3);
+  width: 28px;
+  height: 28px;
+  color: var(--text-tertiary);
+}
+
+.wiz.wiz--swarm-setup .wiz__close:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* --- the column ----------------------------------------------------------
+   Narrow on purpose. Each question is short, and a wide page would make the
+   eye travel further to answer it than to read it. */
+
+.wiz.wiz--swarm-setup .sqwiz__body {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: clamp(var(--s-6), 4vh, var(--s-8)) clamp(var(--s-5), 4vw, var(--s-7))
+    var(--s-9);
+}
+
+.swarm-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.swarm-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A question, started by a rule rather than a box. */
+.swarm-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.swarm-block + .swarm-block {
+  margin-top: var(--s-7);
+  padding-top: var(--s-7);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.swarm-block__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* Chrome weight, full ink: the question is the loudest thing in its block and
+   nothing else on the page competes with it. */
+.swarm-block__label {
+  margin: 0;
+  color: var(--text-primary);
+  font: 600 var(--t-label)/1.3 var(--sans);
+  letter-spacing: -0.005em;
+}
+
+.swarm-block__meta {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  white-space: nowrap;
+}
+
+.swarm-block__hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+  line-height: 1.55;
+}
+
+.wiz.wiz--swarm-setup .wnote {
+  margin: 0;
+  font-size: var(--t-meta);
+  line-height: 1.5;
+}
+
+.wiz.wiz--swarm-setup .wnote--bad { color: var(--bad-text); }
+
+/* --- the folder ----------------------------------------------------------
+   The row is the control: the folder and the way to change it are one
+   affordance, so the whole thing is the button and "Change" labels it. */
+
+.wiz.wiz--swarm-setup .sqdir-card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease);
+}
+
+.wiz.wiz--swarm-setup .sqdir-card:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.sqdir-card__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-app);
+  color: var(--text-secondary);
+}
+
+.sqdir-card__info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sqdir-card__name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--t-label);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A canonical path is an identifier: it truncates rather than wraps. */
+.sqdir-card__path {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sqdir-card__action {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+}
+
+.wiz.wiz--swarm-setup .sqdir-card:hover:not(:disabled) .sqdir-card__action {
+  color: var(--text-primary);
+}
+
+.wiz.wiz--swarm-setup .sqname-input-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.wiz.wiz--swarm-setup .sqname-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: var(--t-body);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: border-color var(--dur-1) var(--ease);
+}
+
+.wiz.wiz--swarm-setup .sqname-input::placeholder {
+  color: var(--text-tertiary-mark);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.wiz.wiz--swarm-setup .sqname-input:hover {
+  border-color: var(--border-strong);
+}
+
+.wiz.wiz--swarm-setup .sqname-input:focus {
+  border-color: var(--line-control);
+  background: var(--bg-raised);
+  outline: none;
+}
+
+/* --- the mission ---------------------------------------------------------
+   The brief gets the room of a page: a taller field, and the chrome it needs
+   kept under it rather than around it. */
+
+.wiz.wiz--swarm-setup .sqmission { gap: var(--s-2); }
+
+.wiz.wiz--swarm-setup .sqmission__input,
+.wiz.wiz--swarm-setup .sqmission__ghost {
+  min-height: 168px;
+  padding: var(--s-4);
+  border-radius: var(--radius);
+  font-size: var(--t-body);
+  line-height: 1.65;
+}
+
+/* The ghost layer draws the ground; the textarea draws the text and the edge. */
+.wiz.wiz--swarm-setup .sqmission__ghost {
+  border-color: transparent;
+  background: var(--bg-raised);
+}
+
+.wiz.wiz--swarm-setup .sqmission__input {
+  border-color: var(--border-subtle);
+  caret-color: var(--text-primary);
+}
+
+.wiz.wiz--swarm-setup .sqmission__input:hover { border-color: var(--border-strong); }
+
+/* A field this large says focus with its edge and its caret; the global ring
+   doubled up against the border it already has. */
+.wiz.wiz--swarm-setup .sqmission__field:focus-within .sqmission__input {
+  border-color: var(--line-control);
+}
+
+.wiz.wiz--swarm-setup .sqmission__tools {
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  min-height: 22px;
+}
+
+.wiz.wiz--swarm-setup .sqmission__hint,
+.wiz.wiz--swarm-setup .sqmission__count {
+  color: var(--text-tertiary);
+  font-size: var(--t-micro);
+}
+
+/* The chip layer sits behind the textarea and has to reproduce it exactly. */
+.wiz.wiz--swarm-setup .sqmission__chip {
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* --- optional mission starters ------------------------------------------- */
+
+.swarm-templates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.swarm-templates__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.swarm-templates__toggle:hover { color: var(--text-primary); }
+
+.swarm-templates__toggle svg:last-child { transition: transform var(--dur-1) var(--ease); }
+
+.swarm-templates__toggle[aria-expanded="true"] svg:last-child { transform: rotate(90deg); }
+
+.swarm-templates__drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  animation: ps-rise var(--dur-2) var(--ease) both;
+}
+
+.swarm-templates__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.swarm-templates__chip {
+  min-height: 28px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.swarm-templates__chip:hover {
+  border-color: var(--line-control);
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.swarm-templates__prompt { display: flex; gap: var(--s-2); }
+
+.swarm-templates__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+}
+
+.swarm-templates__input::placeholder { color: var(--text-tertiary-mark); }
+
+.swarm-templates__input:focus {
+  border-color: var(--line-control);
+  outline: none;
+}
+
+.swarm-templates__use {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.swarm-templates__use:hover:not(:disabled) {
+  border-color: var(--line-control);
+  color: var(--text-primary);
+}
+
+.swarm-templates__use:disabled {
+  border-color: var(--border-subtle);
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+/* --- the team ------------------------------------------------------------
+   Engine, size, and the per-agent override, in that order: the choice that
+   applies to everybody, then how many bodies, then the one row you change. */
+
+.wiz.wiz--swarm-setup .sqroster-layout { gap: var(--s-5); }
+
+.wiz.wiz--swarm-setup .wstep {
+  margin: 0;
+  min-width: 0;
+  gap: var(--s-2);
+}
+
+.wiz.wiz--swarm-setup .wstep__head { margin: 0; }
+
+/* The sub-labels under "Team": smaller than the block label and in secondary
+   ink, so the hierarchy is read from weight before it is read from words. */
+.wiz.wiz--swarm-setup .wstep > .wstep__head .wstep__title {
+  color: var(--text-secondary);
+  font: 550 var(--t-meta)/1.4 var(--sans);
+  letter-spacing: 0;
+}
+
+.wiz.wiz--swarm-setup .wstep__meta { margin-left: auto; }
+
+/* A word beside a sub-label, not a badge: the pill it is everywhere else is
+   one more box on a page that has none. */
+.wiz.wiz--swarm-setup .wstep__count {
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+  font-weight: 400;
+}
+
+/* Two across, never four: twelve engines four-up was a settings wall, and
+   "GitHub Copilot" is the first name that stops fitting. */
+.wiz.wiz--swarm-setup .sqengine-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-2);
+}
+
+.wiz.wiz--swarm-setup .sqengine-card {
+  min-height: 46px;
+  padding: var(--s-2) var(--s-3);
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+.wiz.wiz--swarm-setup .sqengine-card:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+/* Selection is one step of surface and one of edge. The accent is grey and
+   this page spends it on nothing, which is what keeps the one filled button at
+   the floor the only thing that reads as "press me". */
+.wiz.wiz--swarm-setup .sqengine-card[data-active="true"] {
+  border-color: var(--line-control);
+  background: var(--surface-active);
+}
+
+.wiz.wiz--swarm-setup .sqengine-card__mark { background: transparent; }
+
+.wiz.wiz--swarm-setup .sqengine-hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+  line-height: 1.5;
+}
+
+.wiz.wiz--swarm-setup .sqmodel-hint {
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+  line-height: 1.5;
+}
+
+.wiz.wiz--swarm-setup .sqmodel-picker__hint {
+  color: var(--text-tertiary);
+  font-size: var(--t-micro);
+}
+
+.wiz.wiz--swarm-setup .swarm-engine-toggle {
+  margin: 0;
+  padding: 0;
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+}
+
+.wiz.wiz--swarm-setup .swarm-engine-toggle:hover { color: var(--text-primary); }
+
+.wiz.wiz--swarm-setup .sqsizes { gap: var(--s-2); }
+
+.wiz.wiz--swarm-setup .sqsize {
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+.wiz.wiz--swarm-setup .sqsize[data-active="true"] {
+  border-color: var(--line-control);
+  background: var(--surface-active);
+}
+
+.wiz.wiz--swarm-setup .sqsizes__note {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+  line-height: 1.55;
+}
+
+.wiz.wiz--swarm-setup .sqroster-fold {
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+.wiz.wiz--swarm-setup .sqroster-fold__summary {
+  padding: var(--s-2);
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+}
+
+/* The rows inset themselves past their own edge so the hover plate can bleed
+   over it. Inside a bordered fold that is an overflow, so here they sit flush
+   and share the summary's 8px inset instead. */
+.wiz.wiz--swarm-setup .sqroster { margin: var(--s-1) 0 0; }
+.wiz.wiz--swarm-setup .sqagent__head { margin: 0; }
+
+/* --- supporting context, folded away ------------------------------------- */
+
+.swarm-context {
+  margin-top: var(--s-7);
+  padding-top: var(--s-7);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.swarm-context > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  list-style: none;
+  cursor: pointer;
+}
+
+.swarm-context > summary::-webkit-details-marker { display: none; }
+
+.swarm-context__label {
+  color: var(--text-primary);
+  font: 600 var(--t-label)/1.3 var(--sans);
+  letter-spacing: -0.005em;
+}
+
+.swarm-context__meta {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+  font-size: var(--t-micro);
+}
+
+.swarm-context > summary svg {
+  color: var(--text-tertiary);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.swarm-context[open] > summary svg { transform: rotate(90deg); }
+
+.sqcontext__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.sqcontext__add { display: flex; gap: var(--s-2); }
+
+.sqcontext__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+}
+
+.sqcontext__input::placeholder { color: var(--text-tertiary-mark); }
+
+.sqcontext__input:focus {
+  border-color: var(--line-control);
+  outline: none;
+}
+
+.sqcontext__attach {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.sqcontext__attach:hover:not(:disabled) {
+  border-color: var(--line-control);
+  color: var(--text-primary);
+}
+
+.sqcontext__attach:disabled {
+  border-color: var(--border-subtle);
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.wiz.wiz--swarm-setup .sqcontext__item {
+  min-height: 38px;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+.wiz.wiz--swarm-setup .sqcontext__value {
+  color: var(--text-secondary);
+  font-size: var(--t-micro);
+}
+
+.wiz.wiz--swarm-setup .sqcontext__remove {
+  width: 24px;
+  height: 24px;
+  color: var(--text-tertiary);
+}
+
+.wiz.wiz--swarm-setup .sqcontext__remove:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* --- the floor -----------------------------------------------------------
+   A hint where you are, the way out, and the one filled thing on the page. */
+
+.wiz.wiz--swarm-setup .sqwiz__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-4) clamp(var(--s-4), 3vw, var(--s-6));
+  border-top: 1px solid var(--border-subtle);
+  background: transparent;
+}
+
+.wiz.wiz--swarm-setup .sqwiz__foot-note {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.wiz.wiz--swarm-setup .sqwiz__foot-hint {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wiz.wiz--swarm-setup .sqwiz__foot-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.wiz.wiz--swarm-setup .sqwiz__cancel-btn {
+  min-height: 36px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--t-label);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+
+.wiz.wiz--swarm-setup .sqwiz__cancel-btn:hover:not(:disabled) {
+  border-color: var(--line-control);
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* Ink and ground swapped, which reads as "the button" in both themes without
+   spending a hue to say it. */
+.wiz.wiz--swarm-setup .sqwiz__launch-btn {
+  min-height: 36px;
+  padding: 0 var(--s-5);
+  border: 1px solid var(--text-primary);
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
+  color: var(--bg-app);
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background var(--dur-1) var(--ease);
+}
+
+.wiz.wiz--swarm-setup .sqwiz__launch-btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text-primary) 86%, var(--bg-app));
+  color: var(--bg-app);
+}
+
+/* Disabled is a state, not a dimmed copy: opacity would drag the label below
+   readable contrast and leave the fill faintly visible under it. */
+.wiz.wiz--swarm-setup .sqwiz__launch-btn:disabled {
+  border-color: var(--border-subtle);
+  background: var(--bg-raised);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.wiz.wiz--swarm-setup .sqwiz__cancel-btn:disabled {
+  border-color: var(--border-subtle);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.wiz.wiz--swarm-setup :is(button, input, summary, textarea):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@container (max-width: 560px) {
+  .wiz.wiz--swarm-setup .sqsizes { grid-template-columns: 1fr; }
+  .wiz.wiz--swarm-setup .sqpermission__options { grid-template-columns: 1fr; }
+  .wiz.wiz--swarm-setup .sqwiz__foot { flex-wrap: wrap; }
+  .wiz.wiz--swarm-setup .sqwiz__foot-note { flex-basis: 100%; }
+  .wiz.wiz--swarm-setup .sqwiz__foot-actions { margin-left: auto; }
+}
+
+@media (max-width: 600px) {
+  .workspace-setup--check { margin-block: var(--s-3); }
+  .workspace-setup__header, .workspace-setup__fields, .workspace-setup__footer { padding: var(--s-4); }
+  .workspace-setup__note { margin: 0 var(--s-4) var(--s-4); }
+  .workspace-setup__folder { padding: var(--s-3); }
+}

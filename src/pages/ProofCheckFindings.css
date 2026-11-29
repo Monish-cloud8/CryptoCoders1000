@@ -1,0 +1,553 @@
+/* ProofCheck findings review. Scoped to the findings tab so other report
+   surfaces retain their existing styles. Depth comes from spacing, type and
+   one border per level; state colors are used only for actual risk/status. */
+
+.pcheck__findings {
+  gap: 18px;
+}
+
+.pcheck__findings .pcheck2__findings-intro {
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pcheck__findings .pcheck2__findings-kicker {
+  font-weight: 500;
+  letter-spacing: 0.105em;
+}
+
+.pcheck__findings .pcheck2__findings-intro h3 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.pcheck__findings .pcheck2__findings-intro p {
+  font-size: 0.8125rem;
+}
+
+.pcheck__findings .pcheck2__findings-totals {
+  display: flex;
+  align-items: baseline;
+  justify-content: end;
+  flex-wrap: wrap;
+  column-gap: 7px;
+  row-gap: 6px;
+  padding-left: 22px;
+}
+
+.pcheck__findings .pcheck2__findings-totals strong {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.pcheck__findings .pcheck2__findings-totals small {
+  flex-basis: 100%;
+  justify-content: end;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.6875rem;
+}
+
+.pcheck__findings .pcheck2__filters {
+  gap: 12px;
+  padding-bottom: 2px;
+}
+
+.pcheck__findings .pcheck__chips {
+  gap: 6px;
+}
+
+.pcheck__findings .pcheck__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 33px;
+  padding: 6px 10px;
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.pcheck__findings .pcheck__chip[data-active="true"] {
+  color: var(--text-primary);
+  background: var(--surface-active);
+  border-color: var(--line-control);
+}
+
+.pcheck__findings .pcheck__chip:focus-visible,
+.pcheck__findings button:focus-visible,
+.pcheck__findings input:focus-visible,
+.pcheck__findings summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.pcheck2__chip-count {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--bg-raised);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.pcheck__chip[data-active="true"] .pcheck2__chip-count {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+}
+
+.pcheck__findings .pcheck__issues {
+  gap: 10px;
+}
+
+.pcheck__findings .pcheck2__issue {
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.pcheck__findings .pcheck2__issue:hover {
+  border-color: var(--line-control);
+}
+
+.pcheck__findings .pcheck2__issue[data-open="true"] {
+  border-color: var(--border-strong);
+}
+
+.pcheck__findings .pcheck2__issue .pcheck__issue-row {
+  min-height: 74px;
+  gap: 12px;
+  padding: 8px 14px 8px 18px;
+}
+
+.pcheck__findings .pcheck__issue-row > input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.pcheck__findings .pcheck__issue-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 30px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 4px 0;
+}
+
+.pcheck__findings .pcheck__issue-open:hover .pcheck__issue-title {
+  color: var(--text-primary);
+}
+
+.pcheck__findings .pcheck__issue .pcheck__status--flat {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 69px;
+  padding: 6px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg-raised);
+  font-size: 0.6875rem;
+  font-weight: 650 !important;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.pcheck__findings .pcheck2__issue .pcheck__status--flat[data-tone="bad"] {
+  border-color: var(--error-line);
+  background: var(--error-soft);
+  color: var(--bad-text);
+}
+
+.pcheck__findings .pcheck2__issue .pcheck__status--flat[data-tone="warn"] {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+
+.pcheck__findings .pcheck2__row-main {
+  gap: 5px;
+}
+
+.pcheck__findings .pcheck2__row-top .pcheck__issue-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.pcheck__findings .pcheck2__row-bottom {
+  gap: 7px 16px;
+}
+
+.pcheck__findings .pcheck2__row-bottom .pcheck__issue-page {
+  max-width: min(100%, 580px);
+  font-size: 0.6875rem;
+}
+
+.pcheck__findings .pcheck2__row-status {
+  font-size: 0.6875rem;
+  font-weight: 400 !important;
+}
+
+.pcheck2__row-toggle {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.pcheck2__issue[data-open="true"] .pcheck2__row-toggle,
+.pcheck__issue-open:hover .pcheck2__row-toggle {
+  border-color: var(--border-strong);
+  background: var(--bg-raised);
+}
+
+.pcheck2__issue[data-open="true"] .pcheck2__row-toggle svg {
+  transform: rotate(90deg);
+}
+
+.pcheck__findings .pcheck2__detail {
+  gap: 16px;
+  padding: 18px 22px 22px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.pcheck__findings .pcheck2__overview {
+  grid-template-columns: minmax(0, .65fr) minmax(0, .95fr) minmax(0, 1.65fr) minmax(0, 1.15fr);
+  gap: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--bg-raised);
+}
+
+.pcheck__findings .pcheck2__overview .pcheck2__finding-summary-cell {
+  align-content: start;
+  gap: 7px;
+  padding: 14px 15px;
+  background: transparent;
+}
+
+.pcheck__findings .pcheck2__overview .pcheck2__finding-summary-cell + .pcheck2__finding-summary-cell {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.pcheck__findings .pcheck2__finding-summary-cell > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.625rem;
+  font-weight: 550;
+  letter-spacing: .09em;
+}
+
+.pcheck__findings .pcheck2__finding-summary-cell > span svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.pcheck__findings .pcheck2__finding-summary-cell > strong {
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.pcheck__findings .pcheck2__finding-summary-cell code {
+  display: block;
+  max-width: 100%;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pcheck__findings .pcheck2__overview small {
+  font-size: 0.625rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pcheck2__analysis {
+  display: grid;
+  gap: 10px;
+}
+
+.pcheck__findings .pcheck2__finding-explanation,
+.pcheck__findings .pcheck2__finding-next,
+.pcheck__findings .pcheck2__finding-limitation {
+  gap: 7px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-raised);
+}
+
+.pcheck__findings .pcheck2__finding-explanation {
+  border-left-color: var(--text-secondary);
+}
+
+.pcheck__findings .pcheck2__finding-limitation[data-tone="warn"] {
+  border-color: var(--border-subtle);
+  border-left-color: var(--warn);
+  background: var(--bg-raised);
+}
+
+.pcheck__findings .pcheck2__finding-limitation[data-tone="ok"] {
+  border-color: var(--border-subtle);
+  border-left-color: var(--ok);
+  background: var(--bg-raised);
+}
+
+.pcheck__findings .pcheck2__step h4,
+.pcheck__findings .pcheck2__finding-limitation strong {
+  gap: 9px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pcheck__findings .pcheck2__finding-explanation h4 svg,
+.pcheck__findings .pcheck2__finding-next h4 svg,
+.pcheck__findings .pcheck2__finding-limitation strong svg {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.pcheck__findings .pcheck2__finding-limitation[data-tone="warn"] strong svg {
+  color: var(--warn-text);
+}
+
+.pcheck__findings .pcheck2__finding-explanation p,
+.pcheck__findings .pcheck2__finding-limitation p,
+.pcheck__findings .pcheck2__finding-next > p:not(.pcheck2__refs) {
+  padding-left: 24px;
+  max-width: 85ch;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.pcheck__findings .pcheck2__finding-next .pcheck2__refs {
+  gap: 6px;
+  padding-left: 24px;
+  margin-top: 7px;
+}
+
+.pcheck__findings .pcheck2__refs span {
+  padding: 3px 7px;
+  border-color: var(--border-strong);
+  border-radius: 5px;
+  color: var(--text-secondary);
+}
+
+.pcheck__findings .pcheck2__technical {
+  overflow: hidden;
+  border-color: var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-surface);
+}
+
+.pcheck__findings .pcheck2__technical summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 15px;
+  list-style: none;
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.pcheck__findings .pcheck2__technical summary::-webkit-details-marker { display: none; }
+.pcheck__findings .pcheck2__technical summary::marker { content: ""; }
+
+.pcheck__findings .pcheck2__technical summary > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pcheck__findings .pcheck2__technical summary svg { flex-shrink: 0; color: var(--text-secondary); }
+.pcheck__findings .pcheck2__technical[open] summary > svg { transform: rotate(90deg); }
+.pcheck__findings .pcheck2__technical[open] summary { border-bottom: 1px solid var(--border-subtle); }
+.pcheck__findings .pcheck2__technical summary:hover { background: var(--surface-hover); }
+.pcheck__findings .pcheck2__technical > p { padding: 12px 15px; line-height: 1.65; }
+
+.pcheck2__evidence-count {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.pcheck__findings .pcheck2__technical .pcheck__evidence {
+  margin: 10px 14px;
+  border-color: var(--border-strong);
+  background: var(--bg-raised);
+}
+
+.pcheck__findings .pcheck2__fix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 18px;
+  border-color: var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-raised);
+}
+
+.pcheck__findings .pcheck2__fix[data-open="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pcheck__findings .pcheck2__fix-head {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pcheck__findings .pcheck2__fix-head h4 svg { color: var(--text-primary); }
+
+.pcheck__findings .pcheck2__fix-cta-row { justify-content: flex-end; gap: 9px; }
+
+.pcheck__findings .pcheck2__fix-cta-row .pane-btn--accent {
+  min-height: 35px;
+  padding-inline: 13px;
+  border-radius: 6px;
+}
+
+.pcheck__findings .pcheck2__fix-path--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  max-width: 240px;
+  min-width: 0;
+  flex: 0 1 auto;
+  padding: 9px 10px;
+  border-color: var(--border-strong);
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.pcheck__findings .pcheck2__fix-path--inline svg { flex-shrink: 0; }
+
+.pcheck__findings .pcheck2__triage {
+  gap: 12px 16px;
+  padding: 16px 2px 0;
+  border-color: var(--border-subtle);
+}
+
+.pcheck__findings .pcheck2__triage-label {
+  gap: 8px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: .09em;
+}
+
+.pcheck2__decision-current {
+  padding-left: 8px;
+  border-left: 1px solid var(--border-strong);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+.pcheck__findings .pcheck2__triage-btns { gap: 6px; }
+
+.pcheck__findings .pcheck2__triage-btn {
+  min-height: 32px;
+  padding: 6px 11px;
+  border-color: var(--border-strong);
+  border-radius: 7px;
+  background: var(--bg-surface);
+  font-size: 0.75rem;
+}
+
+.pcheck__findings .pcheck2__triage-btn[data-active="true"] {
+  border-color: var(--line-control);
+  background: var(--surface-active);
+}
+
+@media (max-width: 980px) {
+  .pcheck__findings .pcheck2__overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pcheck__findings .pcheck2__overview .pcheck2__finding-summary-cell:nth-child(3) {
+    border-left: 0;
+  }
+
+  .pcheck__findings .pcheck2__overview .pcheck2__finding-summary-cell:nth-child(n+3) {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .pcheck__findings .pcheck2__fix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pcheck__findings .pcheck2__fix-cta-row { justify-content: flex-start; }
+}
+
+@media (max-width: 620px) {
+  .pcheck__findings .pcheck2__findings-intro { gap: 12px; }
+  .pcheck__findings .pcheck2__findings-totals { justify-content: flex-start; padding: 10px 0 0; border: 0; }
+  .pcheck__findings .pcheck2__findings-totals small { justify-content: flex-start; }
+  .pcheck__findings .pcheck2__issue .pcheck__issue-row { padding-inline: 12px; gap: 8px; }
+  .pcheck__findings .pcheck__issue-open { grid-template-columns: auto minmax(0, 1fr) 24px; gap: 8px; }
+  .pcheck__findings .pcheck__issue .pcheck__status--flat { min-width: 54px; padding-inline: 5px; font-size: 0.625rem; }
+  .pcheck__findings .pcheck2__row-bottom { gap: 4px 9px; }
+  .pcheck__findings .pcheck2__detail { padding: 14px 12px; gap: 12px; }
+  .pcheck__findings .pcheck2__overview { grid-template-columns: minmax(0, 1fr); }
+  .pcheck__findings .pcheck2__overview .pcheck2__finding-summary-cell { border-left: 0 !important; border-top: 1px solid var(--border-subtle); }
+  .pcheck__findings .pcheck2__overview .pcheck2__finding-summary-cell:first-child { border-top: 0; }
+  .pcheck__findings .pcheck2__finding-explanation,
+  .pcheck__findings .pcheck2__finding-limitation,
+  .pcheck__findings .pcheck2__finding-next { padding: 12px; }
+  .pcheck__findings .pcheck2__finding-explanation p,
+  .pcheck__findings .pcheck2__finding-limitation p,
+  .pcheck__findings .pcheck2__finding-next > p:not(.pcheck2__refs) { padding-left: 0; }
+  .pcheck__findings .pcheck2__finding-next .pcheck2__refs { padding-left: 0; }
+  .pcheck__findings .pcheck2__fix { padding: 13px; }
+  .pcheck__findings .pcheck2__fix-cta-row .pane-btn--accent { width: 100%; justify-content: center; }
+  .pcheck__findings .pcheck2__fix-path--inline { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcheck__findings .pcheck2__issue,
+  .pcheck2__row-toggle {
+    transition: none;
+  }
+}

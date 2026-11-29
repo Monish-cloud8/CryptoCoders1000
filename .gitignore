@@ -1,0 +1,114 @@
+# Environment and secret material. Keep templates, never real values.
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.sample
+
+# Logs and temporary output
+logs/
+**/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.temp
+*.bak
+*~
+
+# Dependencies and package-manager state
+node_modules/
+**/node_modules/
+.npm/
+.yarn/
+.pnp.*
+
+# Frontend, Rust, Tauri, and other generated build output
+dist/
+**/dist/
+dist-ssr
+build/
+**/build/
+release/
+**/release/
+out/
+**/out/
+target/
+**/target/
+.tauri/
+**/.vite/
+**/.cache/
+**/.turbo/
+coverage/
+graphify-out/
+**/coverage/
+**/.wrangler/
+*.local
+
+# Tauri updater signing material and certificates are never source-controlled.
+*.key
+*.key.pub
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+**/src-tauri/gen/schemas/
+
+# Generated desktop installers and bundles
+*.app
+*.dmg
+*.msi
+*.exe
+*.deb
+*.rpm
+*.AppImage
+*.nsis.zip
+
+# Local databases and SQLite state
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Local credentials/configuration that may contain tokens.
+.cargo/credentials
+.cargo/credentials.toml
+.npmrc
+.yarnrc
+.yarnrc.yml
+
+# Local agent/runtime/browser state
+.agents/
+.playwright-mcp/
+.proofstack/
+.claude/
+
+# Local review screenshots and agent task metadata
+agent-memory-desktop.png
+agent-tool-row-check.png
+CLAUDE.md
+skills-lock.json
+skills_implementation_plan.md
+skills_task.md
+
+# Scratch git worktrees used by parallel agent lanes. They are checkouts of
+# this same repository, so committing them would nest the repo inside itself.
+.claude/worktrees/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';import {testCheckout,summarizeCanary} from './canary.mjs';
+const row=(branch,fault=false)=>({identity:'synthetic',branch,...testCheckout(branch==='treatment',fault),ms:1});
+test('actual checkout fixture tests expose coupon double-discount only in the faulty treatment',()=>{assert.equal(testCheckout(false,true).failures.length,0);assert.equal(testCheckout(true,false).failures.length,0);assert.deepEqual(testCheckout(true,true).failures,[{fixture:'coupon order',expected:4000,actual:3000},{fixture:'small order',expected:249,actual:199}]);});
+test('rollback only with observed treatment failure and healthy control',()=>{const s=summarizeCanary([row('control',true),row('treatment',true)]);assert.equal(s.verdict,'rollback');assert.equal(s.failedChecks,2);assert.equal(s.checks,8);});
+test('no exposure is not a pass; incomplete SDK coverage holds',()=>{assert.equal(summarizeCanary([row('control')]).verdict,'no-exposure');assert.equal(summarizeCanary([row('treatment')]).verdict,'hold');assert.equal(summarizeCanary([row('control'),{branch:'error',checks:0,failures:[],ms:0,identity:'x'}]).verdict,'hold');});
+test('healthy samples permit review, never automatic expansion',()=>assert.equal(summarizeCanary([row('control'),row('treatment')]).verdict,'review'));

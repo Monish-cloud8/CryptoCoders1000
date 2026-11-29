@@ -1,0 +1,1025 @@
+.sworld {
+  --world-glass: rgba(23, 28, 31, 0.76);
+  --world-glass-strong: rgba(24, 29, 31, 0.9);
+  --world-line: rgba(255, 255, 255, 0.12);
+  --world-line-strong: rgba(255, 255, 255, 0.2);
+  --world-copy: #eef4ff;
+  --world-muted: #a9b6c9;
+  --world-working: #68d391;
+  --world-idle: #77a7dc;
+  --world-blocked: #f0bd63;
+  --world-done: #78d7a3;
+  --world-failed: #ef7f86;
+  --world-starting: #8aa8ff;
+  --world-stopped: #8793a5;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  overflow: hidden;
+  color: var(--world-copy);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 238, 208, 0.32), transparent 44%),
+    #d6c8b7;
+  isolation: isolate;
+}
+
+.sworld__scene-shell {
+  position: absolute;
+  inset: 0;
+}
+
+.sworld__scene-shell > canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+.sworld__topbar {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(120px, 1fr);
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.sworld__project,
+.sworld__summary,
+.sworld__mouse-button,
+.sworld__roster,
+.sworld__conversation,
+.sworld__controls-hint,
+.sworld__render-fallback,
+.sworld__loading,
+.sworld__limit-note {
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+.sworld__project {
+  justify-self: start;
+  min-width: 0;
+  max-width: min(460px, 42vw);
+  padding: 9px 12px;
+  border: 1px solid var(--world-line);
+  border-radius: 12px;
+  background: var(--world-glass);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+
+.sworld__project span,
+.sworld__eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #92a6c0;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sworld__project strong {
+  display: block;
+  overflow: hidden;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--world-line);
+  border-radius: 999px;
+  background: rgba(28, 32, 32, 0.68);
+}
+
+.sworld__summary span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: #c6d2e3;
+  font-family: var(--mono);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.sworld__summary span:first-child {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sworld__mouse-button {
+  justify-self: end;
+  pointer-events: auto;
+  padding: 8px 11px;
+  border: 1px solid var(--world-line-strong);
+  border-radius: 10px;
+  color: #e9f1ff;
+  background: var(--world-glass);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sworld__mouse-button:hover:not(:disabled),
+.sworld__mouse-button[aria-pressed="true"] {
+  border-color: rgba(127, 181, 239, 0.62);
+  background: rgba(41, 76, 112, 0.82);
+}
+
+.sworld__mouse-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sworld__roster {
+  position: absolute;
+  top: 76px;
+  bottom: 56px;
+  left: 16px;
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  width: 206px;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--world-line);
+  border-radius: 14px;
+  background: rgba(27, 31, 31, 0.72);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+}
+
+.sworld__roster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 11px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sworld__roster-head strong {
+  color: #f5f8ff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sworld__roster-head span {
+  color: #8190a6;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.sworld__roster-list {
+  min-height: 0;
+  padding: 5px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sworld__roster-agent {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 7px 6px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #dbe5f5;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sworld__roster-agent:hover,
+.sworld__roster-agent[data-selected="true"] {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.sworld__roster-agent[data-selected="true"] {
+  box-shadow: inset 2px 0 0 #7cb7ef;
+}
+
+.sworld__roster-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--world-stopped);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.03);
+}
+
+.sworld__roster-dot[data-state="working"] { background: var(--world-working); }
+.sworld__roster-dot[data-state="idle"] { background: var(--world-idle); }
+.sworld__roster-dot[data-state="blocked"] { background: var(--world-blocked); }
+.sworld__roster-dot[data-state="done"] { background: var(--world-done); }
+.sworld__roster-dot[data-state="failed"] { background: var(--world-failed); }
+.sworld__roster-dot[data-state="starting"] { background: var(--world-starting); }
+
+.sworld__roster-copy {
+  min-width: 0;
+}
+
+.sworld__roster-copy strong,
+.sworld__roster-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__roster-copy strong {
+  color: #eef4ff;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.sworld__roster-copy span {
+  margin-top: 1px;
+  color: #8897ab;
+  font-size: 9px;
+}
+
+.sworld__roster-state {
+  color: #9ba9bb;
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.sworld-label {
+  position: relative;
+  display: block;
+  width: 132px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  color: #edf4ff;
+  background: rgba(24, 29, 30, 0.9);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  text-align: left;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+
+.sworld-label:hover,
+.sworld-label[data-selected="true"] {
+  border-color: rgba(124, 183, 239, 0.72);
+  background: rgba(33, 42, 43, 0.96);
+}
+
+.sworld-label__leader {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(rgba(172, 207, 239, 0.72), transparent);
+  pointer-events: none;
+}
+
+.sworld-label__leader::after {
+  position: absolute;
+  top: 24px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(172, 207, 239, 0.72);
+  border-radius: 50%;
+  background: rgba(11, 18, 30, 0.94);
+  content: "";
+}
+
+.sworld-label__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sworld-label__head strong {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld-label__state {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 999px;
+  color: #aeb9c8;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--mono);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sworld-label__state[data-state="working"] { color: var(--world-working); }
+.sworld-label__state[data-state="idle"] { color: #9bc3ec; }
+.sworld-label__state[data-state="blocked"] { color: var(--world-blocked); }
+.sworld-label__state[data-state="done"] { color: var(--world-done); }
+.sworld-label__state[data-state="failed"] { color: var(--world-failed); }
+.sworld-label__state[data-state="starting"] { color: #a8baff; }
+
+.sworld-label__role,
+.sworld-label__status,
+.sworld-label__message {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld-label__role {
+  margin-top: 2px;
+  color: #c4ced0;
+  font-size: 8px;
+}
+
+.sworld-label__status {
+  margin-top: 2px;
+  color: #d9e3f0;
+  font-size: 8px;
+}
+
+.sworld-label__message {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8190a6;
+  font-family: var(--mono);
+  font-size: 7px;
+}
+
+.sworld-wall-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 620px;
+  padding: 34px 42px;
+  color: #f9f0df;
+  text-align: center;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.38);
+}
+
+.sworld-wall-display span,
+.sworld-wall-display small {
+  color: #d7b674;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.sworld-wall-display strong {
+  display: block;
+  max-width: 560px;
+  margin: 13px 0 10px;
+  overflow: hidden;
+  font-size: 38px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__conversation {
+  position: absolute;
+  top: auto;
+  right: 16px;
+  bottom: 56px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, 36vw);
+  height: min(440px, calc(100% - 72px));
+  min-width: 300px;
+  min-height: 280px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  overflow: hidden;
+  resize: both;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-surface, #15181d);
+  box-shadow: var(--shadow-2, 0 12px 28px rgba(0, 0, 0, 0.3));
+}
+
+.sworld__conversation::before {
+  display: none;
+}
+
+.sworld__conversation::after {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 12px;
+  height: 12px;
+  border-right: 1px solid var(--text-dim, #6f7a86);
+  border-bottom: 1px solid var(--text-dim, #6f7a86);
+  border-radius: 0 0 4px;
+  opacity: 0.45;
+  pointer-events: none;
+  content: "";
+}
+
+.sworld__conversation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+  padding: 9px 10px 9px 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface, #15181d);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.sworld__conversation-head:active {
+  cursor: grabbing;
+}
+
+.sworld__conversation-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.sworld__conversation-presence {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-tertiary-mark, #6f7884);
+}
+
+.sworld__conversation-presence[data-state="working"] {
+  background: var(--ok, #62c892);
+}
+
+.sworld__conversation-copy {
+  min-width: 0;
+}
+
+.sworld__conversation-title-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.sworld__conversation-title-row strong {
+  overflow: hidden;
+  color: var(--text-primary, #f5f7fa);
+  font-family: var(--mono);
+  font-size: var(--t-label, 12px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__conversation-copy small {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--text-dim, #818b97);
+  font-size: var(--t-micro, 9px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-dim, #818b97);
+  background: transparent;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.sworld__close:hover {
+  color: var(--text-primary, #f5f7fa);
+  background: var(--surface-hover, rgba(255, 255, 255, 0.06));
+}
+
+.sworld__messages {
+  display: flex;
+  flex: 1 1 auto;
+  max-height: none;
+  flex-direction: column;
+  min-height: 0;
+  gap: 7px;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(121, 132, 145, 0.28) transparent;
+  scrollbar-width: thin;
+}
+
+.sworld__messages-empty {
+  width: min(240px, 90%);
+  margin: auto;
+  padding: 8px 0;
+  color: var(--text-dim, #818b97);
+  text-align: center;
+}
+
+.sworld__messages-empty strong {
+  display: block;
+  color: var(--text-secondary, #b6bec8);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.sworld__messages-empty p {
+  margin: 4px 0 0;
+  color: var(--text-dim, #818b97);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.sworld__message {
+  max-width: 88%;
+  padding: 8px 9px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  background: var(--bg-raised, rgba(255, 255, 255, 0.04));
+}
+
+.sworld__message[data-user="true"] {
+  align-self: flex-end;
+  border-color: color-mix(in srgb, var(--accent, #5aa2e6) 28%, var(--border-subtle, rgba(255, 255, 255, 0.08)));
+  background: color-mix(in srgb, var(--accent, #5aa2e6) 11%, var(--bg-raised, #20242a));
+}
+
+.sworld__message[data-agent="true"] {
+  align-self: flex-start;
+}
+
+.sworld__message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sworld__message-meta strong {
+  overflow: hidden;
+  color: var(--text-secondary, #b6bec8);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__message-meta time,
+.sworld__delivery {
+  color: var(--text-dim, #818b97);
+  font-family: var(--mono);
+  font-size: 7px;
+}
+
+.sworld__message-subject {
+  display: block;
+  margin-top: 5px;
+  color: #9fb2c9;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.sworld__message p {
+  margin: 5px 0 0;
+  color: var(--text-primary, #edf1f5);
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.sworld__delivery {
+  display: block;
+  margin-top: 5px;
+  text-align: right;
+}
+
+.sworld__conversation-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface, #15181d);
+}
+
+.sworld__action {
+  appearance: none;
+  display: inline-flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 7px;
+  color: var(--text-secondary, #b6bec8);
+  background: var(--bg-raised, rgba(255, 255, 255, 0.04));
+  font-size: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.sworld__action:hover {
+  color: var(--text-primary, #f5f7fa);
+  background: var(--surface-hover, rgba(255, 255, 255, 0.07));
+}
+
+.sworld__action--terminal {
+  flex: 1.2 1 0;
+  border-color: color-mix(in srgb, var(--accent, #5aa2e6) 42%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  color: var(--text-primary, #f5f7fa);
+  background: color-mix(in srgb, var(--accent, #5aa2e6) 12%, var(--bg-raised, #20242a));
+  font-weight: 600;
+}
+
+.sworld__action--terminal:hover {
+  border-color: color-mix(in srgb, var(--accent, #5aa2e6) 58%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  background: color-mix(in srgb, var(--accent, #5aa2e6) 18%, var(--bg-raised, #20242a));
+}
+
+.sworld__composer {
+  padding: 9px 10px 10px;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface, #15181d);
+}
+
+.sworld__composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.sworld__composer-head label {
+  overflow: hidden;
+  color: var(--text-dim, #818b97);
+  font-size: 9px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sworld__composer-box {
+  position: relative;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  background: var(--bg-app, #0f1115);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.sworld__composer-box:focus-within {
+  border-color: var(--accent, #5aa2e6);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #5aa2e6) 28%, transparent);
+}
+
+.sworld__composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  max-height: 88px;
+  resize: none;
+  padding: 9px 43px 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  color: var(--text-primary, #edf1f5);
+  background: transparent;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.sworld__composer textarea::placeholder {
+  color: var(--text-dim, #75808c);
+}
+
+.sworld__composer textarea:disabled {
+  opacity: 0.56;
+}
+
+.sworld__send-button {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent, #5aa2e6) 50%, var(--border-subtle, rgba(255, 255, 255, 0.1)));
+  border-radius: 7px;
+  color: var(--text-primary, #fff);
+  background: color-mix(in srgb, var(--accent, #5aa2e6) 72%, var(--bg-raised, #20242a));
+  cursor: pointer;
+  transition: background 120ms ease, opacity 120ms ease;
+}
+
+.sworld__send-button:not(:disabled):hover {
+  background: var(--accent, #5aa2e6);
+}
+
+.sworld__send-button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.sworld__composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.sworld__composer-foot span {
+  color: var(--text-dim, #75808c);
+  font-size: 7px;
+  line-height: 1.35;
+}
+
+.sworld__composer-foot .sworld__composer-error {
+  color: #ef9a9a;
+}
+
+.sworld__render-fallback button {
+  padding: 6px 10px;
+  border: 1px solid rgba(117, 183, 240, 0.44);
+  border-radius: 8px;
+  color: #f3f8ff;
+  background: rgba(45, 101, 150, 0.62);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sworld__controls-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 236px;
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 268px);
+  margin: 0 auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  color: #8f9eb1;
+  background: rgba(9, 16, 27, 0.68);
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.sworld__controls-hint span {
+  white-space: nowrap;
+}
+
+.sworld__controls-hint kbd {
+  padding: 1px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  color: #cbd7e7;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.sworld__loading,
+.sworld__render-fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 70;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--world-line);
+  border-radius: 14px;
+  background: rgba(9, 16, 27, 0.88);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+}
+
+.sworld__loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  color: #b7c5d7;
+  font-size: 11px;
+}
+
+.sworld__loading-orbit {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #79b7ed;
+  border-radius: 50%;
+  animation: sworld-spin 800ms linear infinite;
+}
+
+@keyframes sworld-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sworld__render-fallback {
+  width: min(420px, calc(100% - 64px));
+  padding: 18px;
+  text-align: center;
+}
+
+.sworld__render-fallback strong {
+  display: block;
+  color: #fff;
+  font-size: 14px;
+}
+
+.sworld__render-fallback p {
+  margin: 7px 0 12px;
+  color: #9aaabd;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.sworld__limit-note {
+  position: absolute;
+  right: 16px;
+  bottom: 58px;
+  z-index: 95;
+  padding: 6px 9px;
+  border: 1px solid rgba(240, 189, 99, 0.28);
+  border-radius: 8px;
+  color: #e5c17e;
+  background: rgba(44, 34, 18, 0.82);
+  font-size: 9px;
+}
+
+.sworld--empty {
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+.sworld__empty-card {
+  width: min(460px, 100%);
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(18, 28, 44, 0.8);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.24);
+  text-align: center;
+}
+
+.sworld__empty-card strong {
+  display: block;
+  color: #fff;
+  font-size: 17px;
+}
+
+.sworld__empty-card p {
+  margin: 8px 0 0;
+  color: #97a6ba;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sworld button:focus-visible,
+.sworld textarea:focus-visible {
+  outline: 2px solid #83bdf0;
+  outline-offset: 2px;
+}
+
+@media (max-width: 980px) {
+  .sworld__topbar {
+    grid-template-columns: minmax(160px, 1fr) auto;
+  }
+
+  .sworld__summary {
+    display: none;
+  }
+
+  .sworld__roster {
+    width: 190px;
+  }
+
+  .sworld__conversation {
+    width: min(330px, 41vw);
+    min-width: 280px;
+  }
+
+  .sworld__controls-hint {
+    left: 216px;
+    max-width: calc(100% - 248px);
+  }
+
+  .sworld__controls-hint span:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .sworld__project {
+    max-width: calc(100vw - 170px);
+  }
+
+  .sworld__roster {
+    top: 72px;
+    right: 12px;
+    bottom: auto;
+    left: 12px;
+    width: auto;
+    max-height: 102px;
+  }
+
+  .sworld__roster-list {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .sworld__roster-agent {
+    flex: 0 0 150px;
+  }
+
+  .sworld__conversation {
+    top: auto;
+    right: 12px;
+    bottom: 48px;
+    left: 12px;
+    width: auto;
+    min-width: 0;
+    max-height: 56%;
+    height: auto;
+    resize: none;
+  }
+
+  .sworld__controls-hint {
+    right: 12px;
+    bottom: 10px;
+    left: 12px;
+    max-width: none;
+  }
+
+  .sworld__controls-hint span:nth-child(2),
+  .sworld__controls-hint span:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sworld__loading-orbit {
+    animation: none;
+  }
+
+  .sworld *,
+  .sworld *::before,
+  .sworld *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

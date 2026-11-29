@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "kind": "tunnel",
+  "maxEncodedMessageBytes": 393216,
+  "outerAuthentication": {
+    "wireVersion": 1,
+    "payloadExtension": {
+      "tunnelVersion": 2,
+      "lastSequence": 0
+    }
+  },
+  "clientToRelay": {
+    "fields": ["version", "kind", "phase", "id", "epoch", "body"],
+    "phases": ["client_hello", "client_auth", "request", "stream"],
+    "clientIdAllowed": false
+  },
+  "relayToDesktop": {
+    "fields": ["version", "kind", "phase", "id", "epoch", "clientId", "body"],
+    "phases": ["client_hello", "client_auth", "request", "stream"]
+  },
+  "desktopToRelay": {
+    "fields": ["version", "kind", "phase", "id", "epoch", "clientId", "body"],
+    "phases": ["server_hello", "server_auth", "response", "event"]
+  },
+  "relayToClient": {
+    "fields": ["version", "kind", "phase", "id", "epoch", "body"],
+    "phases": ["server_hello", "server_auth", "response", "event"],
+    "clientIdIncluded": false
+  },
+  "relayError": {
+    "kind": "tunnel_error",
+    "fields": ["version", "kind", "id", "epoch", "error", "retryable"]
+  },
+  "desktopControl": {
+    "kind": "tunnel_control",
+    "action": "revoke_client",
+    "fields": ["version", "kind", "action", "id", "clientId"]
+  },
+  "desktopControlResult": {
+    "kind": "tunnel_control_result",
+    "action": "revoke_client",
+    "fields": ["version", "kind", "action", "id", "clientId", "ok"]
+  },
+  "resetClose": {
+    "code": 1012,
+    "reason": "tunnel_reset",
+    "retryable": true
+  },
+  "security": {
+    "bodyOpaque": true,
+    "unknownTopLevelFieldsRejected": true,
+    "secureBootstrapCredentialTopLevelAllowed": false,
+    "durableDeviceCredentialTopLevelAllowed": false
+  }
+}

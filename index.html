@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Both themes are real, so the browser is told both are supported. Which
+         one is live is set on <html data-theme> before first paint by main.tsx. -->
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0F0E14" />
+
+    <!-- The mark. `favicon.svg` is the mono variant: at 16px the four
+         satellites merge into the hub, so that one carries thicker edges and
+         smaller satellites to stay legible. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <title>ProofStack</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

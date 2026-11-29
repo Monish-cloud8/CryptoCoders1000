@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  What ProofStack asks macOS for, and why.
+
+  macOS will not show a permission prompt for a capability the bundle does not
+  declare — it denies the request outright and silently. Without the two keys
+  below, holding the Proof Agent orb produced "access was refused" without any
+  prompt ever appearing, because nothing had been asked: TCC had already said
+  no on the app's behalf.
+
+  Both keys are needed and they are different permissions. The microphone is the
+  audio itself; speech recognition is Apple's transcriber, which is what the
+  webview's Web Speech implementation actually drives. Granting one does not
+  grant the other, and the user is asked about them separately.
+
+  Tauri reads this file in both directions: `tauri build` merges it into the
+  bundle's Info.plist, and `tauri dev` embeds it into the development binary's
+  __TEXT,__info_plist section — which is where TCC looks for a bare executable.
+  So dictation works under `tauri dev` too, rather than only in a packaged app.
+
+  The strings are shown verbatim in the system prompt. They say what the feature
+  is for, because "ProofStack would like to access the microphone" with no
+  reason is the dialog people deny by reflex.
+-->
+<plist version="1.0">
+  <dict>
+    <!--
+      Stated here because Tauri's dev codegen injects only the bundle name and
+      version. Without it the development binary has no identity of its own, so
+      macOS keys the microphone grant to the executable's path and signature and
+      asks again after every rebuild. Same value as `identifier` in
+      tauri.conf.json, so a grant given in dev is the same grant in a packaged
+      build rather than a second one.
+    -->
+    <key>CFBundleIdentifier</key>
+    <string>com.proofstack.desktop</string>
+
+    <key>NSMicrophoneUsageDescription</key>
+    <string>ProofStack uses the microphone when you hold the Proof Agent orb, so you can dictate what to build instead of typing it.</string>
+
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>ProofStack uses speech recognition to turn what you dictate into text in the Proof Agent composer. You review it before anything is sent.</string>
+
+    <!--
+      Computer use and the Simulator workspace ask for Accessibility and
+      Screen Recording through the system privacy APIs
+      (AXIsProcessTrustedWithOptions / CGRequestScreenCaptureAccess). Those
+      prompts are owned by TCC and do not use Info.plist usage strings the way
+      the microphone does. Settings → Computer Use and Settings → iOS
+      Simulator explain why ProofStack needs both grants.
+    -->
+  </dict>
+</plist>

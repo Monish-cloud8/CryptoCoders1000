@@ -1,0 +1,84 @@
+[package]
+name = "proofstack"
+version = "0.1.8"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "proofstack_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# Local-only installed build that serves the frontend from Vite. Release builds
+# never enable this, so shipped copies continue using their bundled assets.
+live-dev = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset", "unstable", "test", "tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+syn = { version = "2", features = ["full"] }
+# Read OpenCode's local SQLite history without shelling out to a user binary.
+rusqlite = { version = "0.32", features = ["bundled"] }
+# Local repository status only. Default features (ssh, https transports) are
+# off: ProofStack never talks to a remote, it only reads `git status`.
+git2 = { version = "0.20", default-features = false }
+# Reads a project's optional `proofstack.toml`. Already vendored transitively
+# by the Tauri build tooling, so this adds no new code to the tree.
+# `preserve_order` so gate commands run in the order the file declares them.
+toml = { version = "0.8", features = ["preserve_order"] }
+portable-pty = "0.9"
+notify = "8"
+libc = "0.2.189"
+# CPU and memory for the status bar's resources cluster. Default features pull
+# in disk, network and component sensors we never read; this is processes only.
+sysinfo = { version = "0.32", default-features = false, features = ["system"] }
+# The outbound calls ProofStack makes on its own: trading an email and a
+# password for a Supabase session, and asking the website whether that
+# account has paid. rustls keeps the platform TLS stacks out of it.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+# OAuth PKCE/state primitives. Direct dependencies keep the security-critical
+# encoding and hashing implementation explicit instead of relying on transitives.
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+sha2 = "0.10"
+rand = "0.9"
+hkdf = "0.12"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+subtle = "2"
+if-addrs = "0.13"
+socket2 = "0.6"
+futures-util = "0.3"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-tungstenite = { version = "0.27", default-features = false, features = ["connect", "handshake", "rustls-tls-native-roots"] }
+uuid = { version = "1", features = ["v4"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { version = "3.7", features = ["OSX_10_15"] }
+core-foundation = "0.10"
+core-graphics = "0.24"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+
+# Smaller, faster release binary: whole-program LTO, one codegen unit, no symbols.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

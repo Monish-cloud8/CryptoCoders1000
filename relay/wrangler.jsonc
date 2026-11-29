@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "proofstack-remote-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-29",
+  "compatibility_flags": ["web_socket_auto_reply_to_close"],
+  "workers_dev": true,
+  "vars": {
+    "SUPABASE_URL": "https://wqikzxjrwugdwghpqfdp.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_rrDXZZInT8TOxrE-Zl1xtQ_0ioiPFhc"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DEVICE_ROOMS",
+        "class_name": "DeviceRoom"
+      }
+    ]
+  },
+  "exports": {
+    "DeviceRoom": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "protocolVersion": 1,
+  "maxMessageBytes": 262144,
+  "maxFrameBytes": 262144,
+  "heartbeatIntervalMs": 25000,
+  "clientLivenessTimeoutMs": 90000,
+  "pendingAuthenticationTimeoutMs": 15000,
+  "close": {
+    "policyViolation": 1008,
+    "tryAgainLater": 1013,
+    "replaced": 4001,
+    "revoked": 4003,
+    "livenessTimeout": 4008
+  },
+  "reason": {
+    "invalidRequest": "invalid_request",
+    "authenticationFailed": "authentication_failed",
+    "malformedPayload": "malformed_payload",
+    "permissionDenied": "permission_denied",
+    "replaced": "replaced",
+    "revoked": "revoked",
+    "backpressure": "backpressure",
+    "heartbeatTimeout": "heartbeat_timeout",
+    "authenticationTimeout": "authentication_timeout"
+  }
+}

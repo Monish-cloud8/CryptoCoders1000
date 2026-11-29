@@ -1,0 +1,161 @@
+.agent-avatar {
+  display: block;
+  overflow: visible;
+}
+
+.agent-personas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.agent-personas__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 8px 12px;
+  border: 1px solid var(--border-default, #303036);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.agent-personas__choice[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  background: var(--bg-hover, #26262c);
+}
+
+.agent-personas__choice:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+.agent-personas__description {
+  min-height: 78px;
+  padding-top: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.agent-personas__description strong { color: var(--text-primary); }
+.agent-personas__description p { margin: 4px 0 0; }
+
+.agent-message-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.agent-message-identity__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.agent-message-identity__topline {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.agent-message-identity__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-message-identity__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--border-strong) 72%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-raised) 86%, transparent);
+  color: var(--text-tertiary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.agent-message-identity__meta {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.agentpg__id h1 { overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .agent-personas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.wside__workspace-btn.wside__workspace-btn--agent {
+  min-height: 40px;
+  padding-right: 28px;
+}
+
+.wside .wside__workspace-btn.wside__workspace-btn--agent[data-selected="true"] {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+/* Portraits remain the same identifiable targets in the compact rail. */
+.wside[data-collapsed="true"]:has(.wside__workspace-btn--agent) {
+  padding-inline: var(--s-1);
+}
+
+.wside[data-collapsed="true"]:has(.wside__workspace-btn--agent) .wside__nav {
+  scrollbar-width: thin;
+}
+
+.wside[data-collapsed="true"] .wside__workspace-btn.wside__workspace-btn--agent {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.wside[data-collapsed="true"] .wside__workspace-btn.wside__workspace-btn--agent[data-selected]::before {
+  content: none;
+}
+
+.wside[data-collapsed="true"] .wside__workspace-btn.wside__workspace-btn--agent .wside__workspace-name {
+  display: flex;
+  justify-content: center;
+}
+
+.wside[data-collapsed="true"] .wside__workspace-btn--agent :is(.wside__workspace-text, .wside__pulse) {
+  display: none;
+}
+
+.agentpg__id .agentpg__mark--portrait {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 0;
+}
+
+.agentpg__id > div {
+  min-width: 0;
+}
+
+.squad-avatar[data-portrait="true"][data-glyph] .squad-avatar__inner {
+  background: transparent;
+  border: 0;
+}

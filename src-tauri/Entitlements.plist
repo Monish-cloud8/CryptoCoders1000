@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Entitlements for signed builds.
+
+  Tauri signs macOS releases with the hardened runtime on by default, and the
+  hardened runtime blocks microphone access unless the binary carries this
+  entitlement — separately from, and in addition to, the usage strings in
+  Info.plist. A build that had the strings but not this would still show the
+  prompt and still fail after the user said yes.
+
+  Microphone access is one entitlement. Keychain Sharing remains so a leftover
+  data-protection item can be imported once, silently. Day-to-day secrets live
+  in an encrypted Application Support vault; the login Keychain is never used.
+  The App Sandbox is *not* enabled: ProofStack's whole job is spawning agent
+  CLIs in the user's own project folder, and a sandbox would take away both
+  the process spawning and the file access that makes the app work at all.
+-->
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <key>com.apple.application-identifier</key>
+    <string>C5L6LJRBL7.com.proofstack.desktop</string>
+    <key>com.apple.developer.team-identifier</key>
+    <string>C5L6LJRBL7</string>
+    <key>keychain-access-groups</key>
+    <array>
+      <string>C5L6LJRBL7.com.proofstack.desktop</string>
+    </array>
+  </dict>
+</plist>
