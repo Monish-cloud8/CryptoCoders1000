@@ -1,0 +1,26 @@
+{
+  "experiments": [
+    {
+      "id": "EXP-001",
+      "flag": "checklist_first",
+      "flagsmith_experiment": 816,
+      "hypothesis": "Showing the checklist before the countdown makes more visitors tick their first item, because the next action is visible without scrolling.",
+      "metric": "checklist_item_checked",
+      "status": "running",
+      "log": [
+        {
+          "at": "2026-11-26",
+          "what": "Flag and experiment created as a dark draft (0% rollout) by the flagsmith-experiment skill."
+        },
+        {
+          "at": "2026-11-26",
+          "what": "Found that Flagsmith applies a draft's split to live traffic; changed the skill so drafts stay at 0% until an approved start."
+        },
+        {
+          "at": "2026-11-26",
+          "what": "Human approved the start in Production. Experiment running, 50/50 split, 100% of visitors enrolled."
+        }
+      ]
+    }
+  ]
+}
