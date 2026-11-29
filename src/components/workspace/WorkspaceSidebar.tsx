@@ -16,6 +16,7 @@ import {
 import { displayWorkspaceName } from "../../workspace/workspaceName";
 
 import type {
+  Plan,
   ProjectRecord,
   RuntimeDetection,
   WorkspaceConfiguration,
@@ -92,6 +93,8 @@ type WorkspaceSidebarProps = {
   onDeleteWorkspace: (configuration: WorkspaceConfiguration) => void;
   onRenameWorkspace: (configuration: WorkspaceConfiguration, name: string) => void;
   onOpenSettings: () => void;
+  /** Opens the account page: who is signed in, on what plan, sign out. */
+  onOpenAccount: () => void;
   activeNav?:
     | "release"
     | "dashboard"
@@ -109,6 +112,7 @@ type WorkspaceSidebarProps = {
   /** Routes to Routines, the scheduled verified runs. */
   onOpenRoutines: () => void;
   onOpenRemoteAccess: () => void;
+  account: { name: string; plan: Plan | null };
 };
 
 type RowProps = {
@@ -288,6 +292,7 @@ export function WorkspaceSidebar({
   onDeleteWorkspace,
   onRenameWorkspace,
   onOpenSettings,
+  onOpenAccount,
   activeNav,
   onOpenDashboard,
   onOpenUpdates,
@@ -296,6 +301,7 @@ export function WorkspaceSidebar({
   onOpenPlugins,
   onOpenRoutines,
   onOpenRemoteAccess,
+  account,
 }: WorkspaceSidebarProps) {
   // Which directories have their workspaces showing. Persisted per launch, so
   // an expanded tree is not a surprise waiting on the user every time the app
@@ -373,6 +379,7 @@ export function WorkspaceSidebar({
       hidden={hidden}
       settingsOpen={settingsOpen}
       onOpenSettings={onOpenSettings}
+      onOpenAccount={onOpenAccount}
       activeNav={activeNav}
       onOpenDashboard={onOpenDashboard}
       onOpenUpdates={onOpenUpdates}
@@ -381,6 +388,7 @@ export function WorkspaceSidebar({
       onOpenPlugins={onOpenPlugins}
       onOpenRoutines={onOpenRoutines}
       onOpenRemoteAccess={onOpenRemoteAccess}
+      account={account}
     >
       {configurations.length > 0 ? (
         collapsed ? (

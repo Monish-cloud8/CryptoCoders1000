@@ -43,6 +43,7 @@ mod proofcheck;
 mod proofstack_mcp;
 mod proofstack_mcp_planner;
 mod release_guard;
+mod flagsmith_lab;
 mod providers;
 mod records;
 mod refine;
@@ -13348,7 +13349,12 @@ async fn start_provider_oauth(
     app: AppHandle,
     provider_id: String,
 ) -> Result<oauth::AuthorizationRequestView, String> {
-    // OAuth discovery and registration use a blocking HTTP client.
+    // `protect_handler` deliberately executes protected commands from an
+    // async Tokio task after verifying the subscription. OAuth discovery uses
+    // reqwest's blocking client (metadata + RFC 7591 registration), so doing
+    // that work directly here can deadlock/stall the async worker before the
+    // browser is ever opened. Keep every blocking part on Tokio's blocking
+    // pool, exactly as the account network commands already do.
     let start_provider_id = provider_id.clone();
     let request =
         tauri::async_runtime::spawn_blocking(move || oauth_session::start(&start_provider_id))
@@ -17097,7 +17103,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(auth::protect_handler(tauri::generate_handler![
             list_projects,
             workspace_warnings,
             auth_session,
@@ -17358,6 +17364,8 @@ pub fn run() {
             proofstack_mcp::proofstack_mcp_request,
             proofstack_mcp::proofstack_mcp_outcomes,
             proofstack_mcp_planner::proofstack_mcp_plan,
+            flagsmith_lab::flagsmith_lab_status,
+            flagsmith_lab::flagsmith_lab_run,
             release_guard::release_guard_status,
             release_guard::release_guard_list,
             release_guard::release_guard_discover,
@@ -17370,9 +17378,10 @@ pub fn run() {
             release_guard::release_guard_approve,
             release_guard::release_guard_reject,
             release_guard::release_guard_history,
-        ])
+        ]))
         .setup(|app| {
             app.manage(file_access::FileGrants::default());
+            flagsmith_lab::initialize(app.handle());
             if let Some(window) = app.get_webview_window("main") {
                 let handle = app.handle().clone();
                 window.on_window_event(move |event| {

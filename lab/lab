@@ -16,21 +16,33 @@ LAB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENVF="$LAB/.env"          # generated secrets (gitignored)
 STATE="$LAB/.state"       # what bootstrap created (gitignored)
 CLIENV="$LAB/flagsmith.env"  # CLI credentials (gitignored, mode 600)
+ADMIN="$LAB/.bootstrap-admin"
 
 say()  { printf '\033[1m▸ %s\033[0m\n' "$*"; }
 die()  { printf '\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 rand() { head -c "${1:-24}" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
-dc()   { docker compose --project-directory "$LAB" -f "$LAB/docker-compose.yml" --env-file "$ENVF" "$@"; }
-# jf <json> <field>: first value of "field" (string or number) from compact JSON.
-jf()   { sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\).*/\1/p" <<<"$1" | head -1; }
+compose() {
+  if docker compose version >/dev/null 2>&1; then
+    docker compose "$@"
+  elif command -v docker-compose >/dev/null; then
+    docker-compose "$@"
+  else
+    die "Docker Compose v2 is unavailable. Install Docker Compose and retry."
+  fi
+}
+dc()   { compose --project-directory "$LAB" -f "$LAB/docker-compose.yml" --env-file "$ENVF" "$@"; }
+# Read one top-level field from an API response.
+field() { jq -er --arg name "$2" '.[$name]' <<<"$1"; }
 
 load() { [ -f "$ENVF" ] && . "$ENVF"; [ -f "$STATE" ] && . "$STATE"; PORT="${LAB_PORT:-8000}"; URL="http://localhost:$PORT"; }
 
 # api <method> <path> [json] : call the Admin API with the admin's session token.
 api() {
   local m="$1" p="$2" body="${3:-}" out code
-  out="$(curl -sS -w '\n%{http_code}' -X "$m" "$URL/api/v1/$p" -H 'Content-Type: application/json' \
-    ${TOKEN:+-H "Authorization: Token $TOKEN"} ${body:+--data "$body"})"
+  local args=(-sS --max-time 20 -w '\n%{http_code}' -X "$m" "$URL/api/v1/$p" -H 'Content-Type: application/json')
+  if [ -n "${TOKEN:-}" ]; then args+=(-H "Authorization: Token $TOKEN"); fi
+  if [ -n "$body" ]; then args+=(--data "$body"); fi
+  out="$(curl "${args[@]}")"
   code="${out##*$'\n'}"; out="${out%$'\n'*}"
   [[ "$code" == 2* ]] || die "$m /api/v1/$p -> HTTP $code: ${out:0:300}"
   printf '%s' "$out"
@@ -38,13 +50,19 @@ api() {
 
 need_docker() {
   command -v docker >/dev/null || die "Docker not found. Install Docker Desktop: https://docs.docker.com/get-docker/"
+  if [ "${PROOFSTACK_LAB:-}" = "1" ]; then
+    case "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" in
+      unix://*) ;;
+      *) die "ProofStack requires a local Docker context using a Unix socket." ;;
+    esac
+  fi
   docker info >/dev/null 2>&1 || die "Docker is installed but not running. Start Docker Desktop and retry."
 }
 
 wait_healthy() {
   say "Waiting for Flagsmith at $URL (first start pulls images and runs migrations; can take a few minutes)"
   for _ in $(seq 1 120); do
-    curl -fsS "$URL/health/liveness/" >/dev/null 2>&1 && { say "Flagsmith is up"; return; }
+    curl -fsS --max-time 2 "$URL/health/liveness/" >/dev/null 2>&1 && { say "Flagsmith is up"; return; }
     sleep 3
   done
   dc logs --tail 40 flagsmith; die "Flagsmith didn't become healthy in 6 minutes (logs above)."
@@ -52,23 +70,42 @@ wait_healthy() {
 
 bootstrap() {
   [ -f "$STATE" ] && { say "Already set up (delete with: ./lab/lab reset)"; return; }
-  local email="admin@lab.local" pass; pass="$(rand 12)"
-  say "Creating admin user"
-  api POST auth/users/ "{\"email\":\"$email\",\"password\":\"$pass\",\"re_password\":\"$pass\",\"first_name\":\"Lab\",\"last_name\":\"Admin\",\"superuser\":true}" >/dev/null
-  TOKEN="$(jf "$(api POST auth/login/ "{\"email\":\"$email\",\"password\":\"$pass\"}")" key)"
-  [ -n "$TOKEN" ] || die "login returned no token"
+  command -v jq >/dev/null || die "jq is required to configure Flagsmith Lab."
+  local email="admin@lab.local" pass response payload org proj dev prod key
+  umask 077
+  if [ ! -f "$ADMIN" ]; then
+    printf 'LAB_ADMIN_PASSWORD=%s\n' "$(rand 12)" >"$ADMIN"
+  fi
+  . "$ADMIN"
+  pass="$LAB_ADMIN_PASSWORD"
+  payload="$(jq -cn --arg email "$email" --arg password "$pass" '{email:$email,password:$password}')"
+  if ! response="$(api POST auth/login/ "$payload" 2>/dev/null)"; then
+    say "Creating admin user"
+    local registration
+    registration="$(jq -c '. + {re_password:.password,first_name:"Lab",last_name:"Admin",superuser:true}' <<<"$payload")"
+    api POST auth/users/ "$registration" >/dev/null
+    response="$(api POST auth/login/ "$payload")"
+  fi
+  TOKEN="$(field "$response" key)"
   say "Creating organisation, project and environments"
-  local org proj dev prod
-  org="$(jf "$(api POST organisations/ '{"name":"Lab"}')" id)"
-  proj="$(jf "$(api POST projects/ "{\"name\":\"Lab Project\",\"organisation\":$org}")" id)"
-  dev="$(jf "$(api POST environments/ "{\"name\":\"Development\",\"project\":$proj}")" api_key)"
-  prod="$(jf "$(api POST environments/ "{\"name\":\"Production\",\"project\":$proj}")" api_key)"
+  response="$(api POST organisations/ '{"name":"Lab"}')"
+  org="$(field "$response" id)"
+  payload="$(jq -cn --argjson org "$org" '{name:"Lab Project",organisation:$org}')"
+  response="$(api POST projects/ "$payload")"
+  proj="$(field "$response" id)"
+  payload="$(jq -cn --argjson project "$proj" '{name:"Development",project:$project}')"
+  response="$(api POST environments/ "$payload")"
+  dev="$(field "$response" api_key)"
+  payload="$(jq -c '.name="Production"' <<<"$payload")"
+  response="$(api POST environments/ "$payload")"
+  prod="$(field "$response" api_key)"
   say "Connecting the experiment warehouse (events stored in the lab's Postgres)"
   for e in "$dev" "$prod"; do
     api POST "environments/$e/warehouse-connections/" '{"warehouse_type":"postgres","config":{"source":"flagsmith_database"}}' >/dev/null
   done
   say "Creating an admin API key for the Flagsmith CLI"
-  local key; key="$(jf "$(api POST "organisations/$org/master-api-keys/" '{"name":"Flagsmith CLI (lab)","is_admin":true}')" key)"
+  response="$(api POST "organisations/$org/master-api-keys/" '{"name":"Flagsmith CLI (lab)","is_admin":true}')"
+  key="$(field "$response" key)"
   [ -n "$key" ] || die "no master API key returned"
   local hostvar="FLAGSMITH_API_KEY_localhost_$PORT"
   umask 077
@@ -79,7 +116,7 @@ bootstrap() {
 
 status() {
   load
-  if curl -fsS "$URL/health/liveness/" >/dev/null 2>&1; then echo "Flagsmith:   running at $URL"; else echo "Flagsmith:   not running (./lab/lab up)"; fi
+  if curl -fsS --max-time 2 "$URL/health/liveness/" >/dev/null 2>&1; then echo "Flagsmith:   running at $URL"; else echo "Flagsmith:   not running (./lab/lab up)"; fi
   [ -f "$STATE" ] || { echo "Setup:       not done yet"; return; }
   cat <<EOF
 Dashboard:   $URL  (login: $LAB_ADMIN_EMAIL / $LAB_ADMIN_PASSWORD)
@@ -92,8 +129,10 @@ EOF
 }
 
 case "${1:-help}" in
+  compose-version) compose version ;;
   up)
     need_docker
+    compose version >/dev/null
     if [ ! -f "$ENVF" ]; then
       say "Generating secrets for this machine ($ENVF)"
       umask 077
@@ -102,15 +141,20 @@ case "${1:-help}" in
     fi
     load
     say "Starting containers"; dc up -d
-    wait_healthy; bootstrap; echo; status ;;
+    wait_healthy; bootstrap; if [ "${PROOFSTACK_LAB:-}" != "1" ]; then echo; status; fi ;;
+  health) load; [ -f "$STATE" ] && curl -fsS --max-time 2 "$URL/health/liveness/" >/dev/null ;;
   status) status ;;
   env)    load; [ -f "$CLIENV" ] || die "not set up yet: ./lab/lab up"; cat "$CLIENV" ;;
   dash)   load; [ -f "$CLIENV" ] || die "not set up yet: ./lab/lab up"; . "$CLIENV"; exec node "$LAB/dash.mjs" "$@" ;;
   preflight)
     load; [ -f "$CLIENV" ] || die "not set up yet: ./lab/lab up"; . "$CLIENV"; export LAB_DEV_KEY
-    [ -d "$LAB/node_modules/playwright" ] || { say "Installing preflight dependencies (Playwright + Chromium, once)"; npm install --prefix "$LAB" --no-audit --no-fund >/dev/null && (cd "$LAB" && npx playwright install chromium >/dev/null); }
+    if [ ! -d "$LAB/node_modules/playwright" ]; then
+      say "Installing Playwright"
+      npm install --prefix "$LAB" --no-audit --no-fund >/dev/null
+    fi
+    (cd "$LAB" && npx --no-install playwright install chromium >/dev/null)
     shift; exec node "$LAB/preflight.mjs" "$@" ;;
   down)   need_docker; load; dc down ;;
-  reset)  need_docker; load; dc down -v; rm -f "$STATE" "$CLIENV"; say "Lab data deleted (secrets in .env kept)" ;;
+  reset)  need_docker; load; dc down -v; rm -f "$STATE" "$CLIENV" "$ADMIN"; say "Lab data deleted (secrets in .env kept)" ;;
   *)      sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

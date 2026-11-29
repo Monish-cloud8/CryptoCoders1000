@@ -53,7 +53,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIyOEQ2NTQ0NjZDODhEODgKUldTSWpjaG1SR1dOc3BoRzV6V3FCdFA0ZFJ6MWFyK1lvU0FUeFAzVGZjU2hhbWJGeitjVS9OUDAK",
       "endpoints": [
-        "https://github.com/Monish-cloud8/CryptoCoders1000/releases/latest/download/latest.json"
+        "https://github.com/Monish-cloud8/proofstack-releases/releases/latest/download/latest.json"
       ]
     }
   }

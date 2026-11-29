@@ -8211,6 +8211,20 @@ body.is-dragging-terminal * {
   font-weight: 600;
 }
 
+/* Release Guard uses neutral selection so the sidebar matches its workspace. */
+.wside__nav-items[data-active-nav="release"] .wside__nav-thumb {
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.wside__nav-items[data-active-nav="release"] .wside__nav-item[data-current="true"] {
+  color: var(--text-primary);
+}
+
+.wside__nav-items[data-active-nav="release"] .wside__nav-item[data-current="true"]:focus-visible {
+  outline-color: var(--text-primary);
+}
+
 .wside__nav-item[data-current="true"] .wside__nav-badge {
   color: var(--accent-ink);
   opacity: 0.85;

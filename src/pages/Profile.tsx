@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { accountDisplayName, priceFor } from "../workspace/auth";
+import { authOpenSignIn } from "../lib/api";
 import type { AuthController } from "../workspace/useAuth";
 import { Button } from "../components/Button";
 import {
@@ -63,7 +64,33 @@ function getInitials(name: string): string {
  * - Restraint: 1px precision hairlines, tactile interactive states, zero raw colors.
  * - Genuine data: Real session details, workstation metrics, active plan verification.
  */
-export function Profile({
+export function Profile(props: ProfileProps) {
+  return props.auth.session?.signedIn ? <SignedInProfile {...props} /> : <LocalProfile {...props} />;
+}
+
+function LocalProfile({ auth, onBack, backLabel = "Workspaces" }: ProfileProps) {
+  const [error, setError] = useState("");
+  return (
+    <div className="profile">
+      <div className="profile__container">
+        <header className="profile__header">
+          {onBack && <button className="profile__back-btn" onClick={onBack}><ArrowLeftIcon size={15} />{backLabel}</button>}
+          <div className="profile__header-text">
+            <h1 className="profile__title">Account</h1>
+            <p className="profile__lede">You can use ProofStack locally without an account.</p>
+          </div>
+          <button className="btn" type="button" onClick={() => {
+            setError("");
+            void authOpenSignIn().catch((reason: unknown) => setError(String(reason)));
+          }}>Sign in for account features</button>
+          {(error || auth.error) && <p role="alert">{error || auth.error}</p>}
+        </header>
+      </div>
+    </div>
+  );
+}
+
+function SignedInProfile({
   auth,
   workspacesCount: _workspacesCount,
   onBack,

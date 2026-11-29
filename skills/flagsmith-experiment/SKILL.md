@@ -17,7 +17,7 @@ Each prints one compact `key=value` line. Do not call `flagsmith ... --json` wit
 - A script that exits `3` printed `NEEDS_APPROVAL: ...`. Show that line to the user, wait for a clear yes, then rerun with the `FS_APPROVE` value it names. Never set `FS_APPROVE` yourself before the user says yes.
 - Never pass `--yes` to `flagsmith` yourself; scripts add it only after the approval gate. Never print API keys.
 - Before any flag change, the script saves a rollback file and prints `rollback=...`. Keep that command in your reply.
-- If something looks wrong mid-experiment (errors, sample ratio warning), run `bash scripts/kill.sh <experiment_id>` (everyone back to control, not gated) and tell the user. After shipping, undo with `bash scripts/rollback.sh <flag>`.
+- If something looks wrong mid-experiment (errors, sample ratio warning), report it and request approval to run `bash scripts/kill.sh <experiment_id>` to return traffic to control. After shipping, propose `bash scripts/rollback.sh <flag>` and wait for approval before applying it.
 - Self-hosted Flagsmith: export `FLAGSMITH_API_URL` and point the SDK's API and events URLs at it (see `references/sdk.md`).
 
 ## Phase 1: Plan (no changes yet)
@@ -43,7 +43,7 @@ Each prints one compact `key=value` line. Do not call `flagsmith ... --json` wit
 
 ## Phase 4: Ship and clean up
 11. `bash scripts/ship.sh <experiment_id> <winner_key|control>` (approval-gated) → completes the experiment; Flagsmith freezes results and rolls the winner to 100%. Prints the rollback command.
-12. Cleanup on a new branch: replace the flag check with the winning path, delete the losing code and the experiment-only tracking, run the tests, then `gh pr create`. Put the results line and the experiment link in the PR body.
+12. Cleanup on a new branch: replace the flag check with the winning path, delete the losing code and the experiment-only tracking, run the tests, and draft a PR body with the results line and experiment link. Run `gh pr create` only after the user authorizes publication.
 13. After the user confirms the PR is merged and deployed: `bash scripts/archive.sh <flag>` (approval-gated).
 
 Finish with a summary of five lines or fewer: the result, what shipped, the PR link, the rollback command and the audit log path (`.flagsmith-skill/audit.log`).

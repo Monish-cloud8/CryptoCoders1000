@@ -49,7 +49,7 @@ services:
     command: [serve]
     environment: *flagsmith-env
     ports:
-      - ${LAB_PORT:-8000}:8000
+      - "127.0.0.1:${LAB_PORT:-8000}:8000"
     depends_on:
       migrate-db: { condition: service_completed_successfully }
 

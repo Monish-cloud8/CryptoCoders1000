@@ -1983,7 +1983,14 @@ export function AgentChat({
         agent?.computerUse === false
           ? ""
           : computerUseContextPrompt(computerUse);
-      const extraContext = [pluginContext, computerContext]
+      const experimentSkill = agent?.personaId === "flagsmith"
+        ? skills.find((item) => item.slashCommand === "/flagsmith-experiment")
+            ?.installations.find((installation) => installation.providerId === "proofstack")
+        : undefined;
+      const experimentContext = experimentSkill
+        ? `For a Flagsmith experiment request, read SKILL.md in the bundled skill directory ${JSON.stringify(experimentSkill.sourcePath)} and run its scripts with the selected project as the working directory.`
+        : "";
+      const extraContext = [pluginContext, computerContext, experimentContext]
         .filter((part) => part.length > 0)
         .join("\n\n");
       const chat = chats.find((entry) => entry.id === activeId) ?? null;
@@ -2134,6 +2141,7 @@ export function AgentChat({
       resolveSkillInvocation,
       runtime,
       selectChat,
+      skills,
       turnMode,
       draftKey,
     ],

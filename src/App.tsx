@@ -9,6 +9,7 @@ import {
 } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { CommandPalette } from "./components/CommandPalette";
+import { IntroSplash } from "./components/IntroSplash";
 import { SetupWizard } from "./components/setup/SetupWizard";
 import { AgentSidebar } from "./components/agent/AgentSidebar";
 import { CheckSidebar } from "./components/check/CheckSidebar";
@@ -51,6 +52,11 @@ const Skills = lazy(() =>
 const Plugins = lazy(() =>
   import("./pages/Plugins").then((module) => ({
     default: module.Plugins,
+  })),
+);
+const Profile = lazy(() =>
+  import("./pages/Profile").then((module) => ({
+    default: module.Profile,
   })),
 );
 import {
@@ -101,6 +107,9 @@ import {
 import type { PaletteCommand } from "./workspace/palette";
 import { appNotice, type FinishedNotice } from "./workspace/notifications";
 import { isSessionLive } from "./workspace/session";
+import { accountDisplayName } from "./workspace/auth";
+import { useAuth, type AuthController } from "./workspace/useAuth";
+
 import { addPaneRefusal } from "./workspace/setup";
 import { attentionKind, type AgentAttentionKind } from "./workspace/swarm";
 import {
@@ -148,11 +157,26 @@ const RESTORE_ATTEMPTS = 3;
 type WorkspaceView = "commandCenter" | "plan";
 
 function App() {
+  const auth = useAuth();
+
+  return (
+    <>
+      <WorkspaceApp auth={auth} />
+      <IntroSplash />
+    </>
+  );
+}
+
+function WorkspaceApp({ auth }: { auth: AuthController }) {
   // "workspaces" is the ordinary state of the shell: the route names the
   // product and the product's own surface is on screen. "setup" overlays a
   // creation wizard on the ProofSpace route; "settings" replaces the whole
   // window. Neither is a place — the titlebar's product tabs are.
   const [view, setView] = useState<View>("workspaces");
+  const [accountReturn, setAccountReturn] = useState<{
+    view: View;
+    route: ProductRoute;
+  } | null>(null);
   const [settingsSection, setSettingsSection] = useState<"agents" | "remote">(
     "agents",
   );
@@ -656,6 +680,25 @@ function App() {
     setSettingsSection("agents");
     navigate("settings");
   }, [navigate]);
+
+  const openAccount = useCallback(() => {
+    if (route.mode === "account") return;
+    setAccountReturn({ view, route });
+    setView("workspaces");
+    navigateProduct({ mode: "account" });
+  }, [navigateProduct, route, view]);
+
+  const closeAccount = useCallback(() => {
+    const destination = accountReturn;
+    setAccountReturn(null);
+    if (destination) {
+      setView(destination.view);
+      navigateProduct(destination.route, true);
+      return;
+    }
+    setView("workspaces");
+    navigateProduct({ mode: "dashboard" }, true);
+  }, [accountReturn, navigateProduct]);
 
   const openRemoteAccess = useCallback(() => {
     setSettingsSection("remote");
@@ -1650,7 +1693,7 @@ function App() {
   // Which product's sidebar the shell shows. Every product has its own —
   // ProofSpace and ProofSwarm share the workspace tree with different words,
   // Check and Agent bring their own lists — and the non-product routes
-  // (Dashboard, Routines, Skills, Plugins) keep ProofSpace's, since
+  // (Dashboard, Routines, Skills, Plugins, the account page) keep ProofSpace's, since
   // the sidebar belongs to the shell and one of the four must always show.
   const sidebarProduct = currentProductTab ?? "proofspace";
   const activeNav =
@@ -1688,6 +1731,9 @@ function App() {
       setView("workspaces");
       navigateProduct({ mode: "release" });
     },
+    // The account row leads to the account page — who, what plan, sign
+    // out — not into configuration.
+    onOpenAccount: openAccount,
     onOpenSkills: () => {
       setView("workspaces");
       navigateProduct({ mode: "skills" });
@@ -1701,6 +1747,10 @@ function App() {
       navigateProduct({ mode: "routines" });
     },
     onOpenRemoteAccess: openRemoteAccess,
+    account: {
+      name: accountDisplayName(auth.session),
+      plan: auth.session?.signedIn ? auth.session.plan : null,
+    },
   } as const;
 
   const activeContentKey =
@@ -1710,6 +1760,8 @@ function App() {
         ? "dashboard"
         : route.mode === "updates"
           ? "updates"
+        : route.mode === "account"
+        ? "account"
         : route.mode === "agent"
           ? "agent"
           : route.mode === "routines"
@@ -1879,6 +1931,8 @@ function App() {
             {view === "settings" ? (
               <Settings
                 initialSection={settingsSection === "remote" ? "remote" : undefined}
+                auth={auth}
+                workspacesCount={saved.configurations.length}
                 // Settings is where an operator can opt a discovered CLI into
                 // the default-agent role, so keep the full machine roster
                 // here. Workspace launch surfaces still use the curated list.
@@ -1895,6 +1949,12 @@ function App() {
               <ReleaseGuard projects={projects} />
             ) : route.mode === "updates" ? (
               <Updates />
+            ) : route.mode === "account" ? (
+              <Profile
+                auth={auth}
+                workspacesCount={saved.configurations.length}
+                onBack={closeAccount}
+              />
             ) : route.mode === "agent" ? (
               <AgentChat
                 runtimes={runtimes.runtimes}

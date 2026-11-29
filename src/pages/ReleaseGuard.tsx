@@ -1,8 +1,10 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {applyDemo, describe, initialFlags, previewTreatment, type Action, type Draft, type Flag, type Outcome, type Proposal} from '../workspace/releaseGuard';
 import type {ProjectRecord} from '../types';
+import { FlaskIcon, ShieldCheckIcon } from '../components/Icons';
 import ReleaseGuardCanary, {type CanaryEvidence} from './ReleaseGuardCanary';
+import FlagsmithLab from './FlagsmithLab';
 import './ReleaseGuard.css';
 
 const demoDraft: Draft = {name:'checkout_v2', action:'rollout', percentage:10, reason:'Start at 10% and run the synthetic checkout checks before expanding.'};
@@ -14,7 +16,22 @@ type Plan = {reply:string; calls:{name:string; arguments:Draft}[]; usage?:Usage;
 type Evaluation = {name:string; identity:string; enabled:boolean; treatment:boolean; found:boolean};
 type Environment = {id:number; name:string; key:string};
 
-export default function ReleaseGuard({projects}: {projects:ProjectRecord[]}) {
+
+function TrafficSplit({name, percent, proposed}: {name: string; percent: number; proposed: boolean}) {
+  return <figure className="rg-traffic">
+    <figcaption>
+      <span>{proposed ? 'Proposed traffic split' : 'Configured traffic split'}</span>
+      <code>{name}</code>
+    </figcaption>
+    <div className="rg-traffic-track" aria-hidden="true" style={{'--treatment': `${percent}%`} as CSSProperties}><span /></div>
+    <div className="rg-traffic-legend">
+      <span><i />Control <strong>{100 - percent}%</strong></span>
+      <span><i />Treatment <strong>{percent}%</strong></span>
+    </div>
+  </figure>;
+}
+
+function ReleaseWorkflow({projects}: {projects:ProjectRecord[]}) {
   const [demo, setDemo] = useState(true);
   const [project, setProject] = useState('');
   const [environment, setEnvironment] = useState('');
@@ -276,36 +293,49 @@ export default function ReleaseGuard({projects}: {projects:ProjectRecord[]}) {
   const headingText = !scoped ? 'Connect to Flagsmith' : proposal ? (proposal.action === 'disable' ? 'Approve rollback' : 'Approve exact change') :
     stage === 1 ? (draft ? 'Review the draft' : 'Draft a release plan') : recovering ? 'Verify recovery' : 'Check the canary';
   const hasTarget = !!(project.trim() && environment.trim());
+  const hasEvidence = history.length > 0 || scopedReports.length > 0;
+
+  const candidate = proposal ?? draft ?? (demo && stage === 1 ? demoDraft : null);
+  const proposedPercent = candidate?.action === 'rollout' ? candidate.percentage :
+    candidate?.action === 'disable' || candidate?.action === 'create' ? 0 : null;
+  const configuredPercent = flag?.variants?.length === 1 ? (flag.enabled ? flag.variants[0].weight : 0) : null;
+  const traffic = candidate?.name && proposedPercent !== null && Number.isInteger(proposedPercent) &&
+    proposedPercent >= 0 && proposedPercent <= 100
+    ? {name: candidate.name, percent: proposedPercent, proposed: true}
+    : !candidate && flag && configuredPercent !== null
+      ? {name: flag.name, percent: configuredPercent, proposed: false}
+      : null;
 
   return <div className="rg"><div className="rg-inner">
     <header className="rg-hero">
-      <div><h1>Release Guard</h1><p>Plan a flag rollout, approve the exact change, and check what users receive.</p></div>
+      <div><h1>Release Guard</h1><p>Review rollout changes and verify what reaches users.</p></div>
       <div className="rg-mode" role="group" aria-label="Release Guard mode">
         <button aria-pressed={demo} disabled={blocked} onClick={() => switchMode(true)}>Sandbox</button>
         <button aria-pressed={!demo} disabled={blocked} onClick={() => switchMode(false)}>Live Flagsmith</button>
       </div>
     </header>
 
-    <div className="rg-context">
-      <span className="rg-chip" data-tone={demo ? 'neutral' : 'warn'}>{demo ? 'Simulation' : 'Live Flagsmith'}</span>
-      <div><strong>{demo ? 'Local sandbox' : scoped ? `${projectName} / ${envName}` : 'Flagsmith Cloud'}</strong>
-        <p>{demo ? 'Simulated flags, a sample plan, and local checks. No credentials needed.' : scoped ? 'Changes affect this target after exact approval.' : 'Connect an environment to read real flags and draft with Codex.'}</p></div>
-      {!demo && scoped && <button className="btn rg-quiet" disabled={blocked} onClick={() => {
-        resetStage();
-        setChangingTarget(true);
-      }}>Connection settings</button>}
+    <div className="rg-workflow">
+      <div className="rg-context">
+        <span className="rg-status" data-tone={demo ? 'local' : scoped ? 'ok' : 'muted'}>
+          {demo ? 'Local sandbox' : scoped ? 'Connected' : 'Disconnected'}
+        </span>
+        <span className="rg-target">{demo ? 'Simulated flags' : scoped ? `${projectName} / ${envName}` : 'Flagsmith Cloud'}</span>
+        {!demo && scoped && <button className="btn rg-quiet" disabled={blocked} onClick={() => {
+          resetStage();
+          setChangingTarget(true);
+        }}>Change environment</button>}
+      </div>
+      <ol className="rg-journey" aria-label="Release workflow">
+        {steps.map((label, index) => <li key={label} aria-current={index === stage ? 'step' : undefined}>
+          <span className="rg-step-number" aria-hidden="true">{index + 1}</span>{label}
+        </li>)}
+      </ol>
     </div>
-
-    <ol className="rg-journey" aria-label="Release workflow">
-      {steps.map((label, index) => <li key={label} aria-current={index === stage ? 'step' : undefined}>
-        <span>{index + 1}</span>{label}
-      </li>)}
-    </ol>
 
     <div className="rg-layout">
       <main className="rg-panel rg-main" aria-labelledby="rg-heading">
         <header className="rg-stage-head">
-          <span className="rg-stage-label">Step {stage + 1} of {steps.length} · {steps[stage]}</span>
           <h2 id="rg-heading" ref={heading} tabIndex={-1}>{headingText}</h2>
         </header>
         <div className="rg-feedback" aria-live="polite">
@@ -313,6 +343,7 @@ export default function ReleaseGuard({projects}: {projects:ProjectRecord[]}) {
           {!busy && error && <div className="rg-callout" data-tone="error" role="alert">{error}</div>}
           {!busy && !error && notice && <div className="rg-callout" role="status">{notice}</div>}
         </div>
+        {traffic && <TrafficSplit {...traffic} />}
 
         {!scoped && <>
           <p>Use a signed-in Flagsmith CLI to discover your projects. Choose an isolated Development environment for the demo.</p>
@@ -353,9 +384,9 @@ export default function ReleaseGuard({projects}: {projects:ProjectRecord[]}) {
             {lastChange.proposal.name} · Management verification failed. Check the current flag state and release evidence before proposing another change.
           </div>}
           {approved?.proposal.action === 'create' && <div className="rg-callout">{approved.proposal.name} was created disabled. Draft a rollout as a separate approval.</div>}
-          {demo ? <p>Load a sample 10% rollout for <code>checkout_v2</code> and try the same approval and canary workflow locally.</p> :
+          {demo ? <p>Try a 10% rollout for <code>checkout_v2</code> with synthetic users.</p> :
             <label>Release request<textarea rows={3} value={request} disabled={blocked} onChange={event => setRequest(event.target.value)}/></label>}
-          <div className="rg-actions"><button className="btn rg-primary" disabled={blocked || (!demo && !request.trim())} onClick={plan}>{demo ? 'Load sample plan' : 'Draft with Codex'}</button></div>
+          <div className="rg-actions"><button className="btn rg-primary" disabled={blocked || (!demo && !request.trim())} onClick={plan}>{demo ? 'Review sample rollout' : 'Draft with Codex'}</button></div>
           {!demo && !flags.some(row => row.name === 'checkout_v2') && <p className="rg-note">Need a rollout-ready demo flag? Use <strong>Prepare demo flag</strong> under Flags and settings.</p>}
           {!demo && <details className="rg-details"><summary>Repository context</summary>
             <label>ProofStack repository<select value={projectId} disabled={blocked} onChange={event => {setProjectId(event.target.value); setRepo(null);}}>
@@ -443,21 +474,27 @@ export default function ReleaseGuard({projects}: {projects:ProjectRecord[]}) {
       </main>
 
       <aside className="rg-rail" aria-label="Release tools">
-        <section className="rg-panel rg-audit"><h2>Release evidence</h2>
-          <p>{history.length || scopedReports.length ? `${history.length} resolved approval${history.length === 1 ? '' : 's'} · ${scopedReports.length} canary run${scopedReports.length === 1 ? '' : 's'}` : 'Approvals and measured canary results will appear here.'}</p>
-          <button className={`btn ${recovering && evidence?.assessment === 'recovered' ? 'rg-primary' : 'rg-quiet'}`} disabled={blocked || (!history.length && !scopedReports.length)} onClick={copyProof}>Copy evidence pack</button>
-          {(history.length > 0 || scopedReports.length > 0) && <details className="rg-details"><summary>View raw evidence</summary>
-            <ol className="rg-events">{history.map(row => <li key={row.id}>
-              <strong>{row.proposal.name} · {row.status}</strong><p>{describe(row.proposal)} · {row.message}</p>
-            </li>)}</ol>
-            {scopedReports.map(row => <details className="rg-details" key={`${row.flag}-${row.startedAt}`}>
-              <summary>{row.flag} · {new Date(row.startedAt).toLocaleTimeString()}</summary>
-              <pre>{JSON.stringify({assessment:row.assessment, summary:row.summary, faultInjected:row.faultInjected, rows:row.rows}, null, 2)}</pre>
-            </details>)}
-          </details>}
+        <section className="rg-panel rg-audit">
+          <h2>Release evidence</h2>
+          {hasEvidence ? <>
+            <dl className="rg-evidence-counts">
+              <div><dt>Decisions</dt><dd>{history.length}</dd></div>
+              <div><dt>Canary runs</dt><dd>{scopedReports.length}</dd></div>
+            </dl>
+            <button className={`btn ${recovering && evidence?.assessment === 'recovered' ? 'rg-primary' : 'rg-quiet'}`} disabled={blocked} onClick={copyProof}>Copy evidence pack</button>
+            <details className="rg-details"><summary>View raw evidence</summary>
+              <ol className="rg-events">{history.map(row => <li key={row.id}>
+                <strong>{row.proposal.name} · {row.status}</strong><p>{describe(row.proposal)} · {row.message}</p>
+              </li>)}</ol>
+              {scopedReports.map(row => <details className="rg-details" key={`${row.flag}-${row.startedAt}`}>
+                <summary>{row.flag} · {new Date(row.startedAt).toLocaleTimeString()}</summary>
+                <pre>{JSON.stringify({assessment:row.assessment, summary:row.summary, faultInjected:row.faultInjected, rows:row.rows}, null, 2)}</pre>
+              </details>)}
+            </details>
+          </> : <p className="rg-note">No decisions or canary runs yet.</p>}
         </section>
 
-        {scoped && <details className="rg-panel rg-settings"><summary>Flags and settings</summary>
+        {scoped && <details className="rg-panel rg-settings"><summary>Flags and settings <span className="rg-flag-count">{flags.length}</span></summary>
           <p>{flags.length ? 'Choose a flag to plan a change or inspect its canary.' : 'This environment has no readable flags.'}</p>
           {!demo && <button className="btn rg-quiet" disabled={blocked} onClick={() => void run('Refreshing flag state', async () => {
             await readFlags(); await syncLive(); setNotice('Flags refreshed. Run a fresh canary after an external flag change.');
@@ -483,4 +520,23 @@ export default function ReleaseGuard({projects}: {projects:ProjectRecord[]}) {
       </aside>
     </div>
   </div></div>;
+}
+
+export default function ReleaseGuard({projects}: {projects: ProjectRecord[]}) {
+  const [view, setView] = useState<'release' | 'lab'>('release');
+
+  return <div className="rg-product">
+    <div className="rg-product-header">
+      <div className="rg-product-nav" role="group" aria-label="Flagsmith tools">
+        <button type="button" aria-pressed={view === 'release'} onClick={() => setView('release')}><ShieldCheckIcon size={16} />Release Guard</button>
+        <button type="button" aria-pressed={view === 'lab'} onClick={() => setView('lab')}><FlaskIcon size={16} />Flagsmith Lab</button>
+      </div>
+    </div>
+    <div className="rg-product-view" hidden={view !== 'release'}>
+      <ReleaseWorkflow projects={projects} />
+    </div>
+    <div className="rg-product-view" hidden={view !== 'lab'}>
+      <FlagsmithLab projects={projects} />
+    </div>
+  </div>;
 }

@@ -2,6 +2,7 @@ import { PlusIcon, TrashIcon } from "../Icons";
 import { AgentAvatar } from "../AgentAvatar";
 import { ProductSidebar } from "../shell/ProductSidebar";
 import type { AgentRecord } from "../../workspace/agentChats";
+import type { Plan } from "../../types";
 
 type AgentSidebarProps = {
   /** Every created agent, oldest first. */
@@ -18,6 +19,7 @@ type AgentSidebarProps = {
   hidden: boolean;
   settingsOpen: boolean;
   onOpenSettings: () => void;
+  onOpenAccount: () => void;
   activeNav?:
     | "release"
     | "dashboard"
@@ -34,6 +36,7 @@ type AgentSidebarProps = {
   onOpenPlugins: () => void;
   onOpenRoutines: () => void;
   onOpenRemoteAccess: () => void;
+  account: { name: string; plan: Plan | null };
 };
 
 /**
@@ -55,6 +58,7 @@ export function AgentSidebar({
   hidden,
   settingsOpen,
   onOpenSettings,
+  onOpenAccount,
   activeNav,
   onOpenDashboard,
   onOpenUpdates,
@@ -63,6 +67,7 @@ export function AgentSidebar({
   onOpenPlugins,
   onOpenRoutines,
   onOpenRemoteAccess,
+  account,
 }: AgentSidebarProps) {
   return (
     <ProductSidebar
@@ -74,6 +79,7 @@ export function AgentSidebar({
       hidden={hidden}
       settingsOpen={settingsOpen}
       onOpenSettings={onOpenSettings}
+      onOpenAccount={onOpenAccount}
       activeNav={activeNav}
       onOpenDashboard={onOpenDashboard}
       onOpenUpdates={onOpenUpdates}
@@ -82,6 +88,7 @@ export function AgentSidebar({
       onOpenPlugins={onOpenPlugins}
       onOpenRoutines={onOpenRoutines}
       onOpenRemoteAccess={onOpenRemoteAccess}
+      account={account}
     >
       {agents.length === 0 ? (
         <div className="wside__empty">
