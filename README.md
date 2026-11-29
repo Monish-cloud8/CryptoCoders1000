@@ -1,5 +1,7 @@
 # ProofStack
 
+> **Toggle Wars (Flagsmith hackathon):** this repo also contains **Flagsmith Lab** (Track 03: self-hosted Flagsmith + zero-change experiment preflight + a GitHub Action, in [`lab/`](lab/README.md)), the **`flagsmith-experiment` Agent Skill** (Track 04, [`skills/flagsmith-experiment`](skills/flagsmith-experiment/SKILL.md)), and a **Flagsmith** agent persona in ProofStack. Start at **[TOGGLE_WARS.md](TOGGLE_WARS.md)**.
+
 ProofStack is one Tauri 2 desktop application with two modes:
 
 - **ProofSpace** — the existing visible multi-terminal workspace for Claude Code and Codex CLI sessions.

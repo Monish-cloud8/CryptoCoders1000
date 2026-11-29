@@ -112,3 +112,11 @@ skills_task.md
 *.njsproj
 *.sln
 *.sw?
+lab/.env
+lab/.state
+lab/flagsmith.env
+lab/.skill-state/
+lab/node_modules/
+lab/.preflight-state/
+lab/.preflight-*.md
+examples/react-pricing/dist/
