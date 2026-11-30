@@ -1,6 +1,6 @@
 # FlagForge AI
 
-> **Toggle Wars (Flagsmith hackathon):** this repo also contains **Flagsmith Lab** (Track 03: self-hosted Flagsmith + zero-change experiment preflight + a GitHub Action, in [`lab/`](lab/README.md)), the **`flagsmith-experiment` Agent Skill** (Track 04, [`skills/flagsmith-experiment`](skills/flagsmith-experiment/SKILL.md)), and a **Flagsmith** agent persona in FlagForge AI. Start at **[TOGGLE_WARS.md](TOGGLE_WARS.md)**.
+> **Toggle Wars (Flagsmith hackathon):** Start with the [four-track reviewer guide](TOGGLE_WARS.md) for the signup A/B test, the Release Guard agent, self-hosted Flagsmith Lab, and the Flagsmith Agent Skill. For source setup, see [Development](#development).
 
 FlagForge AI is one Tauri 2 desktop application with two modes:
 
@@ -9,7 +9,7 @@ FlagForge AI is one Tauri 2 desktop application with two modes:
 
 ## Download FlagForge AI
 
-Download the desktop installer from [CryptoCoders1000 Releases](https://github.com/Monish-cloud8/CryptoCoders1000/releases). FlagForge AI opens directly to the workspace. You can use the desktop app without a FlagForge AI account or subscription. Connect an AI provider or a local agent CLI when you need it.
+Download FlagForge AI for [macOS (Apple silicon, DMG)](https://github.com/Monish-cloud8/CryptoCoders1000/releases/download/flagforge-ai-toggle-wars/FlagForge-AI-macOS-arm64.dmg) or [Windows (x64)](https://github.com/Monish-cloud8/CryptoCoders1000/releases/download/flagforge-ai-toggle-wars/FlagForge-AI-Windows-x64-setup.exe). FlagForge AI opens directly to the workspace. You can use the desktop app without a FlagForge AI account or subscription. Connect an AI provider or a local agent CLI when you need it.
 
 ## Routes and session preservation
 
@@ -46,9 +46,7 @@ approved by launching it.
    to `coordinator-1` makes it re-assign the affected tasks — that emerges from
    the preamble and the bus, with no app-side special casing.
 
-Agents write reports to shared boards under
-`<cwd>/.proofstack/swarm/<name>/boards/<handle>/`. A board file named in the
-feed is clickable and opens in the dock's editor.
+Agents write reports to per-agent boards in the project’s local workspace data. A board file named in the feed is clickable and opens in the dock’s editor.
 
 Delivery is idle-aware: a message is never typed into a pane mid-generation, is
 tracked per recipient so a busy pane cannot make it re-arrive in one that
@@ -131,7 +129,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -
 npm run tauri -- dev
 ```
 
-Provider connections are documented in [docs/PLUGIN_AUTH_AUDIT.md](docs/PLUGIN_AUTH_AUDIT.md). ProofStack-owned OAuth (authorization-code + PKCE with a loopback callback) is configured per provider through `PROOFSTACK_OAUTH_<PROVIDER>_*` environment variables; copy [.env.example](.env.example) and fill in values taken from each provider's official documentation. An unconfigured provider keeps its manual or CLI-managed sign-in and is reported as `UNVERIFIED — CONFIGURATION REQUIRED` rather than guessing endpoints.
+Provider connections are documented in the [provider authentication guide](docs/PLUGIN_AUTH_AUDIT.md). App-managed OAuth (authorization code with PKCE and a loopback callback) is configured per provider. Copy [.env.example](.env.example) and fill in the corresponding variables using each provider’s official documentation. An unconfigured provider keeps its manual or CLI-managed sign-in and reports `UNVERIFIED — CONFIGURATION REQUIRED`.
 
 The public app’s Updates page links to this repository’s GitHub Releases for manual downloads.
 

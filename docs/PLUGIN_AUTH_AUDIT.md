@@ -1,15 +1,15 @@
 # Plugin Authentication Audit
 
-Every ProofStack plugin was audited against its **current official vendor
+Every FlagForge AI plugin was audited against its **current official vendor
 documentation** before implementation. No endpoint, scope, or flow is
 invented; where a vendor publishes no hosted MCP server, the connector says
 so and lives in the advanced path instead of pretending.
 
 ## Architecture note (read first)
 
-ProofStack is a local desktop app. Agents are CLIs (Claude Code, Codex)
+FlagForge AI is a local desktop app. Agents are CLIs (Claude Code, Codex)
 launched with a generated MCP config; secrets ride the child process
-environment from the OS keychain. For hosted MCP providers, ProofStack either
+environment from the OS keychain. For hosted MCP providers, the app either
 runs the provider's OAuth flow and stores the resulting grant in the keychain,
 or collects the provider-supported static credential. "Connect" always uses
 the confirmed endpoint and authentication flow documented by that vendor.

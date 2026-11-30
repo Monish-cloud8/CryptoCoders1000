@@ -1,12 +1,13 @@
-# CryptoCoders: catch broken A/B tests before your users do
+# FlagForge AI: Toggle Wars reviewer guide
 
 **A/B tests usually fail silently.** One wrong capital in an event name, or a flag read the wrong way, and Flagsmith counts zero results. You find out a week later. We built the tools that catch it in two minutes and let an AI agent run the whole experiment safely, on self-hosted Flagsmith or Flagsmith Cloud.
 
 > **Judges, start here**
 > | Track | What to look at | Proof |
 > |---|---|---|
+> | **01 · Test Something Real** | We compared a three-field signup form with a six-field signup form and measured completed signups using Flagsmith Experimentation. The visits were simulated. | [Experiment and benchmark results](bench/RESULTS.md) |
+> | **02 · AI Agents and Feature Flags** | In FlagForge AI, pick the Flagsmith preset in the Agent tab. Use Release Guard’s Sandbox to review and approve a checkout rollout, run checks, then separately approve a rollback and verify recovery. | [Flagsmith preset](src/workspace/agentPersonas.ts) · [Checkout test fixtures](demo/flagsmith-release-guard) |
 > | **03 · Build on Open Source Flagsmith** | **[Flagsmith Lab](lab/README.md)**: `./lab/lab up` gives self-hosted Flagsmith with Experimentation in ~80s. `./lab/lab preflight` flies your experiment through your real app in a headless browser and cross-checks what Flagsmith recorded, **with zero changes to your app**. **[A GitHub Action](lab/action.yml)** runs a throwaway self-hosted Flagsmith in CI on every PR and comments a report card. | [demo PR](https://github.com/pappusrikara-stack/CryptoCoders/pull/1) (in the original repo): the bot catching a one-capital typo · [React example](examples/react-pricing) |
-> | **ProofStack agent** | **Flagsmith** persona in ProofStack's agent picker (purple pennant face): a saved agent whose brief runs this whole workflow, with the skill in [`skills/flagsmith-experiment`](skills/flagsmith-experiment/SKILL.md) | [`src/workspace/agentPersonas.ts`](src/workspace/agentPersonas.ts) |
 > | **04 · Flagsmith Agent Skills** | **[`flagsmith-experiment` skill](skills/flagsmith-experiment/SKILL.md)**: a coding agent goes from "test whether X beats Y" to the winner shipped, the dead code removed and the flag archived, with approval gates, a kill switch and rollback | [Benchmark, 3 runs each](bench/RESULTS.md): **61% fewer tokens**, finished 3/3 vs 1/3 without it |
 
 ## What preflight catches (real output)
